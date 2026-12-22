@@ -78,8 +78,8 @@ const cases = {
   },
   'Rutinas editables': async (t) => {
     const { p } = t;
-    await t.go(R); await t.btn('Editar Press banca'); await t.shot('editar'); await p.getByText('Serie', { exact: true }).last().click().catch(() => undefined);
-    await p.getByRole('button', { name: /^Guardar/ }).last().click(); await t.btn('Bajar Press banca');
+    await t.go(R); await t.btn('Editar Press banca'); await t.shot('editar'); await t.tap('Añadir serie'); await t.fill('Peso (kg)', '55,5');
+    await t.tap('Guardar cambios'); await t.see(/17 series/); await t.see(/1 × 6–8 · 55,5 kg/); await t.btn('Bajar Press banca');
     await p.waitForTimeout(400); const first = await p.getByLabel(/^Editar /).first().getAttribute('aria-label'); assert.notEqual(first, 'Editar Press banca', 'se reordena');
     await p.reload(); await t.see('Press banca'); assert.equal(await p.getByLabel(/^Editar /).first().getAttribute('aria-label'), first, 'el orden se conserva');
     await t.go('/rutinas'); await t.tap('Crear rutina'); await p.getByRole('textbox').last().fill('Mi rutina de prueba'); await p.getByRole('button', { name: /^Crear/ }).last().click(); await p.waitForTimeout(500);
@@ -108,14 +108,17 @@ const cases = {
     for (const q of ['¿Qué peso debo levantar hoy?', '¿Cuántas series he hecho esta semana?', '¿Cómo voy de proteína?']) { await t.tap(q); await p.waitForTimeout(300); }
     await t.shot('respuestas'); await p.getByPlaceholder('Escribe tu pregunta').fill('¿quién ganará la liga?'); await p.keyboard.press('Enter'); await p.waitForTimeout(400); await t.shot('desconocida');
   },
-  'Todas las pantallas a 320 × 568 sin desbordes': async (t) => {
-    const { p } = t; await p.setViewportSize({ width: 320, height: 568 });
-    for (const x of ['/', '/entrenar', '/nutricion', '/evolucion', '/perfil', '/historial', '/calendario', '/semana', '/rutinas', R, '/ejercicios', '/ejercicio/press-banca-barra', '/alimentos', '/fotos', '/comparar', '/registrar', '/medidas', '/estadisticas', '/objetivos', '/entrenador', ...['datos', 'descansos', 'recordatorios', 'privacidad', 'importar', 'copias', 'ia', 'acerca'].map((a) => `/ajustes/${a}`)]) {
-      await t.go(x); await p.waitForTimeout(350);
-      const over = await p.evaluate(() => { const bad = []; for (const e of document.querySelectorAll('div[dir="auto"]')) { const r = e.getBoundingClientRect(); if (!r.width) continue; let a = e.parentElement, sx = false; while (a) { const o = getComputedStyle(a); if (o.overflowX === 'auto' && a.scrollWidth > a.clientWidth + 1) sx = true; a = a.parentElement; } if (!sx && (r.right > innerWidth + 1 || r.left < -1 || (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).textOverflow !== 'ellipsis'))) bad.push(e.textContent.slice(0, 40)); } return bad; });
-      assert.deepEqual(over, [], `${x} se desborda: ${over.join(' | ')}`);
-    }
-  },
+};
+
+// Las pantallas se reparten en tres tandas que corren a la vez.
+const SCREENS = ['/', '/entrenar', '/nutricion', '/evolucion', '/perfil', '/historial', '/calendario', '/semana', '/rutinas', R, '/ejercicios', '/ejercicio/press-banca-barra', '/alimentos', '/fotos', '/comparar', '/registrar', '/medidas', '/estadisticas', '/objetivos', '/entrenador', ...['datos', 'descansos', 'recordatorios', 'privacidad', 'importar', 'copias', 'ia', 'acerca'].map((a) => `/ajustes/${a}`)];
+for (const k of [0, 1, 2]) cases[`Pantallas a 320 × 568 sin desbordes (${k + 1} de 3)`] = async (t) => {
+  const { p } = t; await p.setViewportSize({ width: 320, height: 568 });
+  for (const x of SCREENS.filter((_, i) => i % 3 === k)) {
+    await t.go(x); await p.waitForTimeout(350);
+    const over = await p.evaluate(() => { const bad = []; for (const e of document.querySelectorAll('div[dir="auto"]')) { const r = e.getBoundingClientRect(); if (!r.width) continue; let a = e.parentElement, sx = false; while (a) { const o = getComputedStyle(a); if (o.overflowX === 'auto' && a.scrollWidth > a.clientWidth + 1) sx = true; a = a.parentElement; } if (!sx && (r.right > innerWidth + 1 || r.left < -1 || (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).textOverflow !== 'ellipsis'))) bad.push(e.textContent.slice(0, 40)); } return bad; });
+    assert.deepEqual(over, [], `${x} se desborda: ${over.join(' | ')}`);
+  }
 };
 
 const only = process.argv[2], server = await serve(dist, PORT), browser = await chromium.launch(), external = [];

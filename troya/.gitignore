@@ -23,3 +23,6 @@ credentials/
 !.env.example
 *.apk
 *.aab
+
+# APK firmado
+/build/

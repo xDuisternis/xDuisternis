@@ -36,7 +36,7 @@ export default function Coach() {
         {msgs.map((m, i) => (
           <View key={i} style={{ gap: S.md }}>
             <View style={{ alignSelf: 'flex-end', maxWidth: '85%', backgroundColor: C.bronzeDim, borderRadius: R.lg, paddingHorizontal: S.lg, paddingVertical: S.md }}><T>{m.q}</T></View>
-            <View style={{ gap: S.sm }}><T>{m.text}</T>{m.points.map((p, k) => <View key={k} style={{ flexDirection: 'row', gap: S.sm }}><View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: C.bronze, marginTop: 9 }} /><T style={{ flex: 1 }}>{p}</T></View>)}<T v="small">Basado en: {m.source}</T></View>
+            <View style={{ gap: S.sm }}><T>{m.text}</T>{m.points.map((p, k) => <View key={k} style={{ flexDirection: 'row', gap: S.sm }}><View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: C.bronze, marginTop: 9 }} /><T style={{ flex: 1 }}>{p}</T></View>)}{m.source ? <T v="small">Basado en: {m.source}</T> : null}</View>
             {m.ai && <View style={{ backgroundColor: C.surface, borderRadius: R.lg, padding: S.lg, gap: 4 }}><T v="small" c={C.gold}>Con IA</T>{m.ai.loading ? <ActivityIndicator color={C.bronze} style={{ alignSelf: 'flex-start' }} /> : <T c={m.ai.error ? C.muted : C.text}>{m.ai.text ?? m.ai.error}</T>}</View>}
           </View>
         ))}

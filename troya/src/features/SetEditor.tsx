@@ -38,7 +38,7 @@ export const RirPicker = ({ value, onChange }: { value: number | null; onChange:
   </View>
 );
 export const targetText = (s: WorkoutSet, w: (kg: number) => string) =>
-  [s.targetWeight == null ? null : w(s.targetWeight), s.repMin == null ? null : `${s.repMin === s.repMax ? s.repMin : `${s.repMin}–${s.repMax}`} reps`, s.kind === 'warmup' || s.rirMin == null ? null : `RIR ${s.rirMin === s.rirMax ? s.rirMin : `${s.rirMin}–${s.rirMax}`}`].filter(Boolean).join(' · ');
+  [s.targetWeight == null ? null : w(s.targetWeight), s.repMin == null ? null : `${s.repMin === s.repMax ? s.repMin : `${s.repMin}–${s.repMax}`} reps`, s.kind === 'warmup' || s.rirMin == null ? null : `RIR\u00a0${s.rirMin === s.rirMax ? s.rirMin : `${s.rirMin}\u2060–\u2060${s.rirMax}`}`].filter(Boolean).join(' · ');
 
 export function SetEditor({ s, n, total, stepKg, mode, onChange, onComplete, onKind }: { s: WorkoutSet; n: string; total: number; stepKg: number; mode: LoadMode; onChange: (s: WorkoutSet) => void; onComplete: () => void; onKind: () => void }) {
   const u = useUnits();
