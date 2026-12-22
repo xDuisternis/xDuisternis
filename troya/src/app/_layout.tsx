@@ -1,0 +1,47 @@
+import { BarlowCondensed_600SemiBold } from '@expo-google-fonts/barlow-condensed/600SemiBold';
+import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed/700Bold';
+import { Barlow_400Regular } from '@expo-google-fonts/barlow/400Regular';
+import { Barlow_500Medium } from '@expo-google-fonts/barlow/500Medium';
+import { Barlow_600SemiBold } from '@expo-google-fonts/barlow/600SemiBold';
+import { useFonts } from 'expo-font';
+import { router, Stack, ThemeProvider, DarkTheme } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { StartError } from '../features/StartError';
+import { DataProvider, useData } from '../hooks/data';
+import { onNotificationUrl, setupNotifications, syncReminders } from '../services/notifications';
+import { rest } from '../services/restTimer';
+import { DialogProvider, Loading } from '../ui/kit';
+import { C } from '../ui/theme';
+
+void SplashScreen.preventAutoHideAsync().catch(() => undefined);
+const theme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: C.bg, card: C.bg, text: C.text, border: C.lineSoft, primary: C.bronze } };
+
+/** Tareas ligadas a la vida de la app: ocultar la carga, recuperar el descanso y abrir avisos. */
+function Lifecycle() {
+  const { db, settings, version } = useData();
+  const { timer, reminders } = settings;
+  useEffect(() => { void SplashScreen.hideAsync().catch(() => undefined); void setupNotifications().catch(() => undefined); void rest.restore(db); return onNotificationUrl((url) => router.push(url)); }, [db]);
+  useEffect(() => rest.configure(timer), [timer]);
+  useEffect(() => { const t = setTimeout(() => void syncReminders(db).catch(() => undefined), 1500); return () => clearTimeout(t); }, [db, reminders, version]);
+  return null;
+}
+export default function RootLayout() {
+  const [fonts, fontError] = useFonts({ BarlowCondensed_600SemiBold, BarlowCondensed_700Bold, Barlow_400Regular, Barlow_500Medium, Barlow_600SemiBold });
+  if (!fonts && !fontError) return null;
+  return (
+    <SafeAreaProvider style={{ backgroundColor: C.bg }}>
+      <StatusBar style="light" />
+      <ThemeProvider value={theme}>
+        <DataProvider fallback={<Loading />} onError={(e, retry) => <StartError error={e} retry={retry} />}>
+          <DialogProvider>
+            <Lifecycle />
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg }, animation: 'fade_from_bottom' }} />
+          </DialogProvider>
+        </DataProvider>
+      </ThemeProvider>
+    </SafeAreaProvider>
+  );
+}

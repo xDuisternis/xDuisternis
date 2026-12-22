@@ -56,10 +56,18 @@
     "typescript": "~6.0.3"
   },
   "scripts": {
+    "postinstall": "node scripts/prepare-config.mjs",
     "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web"
+    "android": "expo run:android",
+    "web": "expo start --web",
+    "typecheck": "tsc --noEmit",
+    "test": "jest",
+    "icons": "node scripts/make-icons.mjs",
+    "db:initial": "tsx scripts/make-initial-db.ts",
+    "build:web": "expo export -p web",
+    "build:apk": "bash scripts/build-apk.sh",
+    "e2e": "node e2e/run.mjs"
   },
-  "private": true
+  "private": true,
+  "license": "UNLICENSED"
 }

@@ -32,7 +32,8 @@ export function compareLast(d: CoachData, exerciseId: string, machineId: string 
   let repGain = 0, comparable = 0;
   b.forEach((s, i) => { if (a[i] && a[i].weight === s.weight) { comparable++; repGain += s.reps - a[i].reps; } });
   const ea = bestE1rm(a), eb = bestE1rm(b);
-  return { prev, last, repGain: comparable ? repGain : null, comparable, e1rmDelta: ea != null && eb != null ? eb - ea : null, e1rmPct: ea != null && eb != null ? (eb / ea - 1) * 100 : null };
+  const list = (xs: SetFact[]) => xs.map((s, i) => (i && xs[i - 1].weight === s.weight ? `/${s.reps}` : `${i ? ', ' : ''}${kg(s.weight)} × ${s.reps}`)).join('');
+  return { prev, last, prevSets: list(a), lastSets: list(b), repGain: comparable ? repGain : null, comparable, e1rmDelta: ea != null && eb != null ? eb - ea : null, e1rmPct: ea != null && eb != null ? (eb / ea - 1) * 100 : null };
 }
 
 /** Tendencia de fuerza: media de las 2 últimas sesiones frente a las 2 anteriores. */
@@ -67,10 +68,10 @@ export function buildInsights(d: CoachData): Insight[] {
     const c = compareLast(d, exerciseId, machineId);
     if (!c || !recent(c.last.date, 14)) continue;
     const n = exName(d, exerciseId);
-    const ev = `${shortDate(c.prev.date)}: ${kg(c.prev.bestSet.weight)} × ${c.prev.bestSet.reps} → ${shortDate(c.last.date)}: ${kg(c.last.bestSet.weight)} × ${c.last.bestSet.reps}`;
-    if (c.last.topWeight > c.prev.topWeight && (c.e1rmDelta ?? 0) > 0) add(`up-${exerciseId}`, 'good', `${n}: más peso y más rendimiento`, `Subiste de ${kg(c.prev.topWeight)} a ${kg(c.last.topWeight)} y tu 1RM estimado mejora un ${num(c.e1rmPct!, 1)} %.`, ev);
-    else if (c.comparable >= 2 && c.repGain! > 0) add(`reps-${exerciseId}`, 'good', `${n}: ${plural(c.repGain!, 'repetición más', 'repeticiones más')}`, `Con el mismo peso has sumado ${plural(c.repGain!, 'repetición', 'repeticiones')} respecto a la sesión anterior.`, ev);
-    else if ((c.e1rmPct ?? 0) < -5) add(`down-${exerciseId}`, 'warn', `${n}: por debajo de la última vez`, 'Una sesión floja es normal. Si se repite, revisa el descanso entre series, el sueño y las calorías.', ev);
+    const best = `${shortDate(c.prev.date)}: ${kg(c.prev.bestSet.weight)} × ${c.prev.bestSet.reps} → ${shortDate(c.last.date)}: ${kg(c.last.bestSet.weight)} × ${c.last.bestSet.reps}`;
+    if (c.last.topWeight > c.prev.topWeight && (c.e1rmDelta ?? 0) > 0) add(`up-${exerciseId}`, 'good', `${n}: más peso y más rendimiento`, `Subiste de ${kg(c.prev.topWeight)} a ${kg(c.last.topWeight)} y tu 1RM estimado mejora un ${num(c.e1rmPct!, 1)} %.`, best);
+    else if (c.comparable >= 2 && c.repGain! > 0) add(`reps-${exerciseId}`, 'good', `${n}: ${plural(c.repGain!, 'repetición más', 'repeticiones más')}`, `Con el mismo peso has sumado ${plural(c.repGain!, 'repetición', 'repeticiones')} respecto a la sesión anterior.`, `${shortDate(c.prev.date)}: ${c.prevSets} → ${shortDate(c.last.date)}: ${c.lastSets}`);
+    else if ((c.e1rmPct ?? 0) < -5) add(`down-${exerciseId}`, 'warn', `${n}: por debajo de la última vez`, 'Una sesión floja es normal. Si se repite, revisa el descanso entre series, el sueño y las calorías.', best);
   }
 
   if (d.fatigue.fatigued) add('fatigue', 'warn', 'Señales de fatiga acumulada', 'Mantén las cargas esta semana, quita una serie de los accesorios y no busques el fallo.', joinEs(d.fatigue.reasons));

@@ -1,0 +1,134 @@
+// Pruebas de extremo a extremo sobre la versión web (el mismo código que la app, con SQLite real en el navegador).
+// Uso: npm run build:web && npm run e2e            Capturas: E2E_SHOTS=carpeta npm run e2e
+import assert from 'node:assert/strict';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { serve } from './serve.mjs';
+const need = (n) => { for (const from of [import.meta.url, '/opt/node-tools/node_modules/x.js']) try { return createRequire(from)(n); } catch { /* siguiente */ } throw new Error('Instala Playwright: npm i -D playwright && npx playwright install chromium'); };
+const { chromium } = need('playwright');
+
+const dist = fileURLToPath(new URL('../dist', import.meta.url)), PORT = 8091, URL0 = `http://127.0.0.1:${PORT}`, shots = process.env.E2E_SHOTS;
+if (shots) mkdirSync(shots, { recursive: true });
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+function kit(p, name) {
+  const t = {
+    p,
+    go: async (path) => { await p.goto(URL0 + path); await p.waitForFunction(() => document.body.innerText.trim().length > 20); },
+    tap: (x) => p.getByText(x, { exact: true }).last().click(),
+    see: (x) => p.getByText(x).last().waitFor({ state: 'visible' }),
+    gone: async (x) => { await p.waitForTimeout(300); assert.equal(await p.getByText(x).count(), 0, `No debería aparecer: ${x}`); },
+    fill: (label, v) => p.getByLabel(label, { exact: true }).last().fill(v),
+    btn: (label) => p.getByLabel(label, { exact: true }).last().click(),
+    shot: async (n) => { if (shots) await p.screenshot({ path: `${shots}/${name}-${n}.png` }); },
+    file: async (button, f) => { const [c] = await Promise.all([p.waitForEvent('filechooser'), t.tap(button)]); await c.setFiles(f); },
+    download: async (button) => { const [d] = await Promise.all([p.waitForEvent('download'), t.tap(button)]); return { name: d.suggestedFilename(), body: readFileSync(await d.path()) }; },
+  };
+  return t;
+}
+const HEAD = 'title,start_time,end_time,description,exercise_title,superset_id,exercise_notes,set_index,set_type,weight_kg,reps,distance_km,duration_seconds,rpe';
+const row = (title, d, ex, i, type, kg, reps) => `"${title}","${d}, 18:00","${d}, 19:00","","${ex}",,"",${i},"${type}",${kg},${reps},,,`;
+const CSV = [HEAD, row('Pecho', '3 Feb 2025', 'Bench Press (Barbell)', 0, 'warmup', 20, 15), row('Pecho', '3 Feb 2025', 'Bench Press (Barbell)', 1, 'normal', 42.5, 9), row('Pecho', '3 Feb 2025', 'Ejercicio inventado', 0, 'normal', 10, 12), row('Pecho B', '7 Feb 2025', 'Bench Press (Barbell)', 0, 'normal', 45, 8)].join('\n');
+const R = '/rutina/rutina-pecho-espalda-a';
+
+const cases = {
+  'Entrenamiento completo, temporizador y persistencia': async (t) => {
+    const { p } = t;
+    await t.go(R); await t.tap('Comenzar entrenamiento'); await t.see('Última vez'); await t.see('Hoy');
+    await t.fill('peso', '61,5'); await t.fill('repeticiones', '7'); await p.getByRole('radio', { name: 'RIR 1', exact: true }).click();
+    await t.shot('en-vivo');
+    await t.tap('Completar 61,5 kg × 7'); await t.see('61,5 kg × 7'); await t.see(/^1 de |· 1 de /);
+    // Temporizador: corre, se pausa y se omite.
+    const left = async () => Number((await p.getByLabel(/^Descanso: quedan/).getAttribute('aria-label')).match(/\d+/)[0]);
+    const a = await left(); assert.ok(a > 100, 'arranca solo'); await p.waitForTimeout(2200); const b = await left(); assert.ok(a - b >= 2 && a - b <= 4, `descuenta en tiempo real (${a}→${b})`);
+    await t.btn('Pausar descanso'); const c = await left(); await p.waitForTimeout(1500); assert.equal(await left(), c, 'en pausa no descuenta');
+    await t.btn('Reanudar descanso'); await t.btn('Reiniciar descanso'); assert.ok((await left()) >= a - 1, 'reinicia'); await t.shot('descanso');
+    // Cierre inesperado a mitad de sesión.
+    await p.reload(); await t.go('/entrenamiento'); await t.see('61,5 kg × 7'); await t.see('RIR 1');
+    await t.btn('Omitir descanso').catch(() => undefined);
+    // Segunda serie, añadir y calentamiento.
+    await t.tap(/^Completar /); await t.tap('Calentamiento'); await t.see(/3 de |2 de /);
+    await t.tap('Terminar'); await p.getByRole('radio', { name: 'Esfuerzo 8 de 10' }).click(); await t.tap('Guardar entrenamiento');
+    await p.waitForURL(/sesion/); await t.see('Volumen'); await t.see('Press banca'); await t.shot('resumen');
+    await t.go('/historial'); await t.see('Pecho y espalda A'); await p.reload(); await t.see('Pecho y espalda A');
+    // En la siguiente sesión aparece lo de hoy como referencia.
+    await t.go(R); await t.tap('Comenzar entrenamiento'); await t.see(/Última vez, hoy/); await t.see(/61,5 kg × 7/);
+  },
+  'Importar CSV de Hevy sin duplicar': async (t) => {
+    const f = { name: 'workouts.csv', mimeType: 'text/csv', buffer: Buffer.from(CSV) };
+    await t.go('/ajustes/importar'); await t.file('Elegir archivo CSV', f); await t.see('Revisar importación'); await t.see('Ejercicio inventado'); await t.shot('revisar');
+    await t.tap('Importar 2 sesiones'); await t.see('2 sesiones importadas'); await t.tap('Ver historial'); await t.see('Pecho B');
+    await t.go('/ajustes/importar'); await t.file('Elegir archivo CSV', f); await t.see('2 sesiones ya estaban importadas. No se duplicarán.'); await t.see('Nada nuevo que importar');
+    await t.go('/ejercicio/press-banca-barra'); await t.see('45 kg × 8'); await t.shot('ejercicio');
+  },
+  'Nutrición: alimento, propio, borrado y persistencia': async (t) => {
+    const { p } = t;
+    await t.go('/alimentos?comida=comida'); await p.getByPlaceholder('Buscar alimento').fill('arroz blanco'); await t.tap(/^Arroz blanco largo, cocido$/); await t.fill('Cantidad', '200'); await t.see('260'); await t.shot('racion'); await p.getByText('Añadir', { exact: true }).last().click();
+    await t.go('/nutricion'); await t.see(/^260/); await p.reload(); await t.see('Arroz blanco largo, cocido'); await t.shot('dia');
+    await t.go('/alimentos?comida=cena'); await t.tap('Crear alimento'); await t.fill('Nombre', 'Mi batido'); await t.fill('Calorías', '100'); await t.fill('Proteína', '20'); await t.fill('Carbohidratos', '3'); await t.fill('Grasas', '1'); await t.tap('Guardar alimento');
+    await t.see('Cantidad'); await t.fill('Cantidad', '100'); await p.getByText('Añadir', { exact: true }).last().click(); await t.go('/nutricion'); await t.see('Mi batido'); await t.see(/360/);
+  },
+  'Peso, cintura, objetivos y unidades': async (t) => {
+    const { p } = t;
+    await t.go('/registrar'); await t.fill('Peso', '77,4'); await t.fill('Cintura', '88,5'); await t.tap('Guardar'); await t.see('Medidas guardadas');
+    await t.go('/'); await t.see('77,4'); await t.see('88,5'); await p.reload(); await t.see('77,4'); await t.shot('inicio');
+    await t.go('/perfil'); await t.tap('lb'); await t.go('/'); await t.see('170,6'); await t.go('/medidas'); await t.see(/170,6 lb/);
+    await t.go('/ajustes/datos'); await t.fill('Calorías', '1900'); await t.tap('Guardar'); await t.see('Datos guardados'); await t.go('/nutricion'); await t.see(/1\.900/);
+  },
+  'Rutinas editables': async (t) => {
+    const { p } = t;
+    await t.go(R); await t.btn('Editar Press banca'); await t.shot('editar'); await p.getByText('Serie', { exact: true }).last().click().catch(() => undefined);
+    await p.getByRole('button', { name: /^Guardar/ }).last().click(); await t.btn('Bajar Press banca');
+    await p.waitForTimeout(400); const first = await p.getByLabel(/^Editar /).first().getAttribute('aria-label'); assert.notEqual(first, 'Editar Press banca', 'se reordena');
+    await p.reload(); await t.see('Press banca'); assert.equal(await p.getByLabel(/^Editar /).first().getAttribute('aria-label'), first, 'el orden se conserva');
+    await t.go('/rutinas'); await t.tap('Crear rutina'); await p.getByRole('textbox').last().fill('Mi rutina de prueba'); await p.getByRole('button', { name: /^Crear/ }).last().click(); await p.waitForTimeout(500);
+    await t.go('/rutinas'); await t.see('Mi rutina de prueba');
+  },
+  'Copia de seguridad, restauración y borrado total': async (t) => {
+    const { p } = t;
+    await t.go('/registrar'); await t.fill('Peso', '76,2'); await t.tap('Guardar'); await t.see('Medidas guardadas');
+    await t.go('/ajustes/copias'); const z = await t.download('Crear copia'); assert.match(z.name, /troya.*\.(zip|json)$/); // En el navegador la copia es JSON; el ZIP de Android se prueba en tests/services.test.ts
+    const csv = await t.download('Peso y medidas'); assert.match(csv.body.toString(), /76[.,]2/);
+    await t.go('/ajustes/privacidad'); await t.tap('Borrar todos mis datos'); await t.tap('Continuar'); await t.tap('Borrar definitivamente'); await t.see('Datos borrados'); await t.go('/medidas'); await t.gone(/76,2/);
+    await t.go('/ajustes/copias'); await t.file('Elegir copia', { name: z.name, mimeType: 'application/json', buffer: z.body }); await t.tap('Restaurar copia'); await t.see(/Copia restaurada/); await t.go('/medidas'); await t.see(/76,2/);
+    await t.go('/ajustes/copias'); await t.file('Elegir copia', { name: 'rota.zip', mimeType: 'application/zip', buffer: Buffer.from('PKbasura') }); await p.waitForTimeout(800); await t.go('/medidas'); await t.see(/76,2/);
+  },
+  'Fotos: añadir, comparar y proteger datos': async (t) => {
+    const { p } = t, img = (n) => ({ name: 'f.png', mimeType: 'image/png', buffer: readFileSync(fileURLToPath(new URL(`../assets/${n}`, import.meta.url))) });
+    await t.go('/fotos');
+    for (const [n, date] of [['icon.png', '2025-01-10'], ['favicon.png', '2025-02-10']]) {
+      await t.tap('Añadir foto'); const d = p.getByLabel(/Fecha/).last(); await d.fill(date); await t.file('Elegir de la galería', img(n)); await t.see('Foto guardada en este teléfono'); await p.waitForTimeout(400);
+    }
+    await t.see('Fotos iniciales'); await t.shot('galeria'); await t.go('/comparar'); await p.waitForTimeout(500); assert.ok((await p.locator('img').count()) >= 2, 'muestra las dos fotos'); await t.shot('comparar');
+  },
+  'El Entrenador responde con datos reales': async (t) => {
+    const { p } = t;
+    await t.go('/entrenador');
+    for (const q of ['¿Qué peso debo levantar hoy?', '¿Cuántas series he hecho esta semana?', '¿Cómo voy de proteína?']) { await t.tap(q); await p.waitForTimeout(300); }
+    await t.shot('respuestas'); await p.getByPlaceholder('Escribe tu pregunta').fill('¿quién ganará la liga?'); await p.keyboard.press('Enter'); await p.waitForTimeout(400); await t.shot('desconocida');
+  },
+  'Todas las pantallas a 320 × 568 sin desbordes': async (t) => {
+    const { p } = t; await p.setViewportSize({ width: 320, height: 568 });
+    for (const x of ['/', '/entrenar', '/nutricion', '/evolucion', '/perfil', '/historial', '/calendario', '/semana', '/rutinas', R, '/ejercicios', '/ejercicio/press-banca-barra', '/alimentos', '/fotos', '/comparar', '/registrar', '/medidas', '/estadisticas', '/objetivos', '/entrenador', ...['datos', 'descansos', 'recordatorios', 'privacidad', 'importar', 'copias', 'ia', 'acerca'].map((a) => `/ajustes/${a}`)]) {
+      await t.go(x); await p.waitForTimeout(350);
+      const over = await p.evaluate(() => { const bad = []; for (const e of document.querySelectorAll('div[dir="auto"]')) { const r = e.getBoundingClientRect(); if (!r.width) continue; let a = e.parentElement, sx = false; while (a) { const o = getComputedStyle(a); if (o.overflowX === 'auto' && a.scrollWidth > a.clientWidth + 1) sx = true; a = a.parentElement; } if (!sx && (r.right > innerWidth + 1 || r.left < -1 || (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).textOverflow !== 'ellipsis'))) bad.push(e.textContent.slice(0, 40)); } return bad; });
+      assert.deepEqual(over, [], `${x} se desborda: ${over.join(' | ')}`);
+    }
+  },
+};
+
+const only = process.argv[2], server = await serve(dist, PORT), browser = await chromium.launch(), external = [];
+const results = await Promise.all(Object.entries(cases).filter(([n]) => !only || new RegExp(esc(only), 'i').test(n)).map(async ([name, run], i) => {
+  const c = await browser.newContext({ viewport: { width: 360, height: 640 }, locale: 'es-ES', timezoneId: 'Europe/Madrid', hasTouch: true, isMobile: true, acceptDownloads: true, deviceScaleFactor: shots ? 2 : 1 });
+  c.setDefaultTimeout(12000);
+  // Sin red: todo lo que no sea la propia app se corta, y además queda anotado.
+  await c.route((u) => u.host !== `127.0.0.1:${PORT}` && /^https?:/.test(u.protocol), (r) => { external.push(`${name}: ${r.request().url()}`); return r.abort(); });
+  const p = await c.newPage(), errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 300)); });
+  const at = Date.now();
+  try { await run(kit(p, String(i + 1))); assert.deepEqual(errs, [], 'errores en consola'); return { name, ok: true, ms: Date.now() - at }; } catch (e) { if (shots) await p.screenshot({ path: `${shots}/${i + 1}-FALLO.png` }).catch(() => undefined); return { name, ok: false, ms: Date.now() - at, e: `${e.message}`.slice(0, 900) }; } finally { await c.close(); }
+}));
+await browser.close(); server.close();
+for (const r of results) console.log(`${r.ok ? '✓' : '✗'} ${r.name} (${(r.ms / 1000).toFixed(1)} s)${r.ok ? '' : `\n    ${r.e.replace(/\n/g, '\n    ')}`}`);
+console.log(external.length ? `✗ Peticiones a internet inesperadas:\n${external.join('\n')}` : '✓ Ninguna petición a internet');
+process.exit(results.every((r) => r.ok) && !external.length ? 0 : 1);

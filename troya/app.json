@@ -1,25 +1,41 @@
 {
   "expo": {
-    "name": "troya",
+    "name": "TROYA",
     "slug": "troya",
+    "scheme": "troya",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
-    "ios": {
-      "supportsTablet": true
-    },
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0B0B0C",
     "android": {
+      "package": "app.troya.forja",
+      "versionCode": 1,
+      "allowBackup": false,
+      "softwareKeyboardLayoutMode": "resize",
+      "predictiveBackGestureEnabled": false,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0B0B0C",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "permissions": ["android.permission.SCHEDULE_EXACT_ALARM", "android.permission.USE_EXACT_ALARM", "android.permission.VIBRATE", "android.permission.RECEIVE_BOOT_COMPLETED"],
+      "blockedPermissions": ["android.permission.RECORD_AUDIO", "android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE", "android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO", "android.permission.READ_MEDIA_VISUAL_USER_SELECTED", "android.permission.SYSTEM_ALERT_WINDOW"]
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    }
+    "web": { "favicon": "./assets/favicon.png", "bundler": "metro", "output": "single" },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-font",
+      "expo-sharing",
+      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 180, "backgroundColor": "#0B0B0C" }],
+      ["expo-notifications", { "icon": "./assets/notification-icon.png", "color": "#C28D50" }],
+      ["expo-image-picker", { "photosPermission": "TROYA usa solo las fotos que elijas para tu evolución.", "cameraPermission": "TROYA usa la cámara para tus fotos de evolución. Se guardan solo en este teléfono.", "microphonePermission": false }],
+      ["expo-local-authentication", { "faceIDPermission": "Protege tus fotos de evolución." }],
+      ["expo-secure-store", { "configureAndroidBackup": true }],
+      ["expo-build-properties", { "android": { "enableMinifyInReleaseBuilds": true, "enableShrinkResourcesInReleaseBuilds": true, "usesCleartextTraffic": false } }]
+    ],
+    "experiments": { "typedRoutes": false }
   }
 }
