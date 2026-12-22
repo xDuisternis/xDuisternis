@@ -15,7 +15,7 @@ function Big({ label, value, onChange, step, decimals, unit, max }: { label: str
   const [t, setT] = useState(show(value)), own = useRef(value);
   useEffect(() => { if (own.current !== value) { own.current = value; setT(show(value)); } }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
   const set = (n: number | null) => { own.current = n; onChange(n); };
-  const bump = (d: number) => { tap(); const n = Math.min(max, Math.max(0, Math.round(((value ?? 0) + d) * 100) / 100)); setT(show(n)); set(n); };
+  const bump = (d: number) => { tap(); const n = Math.min(max, Math.max(0, Math.round(((own.current ?? 0) + d) * 100) / 100)); setT(show(n)); set(n); };
   // Los pesos largos (102,5 o 71,25) se reducen para caber enteros también en pantallas estrechas.
   const [room, setRoom] = useState(66);
   const ems = [...t].reduce((a, c) => a + (/\d/.test(c) ? 0.5 : 0.25), 0.1), size = Math.floor(Math.min(36, room / ems / 1.1));
@@ -43,7 +43,7 @@ export const RirPicker = ({ value, onChange }: { value: number | null; onChange:
 export const targetText = (s: WorkoutSet, w: (kg: number) => string) =>
   [s.targetWeight == null ? null : w(s.targetWeight), s.repMin == null ? null : `${s.repMin === s.repMax ? s.repMin : `${s.repMin}–${s.repMax}`} reps`, s.kind === 'warmup' || s.rirMin == null ? null : `RIR\u00a0${s.rirMin === s.rirMax ? s.rirMin : `${s.rirMin}\u2060–\u2060${s.rirMax}`}`].filter(Boolean).join(' · ');
 
-export function SetEditor({ s, n, total, stepKg, mode, onChange, onComplete, onKind }: { s: WorkoutSet; n: string; total: number; stepKg: number; mode: LoadMode; onChange: (s: WorkoutSet) => void; onComplete: () => void; onKind: () => void }) {
+export function SetEditor({ s, n, total, stepKg, mode, onChange, onComplete, onKind }: { s: WorkoutSet; n: string; total: number; stepKg: number; mode: LoadMode; onChange: (p: Partial<WorkoutSet>) => void; onComplete: () => void; onKind: () => void }) {
   const u = useUnits();
   const step = u.w === 'lb' ? (stepKg >= 2 ? 5 : 2.5) : stepKg;
   const ready = s.reps != null && s.reps > 0 && (s.weight != null || mode === 'bodyweight');
@@ -55,10 +55,10 @@ export function SetEditor({ s, n, total, stepKg, mode, onChange, onComplete, onK
         <Pressable onPress={onKind} accessibilityRole="button" accessibilityLabel={`Tipo de serie: ${SET_KIND_LABEL[s.kind]}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, paddingHorizontal: S.sm }}><T v="label" c={C.gold}>{SET_KIND_LABEL[s.kind]}</T><IconDown size={16} color={C.gold} /></Pressable>
       </View>
       <View style={{ flexDirection: 'row', gap: S.sm }}>
-        <Big label="peso" unit={`${u.w}${LOAD[mode]}`} value={s.weight == null ? null : Math.round(u.toW(s.weight) * 100) / 100} onChange={(v) => onChange({ ...s, weight: v == null ? null : u.fromW(v) })} step={step} decimals={2} max={1000} />
-        <Big label="repeticiones" unit="repeticiones" value={s.reps} onChange={(v) => onChange({ ...s, reps: v == null ? null : Math.round(v) })} step={1} decimals={0} max={200} />
+        <Big label="peso" unit={`${u.w}${LOAD[mode]}`} value={s.weight == null ? null : Math.round(u.toW(s.weight) * 100) / 100} onChange={(v) => onChange({ weight: v == null ? null : u.fromW(v) })} step={step} decimals={2} max={1000} />
+        <Big label="repeticiones" unit="repeticiones" value={s.reps} onChange={(v) => onChange({ reps: v == null ? null : Math.round(v) })} step={1} decimals={0} max={200} />
       </View>
-      {s.kind !== 'warmup' && <View style={{ gap: 6 }}><T v="small">RIR: ¿cuántas repeticiones te quedaban?</T><RirPicker value={s.rir} onChange={(rir) => onChange({ ...s, rir })} /></View>}
+      {s.kind !== 'warmup' && <View style={{ gap: 6 }}><T v="small">RIR: ¿cuántas repeticiones te quedaban?</T><RirPicker value={s.rir} onChange={(rir) => onChange({ rir })} /></View>}
       <Button icon={IconCheck} disabled={!ready} onPress={onComplete} title={s.completed ? 'Guardar cambios' : ready ? `Completar ${s.weight != null ? `${u.kg(s.weight)} × ` : ''}${s.reps}` : s.weight == null && mode !== 'bodyweight' ? 'Indica el peso' : 'Indica las repeticiones'} />
     </View>
   );

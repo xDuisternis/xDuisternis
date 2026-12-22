@@ -31,10 +31,15 @@ export default function LiveScreen() {
   // La pantalla no se apaga mientras se entrena.
   useEffect(() => { void activateKeepAwakeAsync('sesion').catch(() => undefined); return () => { void deactivateKeepAwake('sesion').catch(() => undefined); }; }, []);
   const { db, today, settings, bump } = useData(), u = useUnits(), { confirm, toast } = useDialog(), inset = useSafeAreaInsets();
-  const [w, setW] = useState<Workout | null>(null), [exs, setExs] = useState<Map<string, Exercise>>(new Map());
+  const [w, render] = useState<Workout | null>(null), [exs, setExs] = useState<Map<string, Exercise>>(new Map());
   const [idx, setIdx] = useState(0), [openSet, setOpenSet] = useState<string | null>(null), [ctx, setCtx] = useState<Ctx | null>(null);
   const [sheet, setSheet] = useState<SheetId>(null), [picker, setPicker] = useState<'add' | 'swap' | null>(null), [kindOf, setKindOf] = useState<string | null>(null);
   const [now, setNow] = useState(Date.now()), scroll = useRef<ComponentRef<typeof ScrollView>>(null), leaving = useRef(false);
+
+  // Las pulsaciones pueden llegar antes de que la pantalla se redibuje: todo cambio parte de `live`, nunca del último dibujo.
+  const live = useRef<Workout | null>(null), linked = useRef<{ id: string; next: string[] } | null>(null);
+  const setW = useCallback((f: Workout | null | ((c: Workout | null) => Workout | null)) => { live.current = typeof f === 'function' ? f(live.current) : f; render(live.current); }, []);
+  const findSet = (id: string) => { const e = live.current?.exercises.find((x) => x.sets.some((y) => y.id === id)); return e ? { e, s: e.sets.find((y) => y.id === id)! } : null; };
 
   const load = useCallback(async (first = false) => {
     const a = await activeWorkout(db), full = a && (await getWorkout(db, a.id));
@@ -42,7 +47,7 @@ export default function LiveScreen() {
     setExs(await exerciseMap(db)); setW(full);
     if (first) setIdx(Math.max(0, full.exercises.findIndex((e) => e.sets.some((s) => !s.completed))));
     return full;
-  }, [db]);
+  }, [db, setW]);
   useEffect(() => { void load(true); }, [load]);
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 15000); return () => clearInterval(t); }, []);
 
@@ -51,13 +56,13 @@ export default function LiveScreen() {
   // Contexto del ejercicio: última sesión en ESTE equipo, propuesta del motor y equipos conocidos.
   useEffect(() => {
     if (!we || !w) return;
-    let live = true;
+    let on = true;
     void (async () => {
       const [last] = await exerciseHistory(db, we.exerciseId, we.machineId, { limit: 1, before: w.id });
       const routine = w.routineId ? await getRoutine(db, w.routineId) : null, re = routine?.exercises.find((x) => x.id === we.routineExerciseId);
       const advice = re ? await adviceFor(db, { ...re, machineId: we.machineId }, today, (await currentFatigue(db, today)).fatigued) : [];
       const machines = await listMachines(db, we.exerciseId);
-      if (!live) return;
+      if (!on) return;
       // Repeticiones propuestas como punto de partida; no se guardan hasta completar la serie.
       setW((cur) => cur && { ...cur, exercises: cur.exercises.map((e) => {
         if (e.id !== we.id) return e;
@@ -66,23 +71,26 @@ export default function LiveScreen() {
       }) });
       setCtx({ key, last: last ?? null, advice, machines });
     })();
-    return () => { live = false; };
+    return () => { on = false; };
   }, [key, we?.sets.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const fail = () => toast('No se ha podido guardar. Inténtalo de nuevo.');
   const patchEx = (p: Partial<WorkoutExercise>) => {
-    if (!we) return;
-    const next = { ...we, ...p };
-    setW((c) => c && { ...c, exercises: c.exercises.map((e) => (e.id === next.id ? { ...e, ...p } : e)) });
-    void saveWorkoutExercise(db, next).catch(fail);
+    const cur = live.current?.exercises.find((e) => e.id === we?.id);
+    if (!cur) return;
+    setW((c) => c && { ...c, exercises: c.exercises.map((e) => (e.id === cur.id ? { ...e, ...p } : e)) });
+    void saveWorkoutExercise(db, { ...cur, ...p }).catch(fail);
   };
-  const patchSet = (s: WorkoutSet, alsoNext?: { from: number | null }) => {
-    if (!we) return;
-    // Si cambias el peso de una serie, las siguientes del mismo tipo que tenían el mismo peso lo siguen.
-    const at = we.sets.findIndex((x) => x.id === s.id);
-    const sets = we.sets.map((x, k) => (x.id === s.id ? s : alsoNext && k > at && !x.completed && x.kind === s.kind && x.weight === alsoNext.from ? { ...x, weight: s.weight } : x));
-    setW((c) => c && { ...c, exercises: c.exercises.map((e) => (e.id === we.id ? { ...e, sets } : e)) });
-    for (const x of sets) if (x !== we.sets.find((o) => o.id === x.id)) void saveSet(db, x.id === s.id ? x : { ...x, reps: null }).catch(fail);
+  const patchSet = (id: string, p: Partial<WorkoutSet>) => {
+    const f = findSet(id);
+    if (!f) return;
+    // Al cambiar el peso de una serie, las siguientes del mismo tipo que tenían el mismo la siguen. Se fijan al empezar a editar, no en cada tecla.
+    const follow = 'weight' in p && p.weight !== f.s.weight;
+    if (follow && linked.current?.id !== id) { const at = f.e.sets.indexOf(f.s); linked.current = { id, next: f.e.sets.filter((x, k) => k > at && !x.completed && x.kind === f.s.kind && x.weight === f.s.weight).map((x) => x.id) }; }
+    const sets = f.e.sets.map((x) => (x.id === id ? { ...x, ...p } : follow && !x.completed && linked.current!.next.includes(x.id) ? { ...x, weight: p.weight! } : x));
+    setW((c) => c && { ...c, exercises: c.exercises.map((e) => (e.id === f.e.id ? { ...e, sets } : e)) });
+    // Las repeticiones propuestas de las series siguientes no se guardan hasta completarlas.
+    sets.forEach((x, k) => { if (x !== f.e.sets[k]) void saveSet(db, x.id === id ? x : { ...x, reps: null }).catch(fail); });
   };
   const working = useMemo(() => we?.sets.filter((s) => s.kind !== 'warmup') ?? [], [we]);
   const active = we?.sets.find((s) => s.id === openSet) ?? we?.sets.find((s) => !s.completed) ?? null;
@@ -92,14 +100,16 @@ export default function LiveScreen() {
   const all = w.exercises.flatMap((e) => e.sets), done = all.filter((s) => s.completed).length;
   const minutes = w.startedAt ? Math.max(0, (now - new Date(w.startedAt).getTime()) / 60000) : 0;
 
-  const complete = async (s: WorkoutSet) => {
-    if (!we || !ex) return;
+  const complete = async (id: string) => {
+    const s = findSet(id)?.s;
+    if (!we || !ex || !s) return;
     const was = s.completed;
-    patchSet({ ...s, completed: true, completedAt: s.completedAt ?? new Date().toISOString() });
+    linked.current = null;
+    patchSet(id, { completed: true, completedAt: s.completedAt ?? new Date().toISOString() });
     setOpenSet(null);
     if (was) return;
     success();
-    const left = we.sets.filter((x) => !x.completed && x.id !== s.id), nextEx = w.exercises.slice(i + 1).find((e) => e.sets.some((x) => !x.completed));
+    const left = findSet(id)!.e.sets.filter((x) => !x.completed && x.id !== s.id), nextEx = w.exercises.slice(i + 1).find((e) => e.sets.some((x) => !x.completed));
     if (settings.timer.auto && s.kind !== 'drop' && (left.length || nextEx)) {
       const n = left[0], name = left.length ? ex.name : exs.get(nextEx!.exerciseId)?.name ?? '';
       rest.start(s.kind === 'warmup' ? Math.min(60, we.restSeconds) : we.restSeconds, left.length ? `${name}${n.weight != null ? `: ${u.kg(n.weight)}` : ''}` : `Siguiente: ${name}`);
@@ -175,7 +185,7 @@ export default function LiveScreen() {
             <View style={{ gap: S.sm }}>
               {we.sets.map((s) => {
                 const n = s.kind === 'warmup' ? 'C' : String(working.indexOf(s) + 1);
-                if (s.id === active?.id) return <SetEditor key={s.id} s={s} n={n} total={working.length} mode={ex.loadMode} stepKg={ex.incrementKg} onChange={(x) => patchSet(x, x.weight !== s.weight ? { from: s.weight } : undefined)} onComplete={() => complete(s)} onKind={() => { setKindOf(s.id); setSheet('kind'); }} />;
+                if (s.id === active?.id) return <SetEditor key={s.id} s={s} n={n} total={working.length} mode={ex.loadMode} stepKg={ex.incrementKg} onChange={(p) => patchSet(s.id, p)} onComplete={() => complete(s.id)} onKind={() => { setKindOf(s.id); setSheet('kind'); }} />;
                 return (
                   <Pressable key={s.id} onPress={() => setOpenSet(s.id)} accessibilityRole="button" accessibilityLabel={`Serie ${n}${s.completed ? ', completada' : ''}`} style={{ flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 52, paddingHorizontal: S.md, borderRadius: R.md, backgroundColor: s.completed ? C.patinaDim : 'transparent' }}>
                     <T v="heading" c={C.muted} style={{ width: 18 }}>{n}</T>
@@ -252,7 +262,7 @@ export default function LiveScreen() {
           <Sheet open={sheet === 'kind'} onClose={() => setSheet(null)} title="Tipo de serie">
             {(() => { const s = we.sets.find((x) => x.id === kindOf); return s && (
               <>
-                <Wrap>{(Object.keys(SET_KIND_LABEL) as SetKind[]).map((k) => <Chip key={k} label={SET_KIND_LABEL[k]} on={s.kind === k} onPress={() => { patchSet({ ...s, kind: k }); setSheet(null); }} />)}</Wrap>
+                <Wrap>{(Object.keys(SET_KIND_LABEL) as SetKind[]).map((k) => <Chip key={k} label={SET_KIND_LABEL[k]} on={s.kind === k} onPress={() => { patchSet(s.id, { kind: k }); setSheet(null); }} />)}</Wrap>
                 <T v="small">El calentamiento no cuenta en el volumen ni en los récords.</T>
                 <Button kind="danger" icon={IconTrash} title="Eliminar esta serie" onPress={async () => { setSheet(null); await deleteSet(db, s.id); setOpenSet(null); await load(); }} />
               </>); })()}

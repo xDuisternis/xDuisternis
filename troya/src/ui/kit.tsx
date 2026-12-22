@@ -134,12 +134,19 @@ export function NumField({ value, onChange, decimals = 2, ...p }: Omit<TextInput
   return <Field {...p} keyboardType="decimal-pad" value={t} onChangeText={(s) => { const clean = s.replace(/[^\d.,]/g, ''); setT(clean); const n = parseNum(clean); last.current = n; onChange(n); }} />;
 }
 export function Stepper({ label, value, onChange, step, min = 0, max = 999, format = (n: number) => num(n, 2) }: { label: string; value: number; onChange: (n: number) => void; step: number; min?: number; max?: number; format?: (n: number) => string }) {
-  const set = (d: number) => { tap(); onChange(Math.min(max, Math.max(min, Math.round((value + d) * 100) / 100))); };
+  // Toques seguidos: cada uno parte del número en pantalla, aunque el anterior aún se esté guardando.
+  const [v, setV] = useState(value), cur = useRef(value), at = useRef(0);
+  useEffect(() => {
+    const sync = () => { cur.current = value; setV(value); }, wait = 700 - (Date.now() - at.current);
+    if (wait <= 0) { sync(); return; }
+    const t = setTimeout(sync, wait); return () => clearTimeout(t);
+  }, [value]);
+  const set = (d: number) => { tap(); at.current = Date.now(); cur.current = Math.min(max, Math.max(min, Math.round((cur.current + d) * 100) / 100)); setV(cur.current); onChange(cur.current); };
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 }}>
       <T style={{ flex: 1 }}>{label}</T>
       <IconBtn icon={IconMinus} label={`Reducir ${label}`} onPress={() => set(-step)} bg={C.raised} size={18} />
-      <T v="strong" center style={{ minWidth: 74, fontVariant: ['tabular-nums'] }}>{format(value)}</T>
+      <T v="strong" center style={{ minWidth: 74, fontVariant: ['tabular-nums'] }}>{format(v)}</T>
       <IconBtn icon={IconPlus} label={`Aumentar ${label}`} onPress={() => set(step)} bg={C.raised} size={18} />
     </View>
   );

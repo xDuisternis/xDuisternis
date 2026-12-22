@@ -40,7 +40,8 @@ const cases = {
     // Un peso largo se ve entero incluso en la pantalla más estrecha.
     const size = p.viewportSize(); await p.setViewportSize({ width: 320, height: 568 }); await t.fill('peso', '172,25'); await p.waitForTimeout(200);
     assert.ok(await p.getByRole('textbox', { name: 'peso', exact: true }).evaluate((e) => e.scrollWidth <= e.clientWidth), 'el peso cabe'); await t.shot('peso-largo');
-    await p.setViewportSize(size); await t.fill('peso', '61,5');
+    await p.setViewportSize(size);
+    await t.fill('peso', '61,5');
     await t.shot('en-vivo');
     await t.tap('Completar 61,5 kg × 7'); await t.see('61,5 kg × 7'); await t.see(/^1 de |· 1 de /);
     // Temporizador: corre, se pausa y se omite.
@@ -58,6 +59,21 @@ const cases = {
     await t.go('/historial'); await t.see('Pecho y espalda A'); await p.reload(); await t.see('Pecho y espalda A');
     // En la siguiente sesión aparece lo de hoy como referencia.
     await t.go(R); await t.tap('Comenzar entrenamiento'); await t.see(/Última vez, hoy/); await t.see(/61,5 kg × 7/);
+  },
+  'Tecleo y toques más rápidos que la pantalla': async (t) => {
+    const { p } = t; await t.go(R); await t.tap('Comenzar entrenamiento'); await t.see('Última vez');
+    await p.getByRole('button', { name: 'Serie 2', exact: true }).click(); await t.see('Serie 2 de 3');
+    // Todos los eventos en el mismo instante, sin dejar que se redibuje entre ellos.
+    await p.evaluate(() => {
+      const e = document.querySelector('input[aria-label="peso"]'), set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+      for (const v of ['7', '71', '71,', '71,2', '71,25']) { set.call(e, v); e.dispatchEvent(new Event('input', { bubbles: true })); }
+    });
+    await t.see('Completar 71,25 kg'); await t.see(/^71,25 kg × 6–8/);
+    await t.see(/^72,5 kg × 6–8/); // la principal, que tenía otro peso, no cambia
+    await p.evaluate(() => { const b = document.querySelector('[aria-label="Subir peso"]'); for (let i = 0; i < 3; i++) b.click(); });
+    await t.see('Completar 78,75 kg'); await t.see(/^78,75 kg × 6–8/);
+    // Y queda guardado así.
+    await p.waitForTimeout(2500); await p.reload(); await t.see('Última vez'); await t.see(/^78,75 kg × 6–8/); assert.equal(await p.getByText(/^78,75 kg × 6–8/).count(), 2); await t.see(/72,5 kg × 7/);
   },
   'Importar CSV de Hevy sin duplicar': async (t) => {
     const f = { name: 'workouts.csv', mimeType: 'text/csv', buffer: Buffer.from(CSV) };
