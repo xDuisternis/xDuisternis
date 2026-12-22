@@ -1,0 +1,25 @@
+node_modules/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+.metro-health-check*
+npm-debug.*
+*.tsbuildinfo
+.DS_Store
+
+# Generados por Expo Prebuild
+/android
+/ios
+
+# Privado: tus datos físicos, claves y firmas
+config/perfil.local.json
+src/config/perfil.generated.json
+*.keystore
+*.jks
+credentials/
+.env
+.env.*
+!.env.example
+*.apk
+*.aab

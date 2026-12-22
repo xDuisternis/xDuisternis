@@ -1,0 +1,2 @@
+/** Las pruebas ejecutan la lógica y el SQL reales de la app sobre SQLite (node:sqlite). */
+module.exports = { testEnvironment: 'node', testMatch: ['<rootDir>/tests/**/*.test.ts'], transform: { '^.+\\.[jt]sx?$': ['babel-jest', { presets: [require.resolve('babel-preset-expo', { paths: [require.resolve('expo/package.json')] })] }] }, transformIgnorePatterns: ['node_modules/(?!(d3-|internmap))'], moduleNameMapper: { '^@/(.*)$': '<rootDir>/src/$1' } };

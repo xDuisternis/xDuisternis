@@ -1,0 +1,19 @@
+{
+  "_ayuda": "Copia este archivo como config/perfil.local.json y pon tus datos. perfil.local.json está en .gitignore: nunca se sube al repositorio. Solo se usa la primera vez que se abre la app; después todo se edita desde ella.",
+  "profile": { "age": 30, "ageAsOf": "2026-01-01", "sex": "hombre", "heightCm": 175, "experience": "Un año", "goal": "Perder grasa manteniendo la masa muscular" },
+  "startDate": "2026-01-01",
+  "metrics": { "peso": 78, "cintura": 90 },
+  "targets": { "kcal": 2100, "protein": 150, "fat": 65, "carbs": 229 },
+  "lossRateKgPerWeek": [0.3, 0.5],
+  "weekTarget": 4,
+  "goals": [
+    { "title": "Bajar a 75 kg", "metric": "peso", "start": 78, "target": 75, "note": "" }
+  ],
+  "loads": {
+    "rutina-pecho-espalda-a": { "press-banca-barra": [60, 55, 55], "jalon-pecho": [55, 55, 55] }
+  },
+  "history": [
+    { "date": "2025-12-29", "exercise": "press-banca-barra", "machine": null, "sets": [[60, 8], [60, 7], [60, 6]] }
+  ],
+  "hevyReference": null
+}
