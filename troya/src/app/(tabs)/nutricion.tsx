@@ -25,7 +25,7 @@ export default function Nutrition() {
         <Card style={{ gap: S.lg }}>
           <View style={{ gap: S.sm }}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
-              <View style={{ flex: 1 }}><T v="label">{over ? 'Por encima del objetivo' : 'Te quedan'}</T><View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}><T v="hero" style={{ fontSize: 46, lineHeight: 50, fontVariant: ['tabular-nums'] }}>{num(Math.abs(left.kcal), 0)}</T><T v="label">kcal</T></View></View>
+              <View style={{ flex: 1 }}><T v="label">{over ? 'Por encima del objetivo' : 'Te quedan'}</T><View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}><T v="hero" style={{ fontSize: 46, lineHeight: 56, fontVariant: ['tabular-nums'] }}>{num(Math.abs(left.kcal), 0)}</T><T v="label">kcal</T></View></View>
               <T v="label" style={{ textAlign: 'right', paddingBottom: 6 }}>{num(eaten.kcal, 0)} de{'\n'}{num(t.kcal, 0)} kcal</T>
             </View>
             <Bar ratio={eaten.kcal / t.kcal} height={8} color={over ? C.terracotta : C.bronze} />

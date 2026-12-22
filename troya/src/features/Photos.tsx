@@ -21,7 +21,8 @@ export function PhotoGate({ children }: { children: ReactNode }) {
   const ask = useCallback(async () => { const r = await LocalAuth.authenticateAsync({ promptMessage: 'Desbloquea tus fotos', cancelLabel: 'Cancelar' }); if (r.success) { unlockedAt = Date.now(); setOk(true); } }, []);
   useEffect(() => { if (lockPhotos && !ok) void ask(); }, [lockPhotos]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!lockPhotos) return; const s = AppState.addEventListener('change', (a) => { if (a === 'background') { unlockedAt = 0; setOk(false); } }); return () => s.remove(); }, [lockPhotos]);
-  useEffect(() => { if (Platform.OS === 'web' || !hidePhotosInScreenshots) return; void preventScreenCaptureAsync('fotos').catch(() => undefined); return () => { void allowScreenCaptureAsync('fotos').catch(() => undefined); }; }, [hidePhotosInScreenshots]);
+  useEffect(() => { if (Platform.OS === 'web' || !hidePhotosInScreenshots) return; // Una etiqueta por pantalla: al cerrar el comparador, la lista de fotos que queda debajo sigue protegida.
+    const tag = uid(); void preventScreenCaptureAsync(tag).catch(() => undefined); return () => { void allowScreenCaptureAsync(tag).catch(() => undefined); }; }, [hidePhotosInScreenshots]);
   if (ok || !lockPhotos) return <>{children}</>;
   return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: S.lg, paddingVertical: 60 }}><IconLock size={34} color={C.bronze} /><T c={C.muted} center>Tus fotos están protegidas.</T><Button title="Desbloquear" kind="secondary" onPress={ask} /></View>;
 }

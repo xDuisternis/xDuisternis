@@ -37,6 +37,10 @@ const cases = {
     const { p } = t;
     await t.go(R); await t.tap('Comenzar entrenamiento'); await t.see('Última vez'); await t.see('Hoy');
     await t.fill('peso', '61,5'); await t.fill('repeticiones', '7'); await p.getByRole('radio', { name: 'RIR 1', exact: true }).click();
+    // Un peso largo se ve entero incluso en la pantalla más estrecha.
+    const size = p.viewportSize(); await p.setViewportSize({ width: 320, height: 568 }); await t.fill('peso', '172,25'); await p.waitForTimeout(200);
+    assert.ok(await p.getByRole('textbox', { name: 'peso', exact: true }).evaluate((e) => e.scrollWidth <= e.clientWidth), 'el peso cabe'); await t.shot('peso-largo');
+    await p.setViewportSize(size); await t.fill('peso', '61,5');
     await t.shot('en-vivo');
     await t.tap('Completar 61,5 kg × 7'); await t.see('61,5 kg × 7'); await t.see(/^1 de |· 1 de /);
     // Temporizador: corre, se pausa y se omite.

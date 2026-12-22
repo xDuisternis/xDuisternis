@@ -149,7 +149,7 @@ export default function LiveScreen() {
           <>
             <Pressable onPress={() => setSheet('info')} accessibilityRole="button" accessibilityLabel={`${ex.name}. Ver técnica`} style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm }}>
               <View style={{ flex: 1, gap: 4 }}>
-                <T v="title" style={{ fontSize: 27, lineHeight: 30 }}>{ex.name}</T>
+                <T v="title" style={{ fontSize: 27, lineHeight: 33 }}>{ex.name}</T>
                 <T v="small">{[musclesText(ex), ex.variant].filter(Boolean).join(' · ')}</T>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 28 }}><IconInfo size={15} color={C.gold} /><T v="label" c={C.gold}>Ver técnica</T></View>
               </View>

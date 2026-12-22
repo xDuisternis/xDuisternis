@@ -16,15 +16,18 @@ function Big({ label, value, onChange, step, decimals, unit, max }: { label: str
   useEffect(() => { if (own.current !== value) { own.current = value; setT(show(value)); } }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
   const set = (n: number | null) => { own.current = n; onChange(n); };
   const bump = (d: number) => { tap(); const n = Math.min(max, Math.max(0, Math.round(((value ?? 0) + d) * 100) / 100)); setT(show(n)); set(n); };
-  const Btn = ({ d }: { d: number }) => <Pressable onPress={() => bump(d)} accessibilityRole="button" accessibilityLabel={`${d > 0 ? 'Subir' : 'Bajar'} ${label}`} style={({ pressed }) => ({ width: 40, height: 60, alignItems: 'center', justifyContent: 'center', borderRadius: R.md, backgroundColor: pressed ? C.line : 'transparent' })}>{d > 0 ? <IconPlus size={22} color={C.text} /> : <IconMinus size={22} color={C.text} />}</Pressable>;
+  // Los pesos largos (102,5 o 71,25) se reducen para caber enteros también en pantallas estrechas.
+  const [room, setRoom] = useState(66);
+  const ems = [...t].reduce((a, c) => a + (/\d/.test(c) ? 0.5 : 0.25), 0.1), size = Math.floor(Math.min(36, room / ems / 1.1));
+  const Btn = ({ d }: { d: number }) => <Pressable onPress={() => bump(d)} accessibilityRole="button" accessibilityLabel={`${d > 0 ? 'Subir' : 'Bajar'} ${label}`} style={({ pressed }) => ({ width: 38, height: 60, alignItems: 'center', justifyContent: 'center', borderRadius: R.md, backgroundColor: pressed ? C.line : 'transparent' })}>{d > 0 ? <IconPlus size={22} color={C.text} /> : <IconMinus size={22} color={C.text} />}</Pressable>;
   return (
     <View style={{ flex: 1, backgroundColor: C.raised, borderRadius: R.md, paddingVertical: S.sm }}>
       <T v="small" center>{unit}</T>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <Btn d={-step} />
-        <TextInput accessibilityLabel={label} value={t} placeholder="—" placeholderTextColor={C.faint} keyboardType="decimal-pad" selectTextOnFocus selectionColor={C.bronze} maxFontSizeMultiplier={1.1}
+        <TextInput accessibilityLabel={label} value={t} placeholder="—" placeholderTextColor={C.faint} keyboardType="decimal-pad" selectTextOnFocus selectionColor={C.bronze} maxFontSizeMultiplier={1.1} onLayout={(e) => setRoom(e.nativeEvent.layout.width)}
           onChangeText={(s) => { const c = s.replace(decimals ? /[^\d.,]/g : /\D/g, '').slice(0, 6); setT(c); const n = parseNum(c); set(n == null ? null : Math.min(max, n)); }}
-          style={{ flex: 1, minWidth: 0, height: 60, padding: 0, textAlign: 'center', color: C.text, fontFamily: F.display, fontSize: 36, fontVariant: ['tabular-nums'] }} />
+          style={{ flex: 1, minWidth: 0, height: 60, padding: 0, textAlign: 'center', color: C.text, fontFamily: F.display, fontSize: size, fontVariant: ['tabular-nums'] }} />
         <Btn d={step} />
       </View>
     </View>

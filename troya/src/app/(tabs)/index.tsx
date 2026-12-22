@@ -43,7 +43,7 @@ export default function Home() {
   return (
     <Screen title="TROYA" back={false} right={<IconBtn icon={IconCoach} label="El Entrenador" onPress={() => router.push('/entrenador')} />}>
       <View style={{ gap: S.lg, marginTop: -S.sm }}>
-        <T v="label" style={{ marginTop: -6 }}>{longDate(today).replace(/^./, (c) => c.toUpperCase())}</T>
+        <T v="label">{longDate(today).replace(/^./, (c) => c.toUpperCase())}</T>
         <HeroSession />
         {data && <WeekStrip dates={week} plan={data.plan} trained={data.d.workouts.map((w) => w.date)} today={today} />}
       </View>

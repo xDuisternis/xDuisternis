@@ -10,11 +10,12 @@ import { C, F, R, S } from './theme';
 type Icon = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
 
 // ───────── Texto ─────────
+// Android recorta los trazos si la altura de línea baja de 1,2 × el cuerpo.
 const V = StyleSheet.create({
-  hero: { fontFamily: F.display, fontSize: 38, lineHeight: 40, color: C.text },
-  title: { fontFamily: F.display, fontSize: 28, lineHeight: 32, color: C.text },
+  hero: { fontFamily: F.display, fontSize: 38, lineHeight: 46, color: C.text },
+  title: { fontFamily: F.display, fontSize: 28, lineHeight: 34, color: C.text },
   heading: { fontFamily: F.heading, fontSize: 21, lineHeight: 26, color: C.text },
-  figure: { fontFamily: F.heading, fontSize: 30, lineHeight: 34, color: C.text, fontVariant: ['tabular-nums'] },
+  figure: { fontFamily: F.heading, fontSize: 30, lineHeight: 36, color: C.text, fontVariant: ['tabular-nums'] },
   strong: { fontFamily: F.semi, fontSize: 16, lineHeight: 22, color: C.text },
   body: { fontFamily: F.body, fontSize: 16, lineHeight: 23, color: C.text },
   label: { fontFamily: F.medium, fontSize: 14, lineHeight: 19, color: C.muted },

@@ -50,7 +50,7 @@ export function HeroSession() {
       <View style={{ padding: S.lg, gap: S.lg, minHeight: 308, justifyContent: 'space-between' }}>
         <View style={{ width: '64%', gap: S.sm }}>
           <T v="label" c={C.gold}>{when}</T>
-          <T v="title" style={{ fontSize: 32, lineHeight: 34 }}>{active?.title ?? p?.title ?? 'Semana completa'}</T>
+          <T v="title" style={{ fontSize: 32, lineHeight: 39 }}>{active?.title ?? p?.title ?? 'Semana completa'}</T>
           {routine && <T v="label" style={{ lineHeight: 22 }}>{duration(estimateMinutes(routine))} aprox.{'\n'}{plural(routine.exercises.length, 'ejercicio')}{'\n'}{plural(countSets(routine), 'serie')}</T>}
         </View>
         <View style={{ gap: S.sm }}>
