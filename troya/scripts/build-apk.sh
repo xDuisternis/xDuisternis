@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Compila y firma el APK de TROYA sin servicios externos de compilación.
-# Requisitos: Node 22+, JDK 17 o 21 y el SDK de Android (ANDROID_HOME) con platform-tools y build-tools.
+# Requisitos: Node 22+, JDK 17 y el SDK de Android (ANDROID_HOME) con platform-tools y build-tools.
 # Variables opcionales: TROYA_KEYSTORE, TROYA_KEYSTORE_PASSWORD, TROYA_KEY_ALIAS, TROYA_ABIS (por defecto arm64-v8a,armeabi-v7a)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -19,7 +19,7 @@ fi
 if [ -n "${TROYA_KEYSTORE_PASSWORD:-}" ]; then PASS="env:TROYA_KEYSTORE_PASSWORD"; else PASS="file:$PASS_FILE"; fi
 
 CI=1 npx expo prebuild -p android --clean --no-install
-(cd android && ./gradlew --no-daemon :app:assembleRelease "-PreactNativeArchitectures=${TROYA_ABIS:-arm64-v8a,armeabi-v7a}")
+(cd android && ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" :app:assembleRelease "-PreactNativeArchitectures=${TROYA_ABIS:-arm64-v8a,armeabi-v7a}")
 
 VERSION=$(node -p "require('./app.json').expo.version"); mkdir -p build
 OUT="build/TROYA-$VERSION.apk"; BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)

@@ -27,7 +27,7 @@ npm run typecheck    # TypeScript
 npm test             # pruebas unitarias y de integración con SQLite real
 npm run build:web && npm run e2e   # recorridos completos en un navegador
 npm run db:initial   # regenera db/troya-inicial.db y db/schema.sql
-npm run build:apk    # APK firmado (requiere JDK 17 o 21 y el SDK de Android)
+npm run build:apk    # APK firmado (requiere JDK 17 y el SDK de Android)
 ```
 
 ### Tu perfil inicial

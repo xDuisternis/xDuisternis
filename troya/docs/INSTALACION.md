@@ -21,7 +21,7 @@ Para publicar una versión nueva, sube `version` y `versionCode` en `app.json`.
 
 ## Compilar el APK
 
-Necesitas Node 22+, JDK 17 o 21 y el SDK de Android (lo más sencillo es instalar Android Studio).
+Necesitas Node 22+, JDK 17 y el SDK de Android (lo más sencillo es instalar Android Studio).
 
 ```bash
 export ANDROID_HOME="$HOME/Android/Sdk"      # macOS: $HOME/Library/Android/sdk

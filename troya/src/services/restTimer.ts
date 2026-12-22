@@ -15,7 +15,7 @@ function commit(next: Rest | null) {
   if (alarm) clearTimeout(alarm);
   alarm = null;
   if (next && next.pausedLeft == null) {
-    void scheduleRest(next.endsAt, next.next, opts.sound);
+    void scheduleRest(next.endsAt, next.next, opts.sound).catch(() => undefined);
     alarm = setTimeout(() => { if (opts.vibrate) { if (Platform.OS === 'android') Vibration.vibrate([0, 300, 150, 300]); else alertBuzz(); } subs.forEach((f) => f()); }, Math.max(0, next.endsAt - Date.now()));
   } else void cancelRest();
   void store?.run("INSERT INTO settings (id, value) VALUES ('restTimer', ?) ON CONFLICT(id) DO UPDATE SET value = excluded.value", [JSON.stringify(next)]).catch(() => undefined);

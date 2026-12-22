@@ -39,7 +39,7 @@ export async function askPermission(): Promise<boolean> {
 export async function syncReminders(db: Db) {
   if (!on || !(await N.getPermissionsAsync()).granted) return;
   const { reminders } = await loadSettings(db);
-  for (const s of await N.getAllScheduledNotificationsAsync()) if (s.identifier !== REST) await N.cancelScheduledNotificationAsync(s.identifier);
+  for (const s of await N.getAllScheduledNotificationsAsync()) if (!s.identifier.startsWith(REST)) await N.cancelScheduledNotificationAsync(s.identifier);
   const T = N.SchedulableTriggerInputTypes, channelId = 'recordatorios';
   for (const r of REMINDERS) {
     const c = reminders[r.id];
@@ -57,14 +57,23 @@ export async function syncReminders(db: Db) {
   }
 }
 
-/** Aviso del sistema al terminar el descanso: llega aunque la pantalla esté apagada. */
+let turn = 0;
+/** Aviso del sistema al terminar el descanso: llega aunque la pantalla esté apagada. El permiso se pide una sola vez, en el primer descanso. */
 export async function scheduleRest(endsAt: number, next: string, sound: boolean) {
   if (!on) return;
   await cancelRest();
-  if (endsAt - Date.now() < 1000 || !(await N.getPermissionsAsync()).granted) return;
-  await N.scheduleNotificationAsync({ identifier: REST, content: { title: 'Descanso terminado', body: next, sound: sound ? 'default' : false, data: { kind: 'rest', url: '/entrenamiento' } }, trigger: { type: N.SchedulableTriggerInputTypes.DATE, date: new Date(endsAt), channelId: sound ? 'descanso' : 'descanso-silencio' } });
+  const mine = turn, id = `${REST}-${endsAt}`, p = await N.getPermissionsAsync();
+  const granted = p.granted || (p.status === 'undetermined' && p.canAskAgain && (await N.requestPermissionsAsync()).granted);
+  // Si mientras tanto se pausó, se omitió o empezó otro descanso, este aviso ya no vale.
+  if (!granted || mine !== turn || endsAt - Date.now() < 1000) return;
+  await N.scheduleNotificationAsync({ identifier: id, content: { title: 'Descanso terminado', body: next, sound: sound ? 'default' : false, data: { kind: 'rest', url: '/entrenamiento' } }, trigger: { type: N.SchedulableTriggerInputTypes.DATE, date: new Date(endsAt), channelId: sound ? 'descanso' : 'descanso-silencio' } });
+  if (mine !== turn) await N.cancelScheduledNotificationAsync(id).catch(() => undefined);
 }
-export const cancelRest = async () => { if (on) await N.cancelScheduledNotificationAsync(REST).catch(() => undefined); };
+export async function cancelRest() {
+  turn++;
+  if (!on) return;
+  for (const s of await N.getAllScheduledNotificationsAsync().catch(() => [])) if (s.identifier.startsWith(REST)) await N.cancelScheduledNotificationAsync(s.identifier).catch(() => undefined);
+}
 
 export function onNotificationUrl(open: (url: string) => void): () => void {
   if (!on) return () => undefined;
