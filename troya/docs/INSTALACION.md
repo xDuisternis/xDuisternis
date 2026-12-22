@@ -2,7 +2,7 @@
 
 ## En el teléfono
 
-1. Copia `TROYA-1.0.0.apk` al teléfono (cable, Drive, correo…).
+1. Copia `TROYA-1.0.1.apk` al teléfono (cable, Drive, correo…).
 2. Ábrelo desde la app **Archivos**. Android pedirá permitir la instalación desde esa app: acéptalo solo para ella.
 3. Si Play Protect avisa de que no conoce la app, elige **Más detalles → Instalar de todas formas**. Aparece porque el APK no viene de Google Play.
 4. Abre TROYA. No pide cuenta ni permisos al empezar.
@@ -26,7 +26,7 @@ Necesitas Node 22+, JDK 17 y el SDK de Android (lo más sencillo es instalar And
 ```bash
 export ANDROID_HOME="$HOME/Android/Sdk"      # macOS: $HOME/Library/Android/sdk
 npm install
-npm run build:apk                             # build/TROYA-1.0.0.apk
+npm run build:apk                             # build/TROYA-1.0.1.apk
 ```
 
 La primera vez crea una firma en `credentials/`. **Guarda esa carpeta**: sin ella no podrás actualizar la app instalada. Si ya tienes la firma con la que se hizo tu APK, copia `troya-release.jks` y `password.txt` a `credentials/` antes de compilar.
@@ -36,7 +36,7 @@ La primera vez crea una firma en `credentials/`. **Guarda esa carpeta**: sin ell
 | `TROYA_KEYSTORE`, `TROYA_KEYSTORE_PASSWORD`, `TROYA_KEY_ALIAS` | Usar otra firma |
 | `TROYA_ABIS` | Arquitecturas. Para un emulador de PC: `x86_64` |
 
-Con el móvil conectado por USB y la depuración activada: `adb install -r build/TROYA-1.0.0.apk`.
+Con el móvil conectado por USB y la depuración activada: `adb install -r build/TROYA-1.0.1.apk`.
 
 ## Problemas frecuentes
 

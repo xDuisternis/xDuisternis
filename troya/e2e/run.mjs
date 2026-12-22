@@ -8,7 +8,7 @@ import { serve } from './serve.mjs';
 const need = (n) => { for (const from of [import.meta.url, '/opt/node-tools/node_modules/x.js']) try { return createRequire(from)(n); } catch { /* siguiente */ } throw new Error('Instala Playwright: npm i -D playwright && npx playwright install chromium'); };
 const { chromium } = need('playwright');
 
-const dist = fileURLToPath(new URL('../dist', import.meta.url)), PORT = 8091, URL0 = `http://127.0.0.1:${PORT}`, shots = process.env.E2E_SHOTS;
+const dist = fileURLToPath(new URL('../dist', import.meta.url)), PORT = +(process.env.E2E_PORT ?? 8091), URL0 = `http://127.0.0.1:${PORT}`, shots = process.env.E2E_SHOTS;
 if (shots) mkdirSync(shots, { recursive: true });
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -141,17 +141,60 @@ for (const k of [0, 1, 2]) cases[`Pantallas a 320 × 568 sin desbordes (${k + 1}
   }
 };
 
+cases['Barra inferior: las cinco pestañas, ida y vuelta'] = async (t) => {
+  const { p } = t, tab = (n) => p.getByRole('tab', { name: n, exact: true }); await t.go('/');
+  for (const [n, path] of [['Entrenar', '/entrenar'], ['Nutrición', '/nutricion'], ['Evolución', '/evolucion'], ['Perfil', '/perfil'], ['Inicio', '/'], ['Perfil', '/perfil'], ['Entrenar', '/entrenar'], ['Entrenar', '/entrenar']]) {
+    await tab(n).click(); await p.waitForURL(URL0 + path); assert.equal(await tab(n).getAttribute('aria-selected'), 'true', n);
+  }
+};
+// Pulsa cada botón de cada pantalla, y cada botón de los paneles que se abren. Cualquier excepción hace fallar la prueba.
+const T0 = Date.now();
+const PRESS = '[role=button],[role=tab],[role=switch],[role=radio],[role=checkbox],[role=link],button', PARTS = 10;
+const TARGETS = [...SCREENS, '/entrenamiento', '/sesion'];
+for (let k = 0; k < PARTS; k++) cases[`Todos los botones (${k + 1} de ${PARTS})`] = async (t) => {
+  const { p } = t; let n = 0;
+  p.on('dialog', (d) => d.dismiss()); p.on('filechooser', () => undefined);
+  const open = async (x) => {
+    if (x === '/entrenamiento') { await t.go('/entrenar'); const b = p.getByText(/^(Comenzar|Continuar) entrenamiento$/).first(); await b.click(); await t.see('Terminar'); }
+    else if (x === '/sesion') { await t.go('/historial'); await p.getByText(/serie/).first().click(); }
+    else await t.go(x);
+    let prev = ''; for (let q = 0, i = 0; q < 2 && i < 20; i++) { await p.waitForTimeout(200); const now = (await names()).join(); q = now === prev ? q + 1 : 0; prev = now; }
+  };
+  // Solo lo que se ve: las pantallas anteriores siguen montadas detrás.
+  const names = () => p.evaluate((q) => (window.__v = [...document.querySelectorAll(q)].filter((e) => e.checkVisibility() && e.getClientRects().length && !e.closest('[aria-hidden=true],[inert]'))).map((e) => (e.getAttribute('aria-label') || e.innerText || '?').trim().slice(0, 50)), PRESS);
+  const press = async (i) => { await names(); await p.evaluate((j) => window.__v[j]?.click(), i); n++; await p.waitForTimeout(150); };
+  const check = (where) => assert.deepEqual(t.errs, [], where);
+  for (const x of TARGETS.filter((_, i) => i % PARTS === k)) {
+    await open(x); const first = await names(), url = p.url(), seen = new Set(), at0 = n; let dirty = false;
+    const same = async () => p.url() === url && (await names()).join() === first.join();
+    const reset = async () => { if (dirty || !(await same())) await open(x); dirty = false; }; // solo recarga si el toque cambió algo
+    for (let i = 0; i < first.length; i++) {
+      if (first[i] === 'Abrir permisos en Android') continue; // no existe en un navegador
+      const kind = first[i].replace(/\d+/g, '#'); if (first.length > 25 && (seen.has(kind) || (i >= 25 && i < first.length - 8))) continue; seen.add(kind); // de las listas largas, una muestra
+      await reset(); await press(i); check(`${x} → ${first[i]}`);
+      if (p.url() !== url) { dirty = true; continue; }
+      const fresh = [...new Set((await names()).filter((l) => !first.includes(l)))].slice(0, 10);
+      for (const l of fresh) {
+        let j = (await names()).indexOf(l); if (p.url() !== url || j < 0) { await open(x); await press(i); j = (await names()).indexOf(l); }
+        if (j >= 0) await press(j); dirty = true; check(`${x} → ${first[i]} → ${l}`);
+      }
+    }
+    if (process.env.E2E_VERBOSE) console.log(`  ${x}: ${n - at0} de ${first.length} (${((Date.now() - T0) / 1000).toFixed(0)} s)`);
+  }
+  t.note = `${n} pulsaciones`;
+};
+
 const only = process.argv[2], server = await serve(dist, PORT), browser = await chromium.launch(), external = [];
-const results = await Promise.all(Object.entries(cases).filter(([n]) => !only || new RegExp(esc(only), 'i').test(n)).map(async ([name, run], i) => {
+const results = await Promise.all(Object.entries(cases).filter(([n]) => only ? new RegExp(esc(only), 'i').test(n) : !n.startsWith('Todos los botones')).map(async ([name, run], i) => {
   const c = await browser.newContext({ viewport: { width: 360, height: 640 }, locale: 'es-ES', timezoneId: 'Europe/Madrid', hasTouch: true, isMobile: true, acceptDownloads: true, deviceScaleFactor: shots ? 2 : 1 });
   c.setDefaultTimeout(12000);
   // Sin red: todo lo que no sea la propia app se corta, y además queda anotado.
-  await c.route((u) => u.host !== `127.0.0.1:${PORT}` && /^https?:/.test(u.protocol), (r) => { external.push(`${name}: ${r.request().url()}`); return r.abort(); });
+  await c.route((u) => u.host !== `127.0.0.1:${PORT}` && /^https?:/.test(u.protocol), (r) => { if (!r.request().isNavigationRequest()) /* abrir un enlace a propósito no cuenta */ external.push(`${name}: ${r.request().url()}`); return r.abort(); });
   const p = await c.newPage(), errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 300)); });
-  const at = Date.now();
-  try { await run(kit(p, String(i + 1))); assert.deepEqual(errs, [], 'errores en consola'); return { name, ok: true, ms: Date.now() - at }; } catch (e) { if (shots) await p.screenshot({ path: `${shots}/${i + 1}-FALLO.png` }).catch(() => undefined); return { name, ok: false, ms: Date.now() - at, e: `${e.message}`.slice(0, 900) }; } finally { await c.close(); }
+  const at = Date.now(), t = kit(p, String(i + 1)); t.errs = errs;
+  try { await run(t); assert.deepEqual(errs, [], 'errores en consola'); return { name, ok: true, note: t.note, ms: Date.now() - at }; } catch (e) { if (shots) await p.screenshot({ path: `${shots}/${i + 1}-FALLO.png` }).catch(() => undefined); return { name, ok: false, ms: Date.now() - at, e: `${e.message}`.slice(0, 900) }; } finally { await c.close(); }
 }));
 await browser.close(); server.close();
-for (const r of results) console.log(`${r.ok ? '✓' : '✗'} ${r.name} (${(r.ms / 1000).toFixed(1)} s)${r.ok ? '' : `\n    ${r.e.replace(/\n/g, '\n    ')}`}`);
+for (const r of results) console.log(`${r.ok ? '✓' : '✗'} ${r.name} (${(r.ms / 1000).toFixed(1)} s)${r.note ? ` · ${r.note}` : ''}${r.ok ? '' : `\n    ${r.e.replace(/\n/g, '\n    ')}`}`);
 console.log(external.length ? `✗ Peticiones a internet inesperadas:\n${external.join('\n')}` : '✓ Ninguna petición a internet');
 process.exit(results.every((r) => r.ok) && !external.length ? 0 : 1);

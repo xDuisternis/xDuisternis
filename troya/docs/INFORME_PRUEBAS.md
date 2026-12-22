@@ -1,6 +1,6 @@
 # Informe de pruebas
 
-Versión 1.0.0 · 22 de diciembre de 2026
+Versión 1.0.1 · 22 de diciembre de 2026
 
 ## Resumen
 
@@ -9,7 +9,8 @@ Versión 1.0.0 · 22 de diciembre de 2026
 | Tipos (`npm run typecheck`) | Sin errores |
 | Lógica, base de datos y servicios (`npm test`) | 79 de 79 |
 | Servidor de IA (`cd backend && npm test`) | 4 de 4 |
-| Recorridos completos en navegador (`npm run e2e`) | 12 de 12 |
+| Recorridos completos en navegador (`npm run e2e`) | 13 de 13 |
+| Pulsar los botones de 30 pantallas y de sus paneles | Más de 1.200 pulsaciones sin errores |
 | Pantallas a 320 × 568 | 28 sin desbordes ni textos cortados |
 | Compilación, firma y alineación a 16 KB del APK | Correctas |
 | Android | Probado en emulador con Android 12; falta un teléfono físico |
@@ -25,6 +26,8 @@ Todas las pruebas usan datos ficticios.
 **Que no se duplique nada.** Pulsar dos veces *Comenzar* o *Terminar*, importar dos veces el mismo CSV de Hevy y recibir la misma sesión por API y por CSV.
 
 **Recorridos en navegador.** Entrenamiento completo con temporizador y recarga a mitad, tecleo y toques más rápidos que la pantalla, importación de Hevy, nutrición, peso, cintura y unidades, rutinas, copia, restauración y borrado, fotos y comparador, y El Entrenador. Además se bloquea y anota cualquier petición a internet: no hubo ninguna.
+
+**Todos los botones.** Una prueba aparte abre cada pantalla, pulsa cada botón y los que aparecen después, y falla ante cualquier excepción. En las listas largas pulsa una muestra. Tarda varios minutos.
 
 **Servicios reales.** Open Food Facts devolvió productos por código de barras y por texto. La API de Hevy rechazó una clave falsa y la app lo explicó.
 
@@ -44,8 +47,15 @@ Emulador con Android 12 de 64 bits, sin aceleración, instalando el APK de produ
 | Importar un CSV de Hevy | Correcto |
 | Teclado: no tapa los campos ni los botones | Correcto |
 | Instalar una versión encima de otra | Conserva los datos |
+| Barra inferior: las cinco pestañas, con toques reales | Correcto en la 1.0.1 |
+| Empezar, continuar y descartar una sesión con toques reales | Correcto |
+| 600 toques y gestos al azar | Sin cierres |
 
 La imagen del emulador no trae galería, gestor de archivos ni teclado, así que esas partes se probaron con una pequeña app auxiliar que hace de selector y de teclado.
+
+**Fallo que llegó a la versión 1.0.0**
+
+Tocar cualquier pestaña de la barra inferior cerraba la app. La barra usaba una función de navegación que esta versión de Expo Router ya no entrega, y una conversión de tipos lo ocultaba al compilador. No se detectó porque las pruebas abrían las pantallas por su dirección en lugar de tocar la barra. Ahora la barra usa el tipo de la propia librería, así que un cambio así no compilaría, y hay una prueba que falla con la versión anterior.
 
 **Fallos encontrados aquí y corregidos**
 
@@ -66,5 +76,6 @@ La imagen del emulador no trae galería, gestor de archivos ni teclado, así que
 ```bash
 npm run typecheck && npm test
 npm run e2e
+npm run e2e -- "Todos los botones"   # recorrido largo
 (cd backend && npm install && npm test)
 ```
