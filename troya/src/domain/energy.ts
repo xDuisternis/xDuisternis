@@ -33,7 +33,5 @@ export function dayEnergy(p: { sex: 'hombre' | 'mujer'; age: number; heightCm: n
 }
 /** Comida extra si se elige compensar el ejercicio: solo la mitad, porque estas estimaciones suelen pasarse. */
 export const eatBack = (e: DayEnergy | null, on: boolean) => (e && on ? Math.round((e.training + e.walking) / 2 / 10) * 10 : 0);
-/** Kilos por semana que supondría repetir a diario este balance (negativo = bajar). */
-export const weeklyKg = (balanceKcal: number) => (balanceKcal * 7) / 7700;
 /** Un paso por debajo de cero o un disparate no es un dato. */
 export const validSteps = (n: number | null | undefined): n is number => n != null && Number.isFinite(n) && n >= 0 && n <= 100000;

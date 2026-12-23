@@ -1,4 +1,4 @@
-import { dayEnergy, eatBack, sessionKcal, stepsKcal, stepsKm, validSteps, weeklyKg } from '../src/domain/energy';
+import { dayEnergy, eatBack, sessionKcal, stepsKcal, stepsKm, validSteps } from '../src/domain/energy';
 import { streakWeeks, suggestSlot, weekStatus, type PlanDay } from '../src/domain/adherence';
 import { addDays, diffDays, isISODate, weekStart, weekday } from '../src/domain/dates';
 import { fromDisplay, num, parseNum, signed, toDisplay } from '../src/domain/format';
@@ -104,7 +104,7 @@ describe('gasto estimado', () => {
   test('el total es la suma y el extra solo la mitad del ejercicio', () => {
     const e = dayEnergy(p, 80, [{ minutes: 60, sets: 18, effort: 7 }], 10000);
     expect(e.base).toBeCloseTo((800 + 1125 - 150 + 5) * 1.2); expect(e.total).toBeCloseTo(e.base + e.training + e.walking);
-    expect(eatBack(e, false)).toBe(0); expect(eatBack(e, true)).toBe(250); expect(eatBack(null, true)).toBe(0); expect(weeklyKg(-550)).toBeCloseTo(-0.5);
+    expect(eatBack(e, false)).toBe(0); expect(eatBack(e, true)).toBe(250); expect(eatBack(null, true)).toBe(0);
   });
   test('valida los pasos', () => { expect([0, 12000, -1, 200000, null, Number.NaN].map(validSteps)).toEqual([true, true, false, false, false, false]); });
 });

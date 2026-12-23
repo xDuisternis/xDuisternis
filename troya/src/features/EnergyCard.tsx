@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import type { EnergyDay } from '../db/activity';
-import { stepsKm, weeklyKg } from '../domain/energy';
+import { stepsKm } from '../domain/energy';
 import { num, plural } from '../domain/format';
 import { IconDown, IconUp } from '../ui/icons';
 import { Button, Group, Row, T } from '../ui/kit';
@@ -14,7 +14,7 @@ export function EnergyCard({ e, isToday, eaten, target, heightCm }: { e: EnergyD
   const [open, setOpen] = useState(false), title = isToday ? 'Gasto de hoy' : 'Gasto del día';
   if (!e.energy) return <Group><Row first title={title} sub="Registra tu peso para calcularlo" onPress={() => router.push('/registrar')} /></Group>;
   const { base, training, walking, total } = e.energy;
-  const bal = (isToday ? target : eaten) - total, known = isToday || eaten > 0;
+  const bal = (isToday ? target : eaten) - total;
   return (
     <Group>
       <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityLabel={`${title}: ${num(r10(total), 0)} kcal`} aria-expanded={open} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: S.sm, paddingHorizontal: S.lg, minHeight: 60, backgroundColor: pressed ? C.raised : 'transparent' })}>
@@ -27,7 +27,9 @@ export function EnergyCard({ e, isToday, eaten, target, heightCm }: { e: EnergyD
             <Line label="Entrenamiento" sub={e.sessions ? plural(e.sessions, 'sesión', 'sesiones') : 'sin sesión'} kcal={training} />
             <Line label="Pasos" sub={e.steps ? `${num(e.steps.steps, 0)} · ${num(stepsKm(e.steps.steps, heightCm), 1)} km` : 'sin datos'} kcal={walking} />
           </View>
-          <T v="small">{isToday ? 'Cuenta el día completo. ' : ''}{!known ? 'Sin comidas registradas no se puede comparar.' : `${isToday ? `Si comes ${num(target, 0)} kcal, ` : `Comiste ${num(eaten, 0)} kcal: `}${Math.abs(bal) < 100 ? 'quedas casi en equilibrio.' : `${bal < 0 ? 'déficit' : 'superávit'} de unas ${num(r10(Math.abs(bal)), 0)} kcal. A ese ritmo ${bal < 0 ? 'bajarías' : 'subirías'} cerca de ${num(Math.abs(weeklyKg(bal)), 1)} kg por semana.`}`}</T>
+          <T v="small">{!e.steps ? 'Faltan tus pasos: el gasto real es mayor.'
+            : !isToday && !eaten ? 'Sin comidas registradas no se puede comparar.'
+            : `${isToday ? `Con lo que llevas hoy y comiendo ${num(target, 0)} kcal, ` : `Comiste ${num(eaten, 0)} kcal: `}${Math.abs(bal) < 100 ? 'quedas casi en equilibrio.' : `${bal < 0 ? 'déficit' : 'superávit'} de unas ${num(r10(Math.abs(bal)), 0)} kcal.`}${isToday ? ' El gasto sube según caminas y entrenas.' : ''}`}</T>
           <View style={{ alignItems: 'flex-start' }}><Button small kind="secondary" title={e.steps ? 'Pasos y cálculo' : 'Añadir mis pasos'} onPress={() => router.push('/ajustes/actividad')} /></View>
         </View>
       )}

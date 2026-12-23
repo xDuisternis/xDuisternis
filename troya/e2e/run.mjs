@@ -91,7 +91,10 @@ const cases = {
   },
   'Peso, cintura, objetivos y unidades': async (t) => {
     const { p } = t;
-    await t.go('/registrar'); await t.fill('Peso', '77,4'); await t.fill('Cintura', '88,5'); await t.tap('Guardar'); await t.see('Medidas guardadas');
+    await t.go('/registrar'); await t.fill('Peso', '77,4'); await t.fill('Cintura', '88,5'); await t.tap('Guardar');
+    // Si se aleja mucho del último registro, la app pregunta antes de guardar.
+    const ask = p.getByText('Sí, es correcto'), done = p.getByText('Medidas guardadas'); await ask.or(done).first().waitFor(); if (await ask.count()) await ask.click();
+    await t.see('Medidas guardadas');
     await t.go('/'); await t.see('77,4'); await t.see('88,5'); await p.reload(); await t.see('77,4'); await t.shot('inicio');
     await t.go('/perfil'); await t.tap('lb'); await t.go('/'); await t.see('170,6'); await t.go('/medidas'); await t.see(/170,6 lb/);
     await t.go('/ajustes/datos'); await t.fill('Calorías', '1900'); await t.tap('Guardar'); await t.see('Datos guardados'); await t.go('/nutricion'); await t.see(/1\.900/);
@@ -143,7 +146,7 @@ for (const k of [0, 1, 2]) cases[`Pantallas a 320 × 568 sin desbordes (${k + 1}
 
 cases['Pasos y gasto: el entrenamiento cuenta y la comida solo sube si se activa'] = async (t) => {
   const { p } = t; const left = async () => Number((await p.getByText('Te quedan').locator('xpath=following-sibling::*[1]').innerText()).replace(/\D/g, ''));
-  await t.go('/nutricion'); await p.getByRole('button', { name: /^Gasto de hoy/ }).click(); await t.see('sin sesión'); await t.see('sin datos'); const base = await left();
+  await t.go('/nutricion'); await p.getByRole('button', { name: /^Gasto de hoy/ }).click(); await t.see('sin sesión'); await t.see('sin datos'); await t.see('Faltan tus pasos: el gasto real es mayor.'); const base = await left();
   await t.go('/ajustes/actividad'); await t.see(/no está disponible en este dispositivo/); await t.fill('Pasos de hoy', '10000'); await t.tap('Guardar'); await t.see('Pasos guardados');
   await t.go(R); await t.tap('Comenzar entrenamiento'); await t.see('Última vez'); await t.tap(/^Completar /); await t.see(/· 1 de /); await t.tap('Terminar'); await t.tap('Guardar entrenamiento'); await p.waitForURL(/sesion/); await t.see(/kcal, estimadas/);
   await t.go('/nutricion'); await p.getByRole('button', { name: /^Gasto de hoy/ }).click(); await t.see(/10\.000 · /); await t.see('1 sesión'); await t.see(/Entrenar no lo cambia/); await t.see(/déficit|superávit|equilibrio/); assert.equal(await left(), base, 'el objetivo no cambia por defecto'); await t.shot('gasto');
