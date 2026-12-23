@@ -27,8 +27,10 @@ export const stepsKcal = (steps: number, weightKg: number, heightCm: number) => 
 
 export interface DayEnergy { base: number; training: number; walking: number; total: number }
 export function dayEnergy(p: { sex: 'hombre' | 'mujer'; age: number; heightCm: number }, weightKg: number, sessions: TrainingSession[], steps: number | null): DayEnergy {
-  const base = bmr({ ...p, weightKg }) * SEDENTARY;
-  const training = sessions.reduce((a, s) => a + sessionKcal(weightKg, s), 0), walking = stepsKcal(steps ?? 0, weightKg, p.heightCm);
+  // Cada parte se redondea a decenas (más detalle sería fingir precisión) y el total es su suma exacta.
+  const r10 = (n: number) => Math.round(n / 10) * 10;
+  const base = r10(bmr({ ...p, weightKg }) * SEDENTARY);
+  const training = r10(sessions.reduce((a, s) => a + sessionKcal(weightKg, s), 0)), walking = r10(stepsKcal(steps ?? 0, weightKg, p.heightCm));
   return { base, training, walking, total: base + training + walking };
 }
 /** Comida extra si se elige compensar el ejercicio: solo la mitad, porque estas estimaciones suelen pasarse. */

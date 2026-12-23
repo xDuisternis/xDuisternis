@@ -56,7 +56,7 @@ export default function Activity() {
       </Section>}
       <Section title="Últimos 7 días">
         {bars.some((b) => b.value > 0) && <Card><BarChart label="Pasos por día" data={bars} unit="pasos" color={C.chartB} /></Card>}
-        <T v="small">{full.length ? `Media de ${plural(full.length, 'día completo', 'días completos')}: ${num(full.reduce((a, x) => a + x.steps, 0) / full.length, 0)} pasos.` : now ? 'La media aparecerá cuando haya un día completo.' : on && granted ? 'Conectado, pero todavía no ha llegado ningún paso. Camina un poco y vuelve a abrir TROYA.' : 'Aún no hay pasos.'}</T>
+        <T v="small">{full.length ? `Media de ${plural(full.length, 'día completo', 'días completos')}: ${num(full.reduce((a, x) => a + x.steps, 0) / full.length, 0)} pasos.` : now ? 'La media aparecerá cuando haya un día completo.' : on && granted ? 'Conectado, pero todavía no ha llegado ningún paso. Camina un poco y vuelve a abrir TROYA. Si los cuenta otra app, comprueba que figure en Health Connect como fuente de datos de actividad.' : 'Aún no hay pasos.'}</T>
       </Section>
       <Section title="Calorías del ejercicio"><Group>
         <Row first title="Sumar ejercicio a mi comida" sub={`Añade la mitad de lo gastado${s.energy.eatBack && data?.e.extra ? `. Hoy: ${num(data.e.extra, 0)} kcal` : ''}`} right={<Toggle label="Sumar ejercicio a mi comida" value={s.energy.eatBack} onChange={(eatBack) => setSetting('energy', { eatBack })} />} />

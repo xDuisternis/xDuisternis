@@ -268,7 +268,7 @@ describe('pasos y gasto', () => {
     const db = await freshDb(); await saveMetric(db, MON, 'peso', 70); const id = await train(db, MON, A, { [BENCH]: { reps: [8, 8, 8] } });
     await db.run("UPDATE workouts SET started_at = '2026-01-05T17:00:00.000Z', ended_at = '2026-01-05T17:15:00.000Z' WHERE id = ?", [id]);
     expect(await sessionsOn(db, MON)).toEqual([{ minutes: 15, sets: 3, effort: 7 }]);
-    const off = await energyOn(db, MON, await loadSettings(db)); expect(off.energy!.training).toBeCloseTo(43.75); expect(off.extra).toBe(0);
+    const off = await energyOn(db, MON, await loadSettings(db)); expect(off.energy!.training).toBe(40); expect(off.extra).toBe(0);
     await saveSteps(db, MON, 10000, 'health'); await saveSetting(db, 'energy', { eatBack: true });
     const on = await energyOn(db, MON, await loadSettings(db)); expect(on.extra).toBeGreaterThan(100); expect(on.extra).toBeLessThan((on.energy!.training + on.energy!.walking) * 0.55);
     const a = answer('¿Cuántas calorías he gastado hoy?', await loadCoachData(db, MON)); expect(a.intent).toBe('energy'); expect(a.points.join(' ')).toMatch(/10\.000/);

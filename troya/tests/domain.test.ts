@@ -103,7 +103,7 @@ describe('gasto estimado', () => {
   test('pasos: distancia por altura y coste neto por kilo', () => { expect(stepsKm(10000, 180)).toBeCloseTo(7.45, 1); expect(stepsKcal(10000, 80, 180)).toBeCloseTo(298, 0); });
   test('el total es la suma y el extra solo la mitad del ejercicio', () => {
     const e = dayEnergy(p, 80, [{ minutes: 60, sets: 18, effort: 7 }], 10000);
-    expect(e.base).toBeCloseTo((800 + 1125 - 150 + 5) * 1.2); expect(e.total).toBeCloseTo(e.base + e.training + e.walking);
+    expect(e).toEqual({ base: 2140, training: 200, walking: 300, total: 2640 });
     expect(eatBack(e, false)).toBe(0); expect(eatBack(e, true)).toBe(250); expect(eatBack(null, true)).toBe(0);
   });
   test('valida los pasos', () => { expect([0, 12000, -1, 200000, null, Number.NaN].map(validSteps)).toEqual([true, true, false, false, false, false]); });
