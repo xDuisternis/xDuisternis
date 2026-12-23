@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { latestWeight } from '../../db/body';
 import { num } from '../../domain/format';
 import { useData, useQuery, useUnits } from '../../hooks/data';
-import { IconBell, IconCoach, IconHistory, IconImport, IconInfo, IconList, IconLock, IconPause, IconRuler, IconShare, IconTarget, IconUser } from '../../ui/icons';
+import { IconBell, IconCoach, IconHistory, IconImport, IconInfo, IconList, IconLock, IconPause, IconRuler, IconShare, IconSteps, IconTarget, IconUser } from '../../ui/icons';
 import { Group, Row, Screen, Section, Segmented, T } from '../../ui/kit';
 import { C, S } from '../../ui/theme';
 
@@ -19,6 +19,7 @@ export default function Profile() {
       </View>
       <Section title="Mi plan"><Group>
         <Row first icon={IconUser} title="Datos y objetivos diarios" sub={`${num(s.targets.kcal, 0)} kcal · ${num(s.targets.protein, 0)} g de proteína`} onPress={go('/ajustes/datos')} />
+        <Row icon={IconSteps} title="Pasos y gasto" sub={s.health.steps ? 'Health Connect activado' : 'Conecta los pasos de tu móvil o reloj'} onPress={go('/ajustes/actividad')} />
         <Row icon={IconTarget} title="Objetivos y referencia" onPress={go('/objetivos')} />
         <Row icon={IconList} title="Rutinas y semana tipo" onPress={go('/rutinas')} />
         <Row icon={IconPause} title="Descansos y temporizador" sub={`Básicos ${s.rest.compound} s · aislamiento ${s.rest.isolation} s`} onPress={go('/ajustes/descansos')} />

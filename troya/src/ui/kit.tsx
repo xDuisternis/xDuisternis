@@ -59,14 +59,17 @@ export const Card = ({ children, style, tone }: { children: ReactNode; style?: S
 /** Lista agrupada: filas separadas por una línea fina, sin una tarjeta por elemento. */
 export const Group = ({ children }: { children: ReactNode }) => <View style={{ backgroundColor: C.surface, borderRadius: R.lg, overflow: 'hidden' }}>{children}</View>;
 export function Row({ title, sub, icon: I, right, onPress, onLongPress, first, danger, chevron = !!onPress, lines = 2 }: { title: string; sub?: string; icon?: Icon; right?: ReactNode; onPress?: () => void; onLongPress?: () => void; first?: boolean; danger?: boolean; chevron?: boolean; lines?: number }) {
-  return (
-    <Pressable disabled={!onPress && !onLongPress} onPress={onPress} onLongPress={onLongPress} accessibilityRole={onPress ? 'button' : undefined}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: S.md, paddingHorizontal: S.lg, paddingVertical: S.md, minHeight: 56, borderTopWidth: first ? 0 : 1, borderColor: C.lineSoft, backgroundColor: pressed ? C.raised : 'transparent' })}>
+  const box = (pressed: boolean): ViewStyle => ({ flexDirection: 'row', alignItems: 'center', gap: S.md, paddingHorizontal: S.lg, paddingVertical: S.md, minHeight: 56, borderTopWidth: first ? 0 : 1, borderColor: C.lineSoft, backgroundColor: pressed ? C.raised : 'transparent' });
+  const inner = (
+    <>
       {I && <I size={20} color={danger ? C.terracotta : C.bronze} strokeWidth={1.8} />}
       <View style={{ flex: 1, gap: 1 }}><T v="strong" c={danger ? C.terracotta : undefined} numberOfLines={2}>{title}</T>{sub ? <T v="small" numberOfLines={lines}>{sub}</T> : null}</View>
       {right}{chevron && <IconNext size={18} color={C.faint} />}
-    </Pressable>
+    </>
   );
+  // Sin acción es una fila normal: un botón «desactivado» haría que los lectores de pantalla dieran por desactivado el interruptor que lleva dentro.
+  if (!onPress && !onLongPress) return <View style={box(false)}>{inner}</View>;
+  return <Pressable onPress={onPress} onLongPress={onLongPress} accessibilityRole={onPress ? 'button' : undefined} style={({ pressed }) => box(pressed)}>{inner}</Pressable>;
 }
 
 // ───────── Botones ─────────

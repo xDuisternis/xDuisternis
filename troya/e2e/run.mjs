@@ -131,7 +131,7 @@ const cases = {
 };
 
 // Las pantallas se reparten en tres tandas que corren a la vez.
-const SCREENS = ['/', '/entrenar', '/nutricion', '/evolucion', '/perfil', '/historial', '/calendario', '/semana', '/rutinas', R, '/ejercicios', '/ejercicio/press-banca-barra', '/alimentos', '/fotos', '/comparar', '/registrar', '/medidas', '/estadisticas', '/objetivos', '/entrenador', ...['datos', 'descansos', 'recordatorios', 'privacidad', 'importar', 'copias', 'ia', 'acerca'].map((a) => `/ajustes/${a}`)];
+const SCREENS = ['/', '/entrenar', '/nutricion', '/evolucion', '/perfil', '/historial', '/calendario', '/semana', '/rutinas', R, '/ejercicios', '/ejercicio/press-banca-barra', '/alimentos', '/fotos', '/comparar', '/registrar', '/medidas', '/estadisticas', '/objetivos', '/entrenador', ...['datos', 'descansos', 'recordatorios', 'privacidad', 'importar', 'copias', 'ia', 'acerca', 'actividad'].map((a) => `/ajustes/${a}`)];
 for (const k of [0, 1, 2]) cases[`Pantallas a 320 × 568 sin desbordes (${k + 1} de 3)`] = async (t) => {
   const { p } = t; await p.setViewportSize({ width: 320, height: 568 });
   for (const x of SCREENS.filter((_, i) => i % 3 === k)) {
@@ -139,6 +139,17 @@ for (const k of [0, 1, 2]) cases[`Pantallas a 320 × 568 sin desbordes (${k + 1}
     const over = await p.evaluate(() => { const bad = []; for (const e of document.querySelectorAll('div[dir="auto"]')) { const r = e.getBoundingClientRect(); if (!r.width) continue; let a = e.parentElement, sx = false; while (a) { const o = getComputedStyle(a); if (o.overflowX === 'auto' && a.scrollWidth > a.clientWidth + 1) sx = true; a = a.parentElement; } if (!sx && (r.right > innerWidth + 1 || r.left < -1 || (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).textOverflow !== 'ellipsis'))) bad.push(e.textContent.slice(0, 40)); } return bad; });
     assert.deepEqual(over, [], `${x} se desborda: ${over.join(' | ')}`);
   }
+};
+
+cases['Pasos y gasto: el entrenamiento cuenta y la comida solo sube si se activa'] = async (t) => {
+  const { p } = t; const left = async () => Number((await p.getByText('Te quedan').locator('xpath=following-sibling::*[1]').innerText()).replace(/\D/g, ''));
+  await t.go('/nutricion'); await p.getByRole('button', { name: /^Gasto de hoy/ }).click(); await t.see('sin sesión'); await t.see('sin datos'); const base = await left();
+  await t.go('/ajustes/actividad'); await t.see(/no está disponible en este dispositivo/); await t.fill('Pasos de hoy', '10000'); await t.tap('Guardar'); await t.see('Pasos guardados');
+  await t.go(R); await t.tap('Comenzar entrenamiento'); await t.see('Última vez'); await t.tap(/^Completar /); await t.see(/· 1 de /); await t.tap('Terminar'); await t.tap('Guardar entrenamiento'); await p.waitForURL(/sesion/); await t.see(/kcal, estimadas/);
+  await t.go('/nutricion'); await p.getByRole('button', { name: /^Gasto de hoy/ }).click(); await t.see(/10\.000 · /); await t.see('1 sesión'); await t.see(/Entrenar no lo cambia/); await t.see(/déficit|superávit|equilibrio/); assert.equal(await left(), base, 'el objetivo no cambia por defecto'); await t.shot('gasto');
+  await t.go('/ajustes/actividad'); await p.getByRole('switch', { name: 'Sumar ejercicio a mi comida' }).click(); await t.see(/Hoy: \d+ kcal/); await t.shot('actividad');
+  await t.go('/nutricion'); await t.see(/Incluye \d+ kcal por tu ejercicio/); assert.ok((await left()) > base + 50, 'ahora sí sube');
+  await t.go('/'); await t.see('Actividad de hoy'); await t.see('10.000'); await t.shot('inicio-actividad');
 };
 
 cases['Barra inferior: las cinco pestañas, ida y vuelta'] = async (t) => {

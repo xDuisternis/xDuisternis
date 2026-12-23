@@ -35,9 +35,19 @@ Para probarlo solo en tu ordenador también sirve `ant auth login` en lugar de l
 
 Se envían peso, cintura, marcas, ingesta reciente y próxima sesión. Nunca fotos, notas ni molestias. El servidor no guarda ni registra el contenido, exige el código y limita las preguntas diarias. El uso de la API de Anthropic es de pago, y el modelo elegido requiere que el proveedor conserve las peticiones 30 días. Si un filtro de seguridad rechaza una pregunta, la API la reintenta con otro modelo.
 
-## Google Health Connect (preparado, no incluido)
+## Pasos con Health Connect (Google Fit)
 
-Requiere una librería nativa (por ejemplo, `react-native-health-connect`) y permisos de salud adicionales. El punto de entrada natural es un `services/healthConnect.ts` que lea el peso y llame a `saveMetric` (`db/body.ts`), que ya evita duplicados por fecha.
+Google retira las API de Google Fit a finales de 2026; en Android el sustituto es **Health Connect**. TROYA lee de ahí los pasos.
+
+1. *Perfil → Pasos y gasto → Conectar mis pasos* y acepta el permiso de Pasos.
+2. Con Android 14 o posterior, el propio móvil puede contar los pasos desde ese momento. En Android 9 a 13 hay que instalar la app Health Connect.
+3. Si usas reloj, Google Fit, Samsung Health o similar, activa **en esa app** la sincronización con Health Connect. Los pasos repetidos entre apps se descartan solos.
+
+TROYA pide un único permiso, el de leer pasos, y nunca escribe. Se actualiza al abrir la app, no en segundo plano. La primera vez trae hasta 4 semanas. Sin Health Connect, los pasos se pueden apuntar a mano.
+
+Código: `services/healthConnect.ts` (lectura), `services/stepSync.ts` (cuándo) y `db/activity.ts` (guardado, un total por día).
+
+**Cálculo del gasto** (`domain/energy.ts`): metabolismo basal (Mifflin-St Jeor) × 1,2, más el entrenamiento (3,5 MET, o 5 si el esfuerzo es 8 o más, menos el reposo) y los pasos (0,5 kcal por kg y km). Es una estimación. El objetivo de comida no cambia salvo que se active *Sumar ejercicio a mi comida*, que añade la mitad del ejercicio.
 
 ## Sincronización en la nube (preparada, no incluida)
 

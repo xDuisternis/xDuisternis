@@ -1,4 +1,5 @@
 import type { WeekStatus } from './adherence';
+import type { DayEnergy } from './energy';
 import { addDays, dayName, diffDays, relativeDay, shortDate, weekStart } from './dates';
 import { joinEs, normalize, num, plural, signed } from './format';
 import { goalProgress } from './goals';
@@ -7,13 +8,15 @@ import type { FatigueSignal, GroupAdvice } from './progression';
 import { bestE1rm, isWorking, muscleLoad, sessionPoints, weekOverWeek, weeklyTrend, type PersonalRecord } from './stats';
 import { ALL_MUSCLES, MUSCLE_LABEL, SET_KIND_LABEL, TRACKED_MUSCLES, type Exercise, type Goal, type Macros, type Measurement, type Muscle, type SetFact } from './types';
 
-/** Todo lo que El Entrenador sabe. Se construye solo con registros guardados: nada se estima ni se rellena. */
+/** Todo lo que El Entrenador sabe. Se construye solo con registros guardados: nada se rellena. */
 export interface CoachData {
   today: string; facts: SetFact[]; workouts: { id: string; date: string; title: string; effort: number | null }[];
   exercises: Map<string, Exercise>; weights: Measurement[]; waists: Measurement[]; goals: Goal[]; rate: [number, number];
   nutrition: { date: string; total: Macros }[]; target: Macros; week: WeekStatus; records: PersonalRecord[];
   next: { title: string; date: string | null; exercises: { exerciseId: string; name: string; advice: GroupAdvice[] }[] } | null;
   fatigue: FatigueSignal; calories: CalorieAdvice;
+  /** Lo único que se estima: gasto del día, siempre presentado como tal. */
+  energy: { steps: { steps: number } | null; sessions: number; energy: DayEnergy | null; extra: number };
 }
 export type Tone = 'good' | 'warn' | 'info';
 export interface Insight { id: string; tone: Tone; title: string; body: string; evidence: string }
@@ -143,7 +146,7 @@ export function headline(d: CoachData): { tone: Tone; text: string } {
 export interface Answer { intent: string; text: string; points: string[]; source: string }
 export const SUGGESTED_QUESTIONS = [
   '¿Qué peso debo levantar hoy?', '¿He progresado esta semana?', '¿Estoy perdiendo fuerza?', '¿Qué grupo muscular estoy descuidando?',
-  '¿Cuántas series he hecho esta semana?', '¿Cómo voy respecto a mi objetivo?', '¿Qué debo mejorar en mi próximo entrenamiento?', '¿Cómo voy de proteína?',
+  '¿Cuántas series he hecho esta semana?', '¿Cómo voy respecto a mi objetivo?', '¿Qué debo mejorar en mi próximo entrenamiento?', '¿Cómo voy de proteína?', '¿Cuántas calorías he gastado hoy?',
 ];
 const has = (q: string, ...w: string[]) => w.some((x) => q.includes(x));
 
@@ -165,6 +168,20 @@ export function answer(question: string, d: CoachData): Answer {
   const q = normalize(question);
   const ws = weekStart(d.today);
   const ex = findExercise(q, d);
+
+  if (has(q, 'quem', 'gast', 'pasos', 'camina')) {
+    const e = d.energy, r = (n: number) => num(Math.round(n / 10) * 10, 0);
+    if (!e.energy) return { intent: 'energy', text: 'Me falta tu peso para estimarlo. Regístralo en Evolución.', points: [], source: 'Mediciones' };
+    return {
+      intent: 'energy', text: `Hoy gastarás unas ${r(e.energy.total)} kcal, contando el día completo.`,
+      points: [
+        `Cuerpo y vida diaria: ${r(e.energy.base)} kcal.`,
+        e.sessions ? `Entrenamiento: ${r(e.energy.training)} kcal.` : 'Hoy no hay ningún entrenamiento terminado.',
+        e.steps ? `Pasos: ${num(e.steps.steps, 0)}, unas ${r(e.energy.walking)} kcal.` : 'Sin pasos de hoy. Conéctalos en Perfil, Pasos y gasto.',
+        e.extra ? `Tu objetivo de comida sube ${num(e.extra, 0)} kcal por el ejercicio.` : `Tu objetivo de comida sigue en ${num(d.target.kcal, 0)} kcal: ya cuenta con que entrenas.`,
+      ], source: 'Estimación con tu peso, sesiones y pasos',
+    };
+  }
 
   if (has(q, 'proteina', 'calorias', 'kcal', 'macros', 'dieta')) {
     const days = d.nutrition.filter((n) => n.total.kcal > 0 && diffDays(d.today, n.date) <= 7);

@@ -7,6 +7,7 @@
 | **Inicio** | Sesión de hoy, peso, cintura, objetivo, nutrición, constancia y tendencia |
 | **Entrenar** | Rutinas editables, sesión en vivo con temporizador, historial, calendario, biblioteca y estadísticas |
 | **Nutrición** | Calorías y macros, 106 alimentos base, alimentos propios y búsqueda opcional en Open Food Facts |
+| **Pasos y gasto** | Pasos desde Health Connect (sustituto de Google Fit) o a mano, y gasto diario estimado con el entrenamiento |
 | **Evolución** | Medidas, objetivos por etapas, fotos privadas y comparador antes/después |
 | **Perfil** | Datos, unidades, descansos, recordatorios, importación, copias y privacidad |
 

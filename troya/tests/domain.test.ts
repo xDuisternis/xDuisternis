@@ -1,3 +1,4 @@
+import { dayEnergy, eatBack, sessionKcal, stepsKcal, stepsKm, validSteps, weeklyKg } from '../src/domain/energy';
 import { streakWeeks, suggestSlot, weekStatus, type PlanDay } from '../src/domain/adherence';
 import { addDays, diffDays, isISODate, weekStart, weekday } from '../src/domain/dates';
 import { fromDisplay, num, parseNum, signed, toDisplay } from '../src/domain/format';
@@ -88,4 +89,22 @@ describe('CSV de Hevy', () => {
     expect(() => parseHevyCsv('a,b\n1,2')).toThrow(/Hevy/); expect(() => parseHevyCsv('')).toThrow();
   });
   test('la clave es estable', () => expect(hevyKey('2026-01-05T18:05', 'Día  Á')).toBe(hevyKey('2026-01-05T18:05', 'dia a')));
+});
+
+describe('gasto estimado', () => {
+  const p = { sex: 'hombre' as const, age: 30, heightCm: 180 };
+  test('sesión de fuerza: por duración, peso y esfuerzo, sin contar el reposo', () => {
+    expect(sessionKcal(80, { minutes: 60, sets: 18, effort: 7 })).toBeCloseTo(200); expect(sessionKcal(80, { minutes: 60, sets: 18, effort: 9 })).toBeCloseTo(320);
+  });
+  test('una sesión olvidada abierta, apuntada de golpe o vacía da un gasto razonable', () => {
+    expect(sessionKcal(80, { minutes: 1, sets: 20, effort: 7 })).toBeCloseTo(200);
+    expect(sessionKcal(80, { minutes: 600, sets: 10, effort: 7 })).toBeCloseTo(200); expect(sessionKcal(80, { minutes: 60, sets: 0, effort: 7 })).toBe(0); expect(sessionKcal(80, { minutes: null, sets: 20, effort: null })).toBeCloseTo(200);
+  });
+  test('pasos: distancia por altura y coste neto por kilo', () => { expect(stepsKm(10000, 180)).toBeCloseTo(7.45, 1); expect(stepsKcal(10000, 80, 180)).toBeCloseTo(298, 0); });
+  test('el total es la suma y el extra solo la mitad del ejercicio', () => {
+    const e = dayEnergy(p, 80, [{ minutes: 60, sets: 18, effort: 7 }], 10000);
+    expect(e.base).toBeCloseTo((800 + 1125 - 150 + 5) * 1.2); expect(e.total).toBeCloseTo(e.base + e.training + e.walking);
+    expect(eatBack(e, false)).toBe(0); expect(eatBack(e, true)).toBe(250); expect(eatBack(null, true)).toBe(0); expect(weeklyKg(-550)).toBeCloseTo(-0.5);
+  });
+  test('valida los pasos', () => { expect([0, 12000, -1, 200000, null, Number.NaN].map(validSteps)).toEqual([true, true, false, false, false, false]); });
 });

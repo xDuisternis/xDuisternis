@@ -7,6 +7,7 @@ import { loadCoachData } from '../src/db/coachData';
 import { ensureMachine, getExercise, listExercises } from '../src/db/exercises';
 import { importWorkouts, previewImport } from '../src/db/importer';
 import { migrate, MIGRATIONS, schemaVersion } from '../src/db/migrations';
+import { clearSteps, energyOn, importSteps, saveSteps, sessionsOn, stepsBetween, stepsOf } from '../src/db/activity';
 import { openNodeDb } from '../src/db/nodeDb';
 import { copyMeals, dayTotals, entriesOf, saveEntry, saveFood, searchFoods } from '../src/db/nutrition';
 import { ensurePlan, getTemplate, movePlanDay, planBetween, saveTemplate, setPlanStatus } from '../src/db/plan';
@@ -65,13 +66,13 @@ describe('persistencia', () => {
     const db = await freshDb(); await train(db, MON, A, { [BENCH]: { reps: [8, 8, 8], rir: 2 } });
     const before = await exportData(db); const backup = jest.fn(async () => undefined);
     const next = [...MIGRATIONS, 'ALTER TABLE workouts ADD COLUMN mood INTEGER;'];
-    expect(await migrate(db, { migrations: next, beforeUpgrade: backup })).toEqual({ from: 1, to: 2 }); expect(backup).toHaveBeenCalledWith(1);
+    expect(await migrate(db, { migrations: next, beforeUpgrade: backup })).toEqual({ from: MIGRATIONS.length, to: MIGRATIONS.length + 1 }); expect(backup).toHaveBeenCalledWith(MIGRATIONS.length);
     expect((await exportData(db)).tables.workout_sets).toEqual(before.tables.workout_sets);
   });
   test('una migración fallida no deja la base de datos a medias', async () => {
     const db = await freshDb();
     await expect(migrate(db, { migrations: [...MIGRATIONS, 'ALTER TABLE workouts ADD COLUMN mood INTEGER; SELECT * FROM no_existe;'] })).rejects.toThrow();
-    expect(await schemaVersion(db)).toBe(1); expect((await db.all<{ name: string }>('PRAGMA table_info(workouts)')).some((c) => c.name === 'mood')).toBe(false);
+    expect(await schemaVersion(db)).toBe(MIGRATIONS.length); expect((await db.all<{ name: string }>('PRAGMA table_info(workouts)')).some((c) => c.name === 'mood')).toBe(false);
   });
   test('no abre datos de una versión posterior', async () => { const db = await freshDb(); await db.exec('PRAGMA user_version = 99'); await expect(migrate(db)).rejects.toThrow(/más reciente/); });
 });
@@ -229,7 +230,7 @@ describe('El Entrenador', () => {
     const db = await freshDb(); await train(db, MON, A, { [BENCH]: { reps: [8, 7, 7], rir: 2 }, 'jalon-pecho': { reps: [12, 12, 12], rir: 2 } });
     await train(db, '2026-01-12', A, { [BENCH]: { reps: [8, 8, 8], rir: 2 }, 'jalon-pecho': { reps: [12, 12, 12], rir: 2 } });
     const d = await loadCoachData(db, '2026-01-12');
-    expect(SUGGESTED_QUESTIONS.map((q) => answer(q, d).intent)).toEqual(['weight', 'progress', 'strength', 'neglected', 'sets', 'goal', 'improve', 'nutrition']);
+    expect(SUGGESTED_QUESTIONS.map((q) => answer(q, d).intent)).toEqual(['weight', 'progress', 'strength', 'neglected', 'sets', 'goal', 'improve', 'nutrition', 'energy']);
     expect(answer('¿Cuántas series he hecho esta semana?', d).text).toMatch(/6 series de trabajo en 1 sesión/); expect(answer('¿He progresado esta semana?', d).text).toMatch(/^Sí/);
     expect(answer('¿Cómo va mi press banca?', d).points[0]).toMatch(/Press banca/); expect(answer('¿Capital de Francia?', d).intent).toBe('unknown');
     expect(buildInsights(d).find((i) => i.id === `reps-${BENCH}`)!.title).toBe('Press banca: 2 repeticiones más'); expect(headline(d).tone).toBe('good');
@@ -242,5 +243,40 @@ describe('El Entrenador', () => {
   test('avisa de piernas olvidadas y de cintura al alza sin alarmar', async () => {
     const db = await freshDb(); await train(db, MON, LEGS, { 'hack-squat': { reps: [10, 10, 10], weight: 60 } }); await saveMetric(db, '2026-01-10', 'cintura', 90); await saveMetric(db, '2026-01-20', 'cintura', 91.5);
     const ids = buildInsights(await loadCoachData(db, '2026-01-20')); expect(ids.find((i) => i.id === 'legs')!.title).toMatch(/15 días sin entrenar piernas/); expect(ids.find((i) => i.id === 'waist-up')!.body).toMatch(/Repite la medición/);
+  });
+});
+
+describe('pasos y gasto', () => {
+  test('pasar de la 1.0 a la 1.1 conserva todo y añade los pasos', async () => {
+    const db = openNodeDb(); await migrate(db, { migrations: MIGRATIONS.slice(0, 1) }); await saveMetric(db, MON, 'peso', 70);
+    await db.run("INSERT INTO workouts (id, title, status, date, source) VALUES ('w1', 'Sesión', 'completed', ?, 'app')", [MON]);
+    const backup = jest.fn(async () => undefined);
+    expect(await migrate(db, { beforeUpgrade: backup })).toEqual({ from: 1, to: MIGRATIONS.length }); expect(backup).toHaveBeenCalledWith(1);
+    expect(await latestWeight(db)).toBe(70); expect(await db.get("SELECT id FROM workouts WHERE id = 'w1'")).toBeTruthy();
+    await saveSteps(db, MON, 5000, 'manual'); expect((await stepsOf(db, MON))?.steps).toBe(5000);
+  });
+  test('leer Health Connect otra vez actualiza el día sin duplicar, y un día vacío no borra lo apuntado', async () => {
+    const db = await freshDb(); await saveSteps(db, '2026-01-04', 3000, 'manual');
+    expect(await importSteps(db, [{ date: '2026-01-04', steps: 0 }, { date: MON, steps: 4200 }])).toBe(true);
+    expect(await importSteps(db, [{ date: MON, steps: 4200 }])).toBe(false);
+    expect(await importSteps(db, [{ date: MON, steps: 6100 }])).toBe(true);
+    expect(await stepsBetween(db, '2026-01-01', MON)).toEqual([{ date: '2026-01-04', steps: 3000, source: 'manual' }, { date: MON, steps: 6100, source: 'health' }]);
+    await saveSteps(db, MON, Number.NaN, 'manual'); await saveSteps(db, MON, -5, 'manual'); expect((await stepsOf(db, MON))?.steps).toBe(6100);
+    await clearSteps(db, MON); expect(await stepsOf(db, MON)).toBeFalsy();
+  });
+  test('un entrenamiento cuenta en el gasto; la comida solo cambia si se activa', async () => {
+    const db = await freshDb(); await saveMetric(db, MON, 'peso', 70); const id = await train(db, MON, A, { [BENCH]: { reps: [8, 8, 8] } });
+    await db.run("UPDATE workouts SET started_at = '2026-01-05T17:00:00.000Z', ended_at = '2026-01-05T17:15:00.000Z' WHERE id = ?", [id]);
+    expect(await sessionsOn(db, MON)).toEqual([{ minutes: 15, sets: 3, effort: 7 }]);
+    const off = await energyOn(db, MON, await loadSettings(db)); expect(off.energy!.training).toBeCloseTo(43.75); expect(off.extra).toBe(0);
+    await saveSteps(db, MON, 10000, 'health'); await saveSetting(db, 'energy', { eatBack: true });
+    const on = await energyOn(db, MON, await loadSettings(db)); expect(on.extra).toBeGreaterThan(100); expect(on.extra).toBeLessThan((on.energy!.training + on.energy!.walking) * 0.55);
+    const a = answer('¿Cuántas calorías he gastado hoy?', await loadCoachData(db, MON)); expect(a.intent).toBe('energy'); expect(a.points.join(' ')).toMatch(/10\.000/);
+    expect((await energyOn(db, '2026-01-06', await loadSettings(db))).sessions).toBe(0);
+  });
+  test('los pasos van en la copia de seguridad, y una copia de la 1.0 se puede restaurar', async () => {
+    const db = await freshDb(); await saveSteps(db, MON, 7000, 'health'); const data = await exportData(db); expect(data.tables.daily_activity).toHaveLength(1);
+    const old = { ...data, schema: 1, tables: { ...data.tables } }; delete old.tables.daily_activity;
+    await restoreData(db, old); expect(await stepsOf(db, MON)).toBeFalsy(); await restoreData(db, data); expect((await stepsOf(db, MON))?.steps).toBe(7000);
   });
 });

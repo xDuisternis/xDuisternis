@@ -47,7 +47,7 @@ export async function workoutsCsv(db: Db): Promise<string> {
     rows.map((r) => [r.date, r.title, r.started_at, r.ended_at, r.effort, r.source, r.exercise, r.variant, r.machine, r.load_mode, r.n, r.kind, r.weight_kg, r.reps, r.rir, r.discomfort, r.technique, r.notes]));
 }
 export async function metricsCsv(db: Db): Promise<string> {
-  return toCsv(['fecha', 'medida', 'valor'], (await db.all<Record<string, Param>>('SELECT date, metric, value FROM body_metrics ORDER BY date, metric')).map((r) => [r.date, r.metric, r.value]));
+  return toCsv(['fecha', 'medida', 'valor'], (await db.all<Record<string, Param>>("SELECT date, metric, value FROM body_metrics UNION ALL SELECT id, 'pasos', steps FROM daily_activity ORDER BY 1, 2")).map((r) => [r.date, r.metric, r.value]));
 }
 export async function mealsCsv(db: Db): Promise<string> {
   return toCsv(['fecha', 'comida', 'alimento', 'gramos', 'kcal', 'proteina', 'grasa', 'carbohidratos'], (await db.all<Record<string, Param>>('SELECT date, meal, name, grams, kcal, protein, fat, carbs FROM meal_entries ORDER BY date, created_at')).map((r) => [r.date, r.meal, r.name, r.grams, r.kcal, r.protein, r.fat, r.carbs]));

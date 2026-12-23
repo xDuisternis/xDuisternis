@@ -3,6 +3,7 @@ import type { CoachData } from '../domain/coach';
 import { addDays, weekDates } from '../domain/dates';
 import { bmr, calorieAdvice } from '../domain/nutrition';
 import { personalRecords } from '../domain/stats';
+import { energyOn } from './activity';
 import { listGoals, metricSeries } from './body';
 import { exerciseMap } from './exercises';
 import { dayTotals } from './nutrition';
@@ -31,7 +32,7 @@ export async function loadCoachData(db: Db, today: string): Promise<CoachData> {
   const floor = w ? bmr({ sex: p.sex, age: p.age, heightCm: p.heightCm, weightKg: w }) : 1500;
   return {
     today, facts, workouts, exercises, weights, waists, goals: await listGoals(db), rate: settings.lossRate, nutrition, target: settings.targets,
-    week: weekStatus(today, await planBetween(db, week[0], week[6]), workouts.map((x) => x.date), settings.weekTarget), records: personalRecords(facts), next, fatigue,
+    week: weekStatus(today, await planBetween(db, week[0], week[6]), workouts.map((x) => x.date), settings.weekTarget), records: personalRecords(facts), next, fatigue, energy: await energyOn(db, today, settings),
     calories: calorieAdvice(weights, today, settings.lossRate[0], settings.lossRate[1], nutrition.filter((n) => n.date >= addDays(today, -21) && n.total.kcal > 0).length, settings.targets.kcal, floor),
   };
 }

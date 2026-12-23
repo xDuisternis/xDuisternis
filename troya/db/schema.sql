@@ -1,9 +1,15 @@
--- Generado por npm run db:initial. Versión del esquema: 1
+-- Generado por npm run db:initial. Versión del esquema: 2
 CREATE TRIGGER tr_body_metrics_del AFTER DELETE ON body_metrics BEGIN INSERT OR REPLACE INTO tombstones VALUES ('body_metrics', OLD.id, strftime('%Y-%m-%dT%H:%M:%fZ','now')); END;
 
 CREATE TRIGGER tr_body_metrics_ins AFTER INSERT ON body_metrics WHEN NEW.updated_at IS NULL BEGIN UPDATE body_metrics SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = NEW.id; END;
 
 CREATE TRIGGER tr_body_metrics_upd AFTER UPDATE ON body_metrics WHEN NEW.updated_at IS OLD.updated_at BEGIN UPDATE body_metrics SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = NEW.id; END;
+
+CREATE TRIGGER tr_daily_activity_del AFTER DELETE ON daily_activity BEGIN INSERT OR REPLACE INTO tombstones VALUES ('daily_activity', OLD.id, strftime('%Y-%m-%dT%H:%M:%fZ','now')); END;
+
+CREATE TRIGGER tr_daily_activity_ins AFTER INSERT ON daily_activity WHEN NEW.updated_at IS NULL BEGIN UPDATE daily_activity SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = NEW.id; END;
+
+CREATE TRIGGER tr_daily_activity_upd AFTER UPDATE ON daily_activity WHEN NEW.updated_at IS OLD.updated_at BEGIN UPDATE daily_activity SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = NEW.id; END;
 
 CREATE TRIGGER tr_exercise_aliases_del AFTER DELETE ON exercise_aliases BEGIN INSERT OR REPLACE INTO tombstones VALUES ('exercise_aliases', OLD.id, strftime('%Y-%m-%dT%H:%M:%fZ','now')); END;
 
@@ -108,6 +114,8 @@ CREATE TRIGGER tr_workouts_ins AFTER INSERT ON workouts WHEN NEW.updated_at IS N
 CREATE TRIGGER tr_workouts_upd AFTER UPDATE ON workouts WHEN NEW.updated_at IS OLD.updated_at BEGIN UPDATE workouts SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = NEW.id; END;
 
 CREATE TABLE body_metrics (id TEXT PRIMARY KEY, date TEXT NOT NULL, metric TEXT NOT NULL, value REAL NOT NULL CHECK (value > 0), updated_at TEXT, UNIQUE (date, metric));
+
+CREATE TABLE daily_activity (id TEXT PRIMARY KEY, steps INTEGER NOT NULL CHECK (steps >= 0), source TEXT NOT NULL CHECK (source IN ('health','manual')), updated_at TEXT);
 
 CREATE TABLE exercise_aliases (id TEXT PRIMARY KEY, exercise_id TEXT NOT NULL REFERENCES exercises(id) ON DELETE CASCADE, updated_at TEXT);
 

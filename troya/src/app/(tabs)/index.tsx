@@ -7,6 +7,7 @@ import { loadCoachData } from '../../db/coachData';
 import { planBetween } from '../../db/plan';
 import { headline } from '../../domain/coach';
 import { longDate, weekDates } from '../../domain/dates';
+import { stepsKm } from '../../domain/energy';
 import { num, signed } from '../../domain/format';
 import { goalProgress } from '../../domain/goals';
 import { ZERO } from '../../domain/nutrition';
@@ -69,8 +70,15 @@ export default function Home() {
           </Section>
 
           <Section title="Nutrición de hoy" right={<Button small kind="ghost" icon={IconPlus} title="Añadir" onPress={() => router.push('/alimentos')} />}>
-            <Meter label="Calorías" value={v.eaten.kcal} target={settings.targets.kcal} unit="kcal" color={C.bronze} />
+            <Meter label="Calorías" value={v.eaten.kcal} target={settings.targets.kcal + d.energy.extra} unit="kcal" color={C.bronze} />
             <Meter label="Proteína" value={v.eaten.protein} target={settings.targets.protein} unit="g" color={C.chartB} />
+          </Section>
+
+          <Section title="Actividad de hoy" right={<Button small kind="ghost" title={d.energy.steps ? 'Ver detalle' : 'Añadir pasos'} onPress={() => router.push(d.energy.steps ? '/nutricion' : '/ajustes/actividad')} />}>
+            <View style={{ flexDirection: 'row' }}>
+              <Figure label="Pasos" value={d.energy.steps ? num(d.energy.steps.steps, 0) : '—'} unit="" sub={d.energy.steps ? `${num(stepsKm(d.energy.steps.steps, settings.profile.heightCm), 1)} km` : 'Sin datos de hoy'} />
+              <Figure label="Ejercicio" value={d.energy.energy ? num(Math.round((d.energy.energy.training + d.energy.energy.walking) / 10) * 10, 0) : '—'} unit="kcal" sub="Entrenamiento y pasos, estimado" />
+            </View>
           </Section>
 
           <Section title="Constancia semanal">

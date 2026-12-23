@@ -1,9 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
+import { latestWeight } from '../../db/body';
 import { exerciseMap, listMachines } from '../../db/exercises';
 import { deleteWorkout, getWorkout, listWorkouts, setFacts, updateWorkoutMeta, workoutAdvice } from '../../db/workouts';
 import { longDate, shortDate } from '../../domain/dates';
+import { sessionKcal } from '../../domain/energy';
 import { duration, num, plural, signed } from '../../domain/format';
 import { bestE1rm, personalRecords, RECORD_LABEL, setsToText, setVolume } from '../../domain/stats';
 import { SET_KIND_LABEL, type SetFact } from '../../domain/types';
@@ -23,15 +25,16 @@ export default function SessionScreen() {
     const facts = await setFacts(d), mine = facts.filter((f) => f.workoutId === id);
     // Solo se compara con la última sesión de la misma rutina.
     const prev = w.routineId ? (await listWorkouts(d, { routineId: w.routineId })).find((x) => x.id !== id && (x.date < w.date || (x.date === w.date && (x.startedAt ?? '') < (w.startedAt ?? '')))) : undefined;
-    return { w, mine, prev, prevFacts: prev ? facts.filter((f) => f.workoutId === prev.id) : [], facts, records: personalRecords(facts).filter((r) => r.workoutId === id), advice: await workoutAdvice(d, id), exs: await exerciseMap(d), machines: new Map((await listMachines(d)).map((m) => [m.id, m.name])) };
+    return { kg: await latestWeight(d), w, mine, prev, prevFacts: prev ? facts.filter((f) => f.workoutId === prev.id) : [], facts, records: personalRecords(facts).filter((r) => r.workoutId === id), advice: await workoutAdvice(d, id), exs: await exerciseMap(d), machines: new Map((await listMachines(d)).map((m) => [m.id, m.name])) };
   }, [id]);
   if (data === undefined) return <Loading />;
   if (!data) return <Screen title="Sesión"><T c={C.muted}>Esta sesión ya no existe.</T></Screen>;
-  const { w, mine, prev, prevFacts, facts, records, advice, exs, machines } = data;
+  const { kg, w, mine, prev, prevFacts, facts, records, advice, exs, machines } = data;
   const vol = (fs: SetFact[]) => fs.filter((f) => f.kind !== 'warmup').reduce((a, f) => a + setVolume(f.weight, f.reps, f.loadMode), 0);
   const sets = (fs: SetFact[]) => fs.filter((f) => f.kind !== 'warmup').length, reps = (fs: SetFact[]) => fs.filter((f) => f.kind !== 'warmup').reduce((a, f) => a + f.reps, 0);
   const mins = (x: { startedAt: string | null; endedAt: string | null }) => (x.startedAt && x.endedAt ? (new Date(x.endedAt).getTime() - new Date(x.startedAt).getTime()) / 60000 : null);
-  const m = mins(w), levels = muscleLevels(w.exercises, exs);
+  const m = mins(w), kcal = kg && sessionKcal(kg, { minutes: m, sets: mine.length, effort: w.effort });
+  const levels = muscleLevels(w.exercises, exs);
   const cmp = prev && [
     { l: 'Volumen', a: `${num(u.toW(vol(mine)), 0)} ${u.w}`, d: `${signed(u.toW(vol(mine) - vol(prevFacts)), 0)} ${u.w}` }, { l: 'Series', a: num(sets(mine), 0), d: signed(sets(mine) - sets(prevFacts), 0) }, { l: 'Repeticiones', a: num(reps(mine), 0), d: signed(reps(mine) - reps(prevFacts), 0) },
   ];
@@ -46,6 +49,7 @@ export default function SessionScreen() {
           <View><T v="hero">{m == null ? '—' : duration(m)}</T><T v="small">de entrenamiento</T></View>
           <T v="label" c={C.text}>{plural(w.exercises.length, 'ejercicio')} · {plural(sets(mine), 'serie')}{w.effort ? ` · esfuerzo ${w.effort}/10` : ''}</T>
           <View><T v="figure">{num(u.toW(vol(mine)), 0)} {u.w}</T><T v="small">de volumen, sin calentamiento</T></View>
+          {kcal ? <T v="label">Unas {num(Math.round(kcal / 10) * 10, 0)} kcal, estimadas</T> : null}
         </View>
         <View style={{ flexDirection: 'row' }}><BodyMap levels={levels} side="front" height={190} /><BodyMap levels={levels} side="back" height={190} /></View>
       </View>

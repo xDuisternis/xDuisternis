@@ -1,10 +1,17 @@
 import type { Db } from './types';
 
-/** Tablas con datos del usuario: se exportan, se restauran y registran cambios para una futura sincronización. */
-export const DATA_TABLES = [
+/** Tablas de la primera versión. Congelada: V1 crea sus disparadores a partir de esta lista. */
+const V1_TABLES = [
   'settings', 'exercises', 'exercise_aliases', 'machines', 'routines', 'routine_exercises', 'routine_sets', 'week_template',
   'workouts', 'plan_days', 'workout_exercises', 'workout_sets', 'recommendations', 'body_metrics', 'photos', 'goals', 'foods', 'meal_entries',
 ] as const;
+/** Tablas con datos del usuario: se exportan, se restauran y registran cambios para una futura sincronización. */
+export const DATA_TABLES = [...V1_TABLES, 'daily_activity'] as const;
+/** Anotan cuándo cambia o se borra cada fila. */
+const triggers = (t: string) => `
+CREATE TRIGGER tr_${t}_ins AFTER INSERT ON ${t} WHEN NEW.updated_at IS NULL BEGIN UPDATE ${t} SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = NEW.id; END;
+CREATE TRIGGER tr_${t}_upd AFTER UPDATE ON ${t} WHEN NEW.updated_at IS OLD.updated_at BEGIN UPDATE ${t} SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = NEW.id; END;
+CREATE TRIGGER tr_${t}_del AFTER DELETE ON ${t} BEGIN INSERT OR REPLACE INTO tombstones VALUES ('${t}', OLD.id, strftime('%Y-%m-%dT%H:%M:%fZ','now')); END;`;
 
 const V1 = `
 CREATE TABLE settings (id TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT);
@@ -68,17 +75,20 @@ CREATE TABLE meal_entries (
   kcal REAL NOT NULL, protein REAL NOT NULL, fat REAL NOT NULL, carbs REAL NOT NULL, created_at TEXT NOT NULL, updated_at TEXT);
 CREATE INDEX ix_me_date ON meal_entries(date);
 CREATE TABLE tombstones (table_name TEXT NOT NULL, row_id TEXT NOT NULL, deleted_at TEXT NOT NULL, PRIMARY KEY (table_name, row_id));
-${DATA_TABLES.map((t) => `
-CREATE TRIGGER tr_${t}_ins AFTER INSERT ON ${t} WHEN NEW.updated_at IS NULL BEGIN UPDATE ${t} SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = NEW.id; END;
-CREATE TRIGGER tr_${t}_upd AFTER UPDATE ON ${t} WHEN NEW.updated_at IS OLD.updated_at BEGIN UPDATE ${t} SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = NEW.id; END;
-CREATE TRIGGER tr_${t}_del AFTER DELETE ON ${t} BEGIN INSERT OR REPLACE INTO tombstones VALUES ('${t}', OLD.id, strftime('%Y-%m-%dT%H:%M:%fZ','now')); END;`).join('')}
+${V1_TABLES.map(triggers).join('')}
+`;
+
+/** 1.1.0: pasos de cada día. El `id` es la fecha. */
+const V2 = `
+CREATE TABLE daily_activity (id TEXT PRIMARY KEY, steps INTEGER NOT NULL CHECK (steps >= 0), source TEXT NOT NULL CHECK (source IN ('health','manual')), updated_at TEXT);
+${triggers('daily_activity')}
 `;
 
 /**
  * Cada actualización de la app añade un elemento al final; los anteriores no se tocan nunca.
  * Se aplican en orden y dentro de una transacción: si una falla, la base de datos queda como estaba.
  */
-export const MIGRATIONS: string[] = [V1];
+export const MIGRATIONS: string[] = [V1, V2];
 export const SCHEMA_VERSION = MIGRATIONS.length;
 
 export const schemaVersion = async (db: Db) => (await db.get<{ user_version: number }>('PRAGMA user_version'))!.user_version;

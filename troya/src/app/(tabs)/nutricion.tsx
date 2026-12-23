@@ -1,10 +1,12 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { energyOn } from '../../db/activity';
 import { copyMeals, dayTotals, deleteEntry, entriesOf, saveEntry, type MealEntry } from '../../db/nutrition';
 import { addDays, longDate, relativeDay, shortDate, DAY_SHORT, weekday } from '../../domain/dates';
 import { num, plural } from '../../domain/format';
 import { MEALS, portion, remaining, sumMacros, type MealId } from '../../domain/nutrition';
+import { EnergyCard } from '../../features/EnergyCard';
 import { useData, useQuery } from '../../hooks/data';
 import { BarChart } from '../../ui/charts';
 import { IconBack, IconCopy, IconNext, IconPlus, IconSettings, IconTrash } from '../../ui/icons';
@@ -12,9 +14,11 @@ import { Bar, Button, Card, IconBtn, NumField, Screen, Section, Segmented, Sheet
 import { C, S } from '../../ui/theme';
 
 export default function Nutrition() {
-  const { db, today, settings: { targets: t }, bump } = useData(), { toast } = useDialog();
+  const { db, today, settings, bump } = useData(), { toast } = useDialog();
   const [date, setDate] = useState(today), [ed, setEd] = useState<MealEntry | null>(null), [m, setM] = useState<'kcal' | 'protein'>('kcal'), [days, setDays] = useState<'7' | '30'>('7');
-  const { data } = useQuery(async (d) => ({ es: await entriesOf(d, date), yest: await entriesOf(d, addDays(date, -1)), hist: await dayTotals(d, addDays(today, -29), today) }), [date, today]);
+  const { data } = useQuery(async (d) => ({ es: await entriesOf(d, date), yest: await entriesOf(d, addDays(date, -1)), hist: await dayTotals(d, addDays(today, -29), today), en: await energyOn(d, date, settings) }), [date, today, settings.energy.eatBack]);
+  // El extra por ejercicio, si está activado, va a los carbohidratos.
+  const extra = data?.en.extra ?? 0, t = { ...settings.targets, kcal: settings.targets.kcal + extra, carbs: settings.targets.carbs + extra / 4 };
   const es = data?.es ?? [], eaten = sumMacros(es), left = remaining(t, eaten), over = left.kcal < 0;
   const n = Number(days), bars = Array.from({ length: n }, (_, i) => { const d = addDays(today, i - n + 1), v = data?.hist.find((h) => h.date === d)?.total; return { key: d, label: n === 7 ? DAY_SHORT[weekday(d) - 1] : String(Number(d.slice(8))), detail: shortDate(d), value: v ? v[m] : 0 }; });
   const logged = bars.filter((b) => b.value > 0);
@@ -29,9 +33,11 @@ export default function Nutrition() {
               <T v="label" style={{ textAlign: 'right', paddingBottom: 6 }}>{num(eaten.kcal, 0)} de{'\n'}{num(t.kcal, 0)} kcal</T>
             </View>
             <Bar ratio={eaten.kcal / t.kcal} height={8} color={over ? C.terracotta : C.bronze} />
+            {data && (extra > 0 || data.en.sessions > 0) ? <T v="small">{extra > 0 ? `Incluye ${num(extra, 0)} kcal por tu ejercicio.` : 'Es lo que te queda por comer. Entrenar no lo cambia: tu objetivo ya cuenta con ello.'}</T> : null}
           </View>
           <View style={{ flexDirection: 'row', gap: S.md }}>{([['protein', 'Proteína'], ['carbs', 'Carbohidratos'], ['fat', 'Grasas']] as const).map(([k, l]) => <View key={k} style={{ flex: 1, gap: 4 }}><T v="small" numberOfLines={1}>{l}</T><T v="heading" style={{ fontVariant: ['tabular-nums'] }}>{num(eaten[k], 0)}<T v="small"> / {num(t[k], 0)} g</T></T><Bar ratio={eaten[k] / t[k]} height={4} color={k === 'protein' ? C.chartB : C.muted} /><T v="small">{left[k] >= 0 ? `faltan ${num(left[k], 0)}` : `+${num(-left[k], 0)}`}</T></View>)}</View>
         </Card>
+        {data && <EnergyCard e={data.en} isToday={date === today} eaten={eaten.kcal} target={t.kcal} heightCm={settings.profile.heightCm} />}
       </View>
       <View style={{ gap: S.xl }}>
         {MEALS.map((meal) => { const xs = es.filter((e) => e.meal === meal.id), y = (data?.yest ?? []).filter((e) => e.meal === meal.id); return (
@@ -43,7 +49,7 @@ export default function Nutrition() {
       </View>
       <Section title="Evolución diaria">
         <View style={{ flexDirection: 'row', gap: S.sm }}><View style={{ flex: 1.3 }}><Segmented value={m} onChange={setM} options={[{ id: 'kcal', label: 'Calorías' }, { id: 'protein', label: 'Proteína' }]} /></View><View style={{ flex: 1 }}><Segmented value={days} onChange={setDays} options={[{ id: '7', label: '7 días' }, { id: '30', label: '30 días' }]} /></View></View>
-        <Card><BarChart label={m === 'kcal' ? 'Calorías por día' : 'Proteína por día'} data={bars} unit={m === 'kcal' ? 'kcal' : 'g'} color={m === 'kcal' ? C.chartA : C.chartB} reference={{ value: t[m], label: 'Objetivo' }} /></Card>
+        <Card><BarChart label={m === 'kcal' ? 'Calorías por día' : 'Proteína por día'} data={bars} unit={m === 'kcal' ? 'kcal' : 'g'} color={m === 'kcal' ? C.chartA : C.chartB} reference={{ value: settings.targets[m], label: 'Objetivo' }} /></Card>
         <T v="small">{logged.length ? `Media de los ${plural(logged.length, 'día registrado', 'días registrados')}: ${num(logged.reduce((a, b) => a + b.value, 0) / logged.length, 0)} ${m === 'kcal' ? 'kcal' : 'g'}. Los días sin registro no cuentan.` : 'Registra comidas para ver tu media.'}</T>
       </Section>
       {ed && <EditEntry key={ed.id} e={ed} onClose={() => setEd(null)} onDelete={async () => { await deleteEntry(db, ed.id); setEd(null); bump(); }} onSave={async (x) => { await saveEntry(db, x); setEd(null); bump(); }} />}

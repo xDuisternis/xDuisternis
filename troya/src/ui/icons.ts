@@ -43,3 +43,4 @@ export { default as IconCopy } from 'lucide-react-native/icons/copy';
 export { default as IconBarcode } from 'lucide-react-native/icons/scan-barcode';
 export { default as IconCompare } from 'lucide-react-native/icons/columns-2';
 export { default as IconNote } from 'lucide-react-native/icons/notebook-pen';
+export { default as IconSteps } from 'lucide-react-native/icons/footprints';

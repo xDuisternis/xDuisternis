@@ -39,7 +39,7 @@ export default function Privacy() {
         }} />} />
         <Row title="Impedir capturas de pantalla" sub="En las pantallas con fotos" right={<Toggle label="Impedir capturas de pantalla" value={s.hidePhotosInScreenshots} onChange={(v) => setSetting('hidePhotosInScreenshots', v)} />} />
       </Group></Section>
-      <Section title="Permisos"><T c={C.muted}>Cámara: solo al hacer una foto. Notificaciones: solo si activas avisos. Las fotos de la galería se eligen una a una; TROYA no accede al resto.</T><Button kind="secondary" title="Abrir permisos en Android" onPress={() => Linking.openSettings().catch(() => toast('Ábrelos desde los ajustes de Android.'))} /></Section>
+      <Section title="Permisos"><T c={C.muted}>Cámara: solo al hacer una foto. Notificaciones: solo si activas avisos. Pasos: solo si los conectas desde Pasos y gasto, y solo para leerlos. Las fotos de la galería se eligen una a una; TROYA no accede al resto.</T><Button kind="secondary" title="Abrir permisos en Android" onPress={() => Linking.openSettings().catch(() => toast('Ábrelos desde los ajustes de Android.'))} /></Section>
       <Section title="Política de almacenamiento">{POLICY.map(([a, b]) => <T key={a}><T v="strong">{a}. </T><T c={C.muted}>{b}</T></T>)}</Section>
       <Section title="Tus datos son tuyos"><Button kind="secondary" title="Exportar mis datos" onPress={() => router.push('/ajustes/copias')} /><Button kind="danger" icon={IconTrash} title="Borrar todos mis datos" onPress={wipe} /></Section>
     </Screen>
