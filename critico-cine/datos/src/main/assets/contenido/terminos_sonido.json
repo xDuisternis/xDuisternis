@@ -1,0 +1,420 @@
+[
+ {
+  "id": "sonido-diegetico",
+  "nombre": "Sonido diegético",
+  "ingles": "Diegetic sound",
+  "categoria": "sonido",
+  "nivel": "fundamentos",
+  "definicion": "Sonido cuya fuente pertenece al mundo de la historia, de modo que los personajes podrían oírlo aunque no se vea en pantalla.",
+  "funcion": "Construye espacio, tiempo y clase social, y puede provocar acciones. Su verosimilitud no impide que sea expresivo.",
+  "pelicula": "La ventana indiscreta (Alfred Hitchcock, 1954)",
+  "ejemplo": "Casi toda la música procede de radios, fiestas y un compositor vecino. El patio suena como una partitura accidental que comenta las escenas sin salir de la ficción.",
+  "error": "Creer que diegético significa «grabado en el rodaje». Muchos sonidos diegéticos se añaden después.",
+  "relacionados": [
+   "musica-extradiegetica",
+   "sonido-fuera-de-campo",
+   "diseno-sonoro"
+  ],
+  "formas": [
+   "diegetico",
+   "diegetica",
+   "diegeticos",
+   "diegeticas",
+   "musica diegetica"
+  ]
+ },
+ {
+  "id": "musica-extradiegetica",
+  "nombre": "Música extradiegética",
+  "ingles": "Non-diegetic music / score",
+  "categoria": "sonido",
+  "nivel": "fundamentos",
+  "definicion": "Música que no procede del mundo de los personajes y que ellos no pueden oír.",
+  "funcion": "Orienta la emoción, une planos, anticipa o contradice. Funciona como una voz narradora sin palabras.",
+  "pelicula": "Psicosis (Alfred Hitchcock, 1960)",
+  "ejemplo": "Las cuerdas agudas de Bernard Herrmann irrumpen con la primera cuchillada. El montaje oculta casi todo el contacto; la música da el filo que la imagen no enseña.",
+  "error": "Hablar solo de si «gusta» o «acompaña». Indica cuándo entra, cuándo calla y qué cambia.",
+  "relacionados": [
+   "sonido-diegetico",
+   "leitmotiv",
+   "musica-anempatica"
+  ],
+  "formas": [
+   "extradiegetico",
+   "extradiegetica",
+   "musica incidental",
+   "partitura",
+   "score"
+  ]
+ },
+ {
+  "id": "sonido-fuera-de-campo",
+  "nombre": "Sonido fuera de campo",
+  "ingles": "Off-screen sound",
+  "categoria": "sonido",
+  "nivel": "fundamentos",
+  "definicion": "Sonido diegético cuya fuente está en el espacio de la escena, pero no se ve en el encuadre.",
+  "funcion": "Amplía el espacio y anuncia presencias. Obliga a imaginar una causa y puede contradecir la calma de lo visible.",
+  "pelicula": "La ciénaga (Lucrecia Martel, 2001)",
+  "ejemplo": "Arrastrar de sillas metálicas, truenos, hielo en los vasos y perros sin localizar rodean la piscina estancada. El oído capta el peligro antes de que la familia reaccione.",
+  "error": "Llamarlo extradiegético porque no se ve la fuente. Lo decisivo es si pertenece al mundo de la historia.",
+  "relacionados": [
+   "fuera-de-campo",
+   "sonido-acusmatico",
+   "sonido-ambiente"
+  ],
+  "formas": [
+   "sonidos fuera de campo",
+   "sonido en off"
+  ]
+ },
+ {
+  "id": "sonido-acusmatico",
+  "nombre": "Sonido acusmático",
+  "ingles": "Acousmatic sound",
+  "categoria": "sonido",
+  "nivel": "autoria",
+  "definicion": "Sonido que se oye sin ver la causa que lo origina. Michel Chion llamó «acúsmetro» a la voz sin cuerpo que parece dotada de poderes.",
+  "funcion": "Produce misterio y autoridad: quien habla sin ser visto parece estar en todas partes. Mostrar la fuente suele privarla de fuerza.",
+  "pelicula": "El mago de Oz (Victor Fleming, 1939)",
+  "ejemplo": "La voz atronadora de Oz domina la sala hasta que Totó descorre la cortina. Al ver al hombre y sus palancas, el poder se deshace en el acto.",
+  "error": "Emplearlo como sinónimo elegante de «fuera de campo». Interesa cuando la ausencia de fuente visible organiza la escena.",
+  "relacionados": [
+   "sonido-fuera-de-campo",
+   "voz-en-off",
+   "valor-anadido"
+  ],
+  "formas": [
+   "acusmatico",
+   "acusmatica",
+   "acusmetro"
+  ]
+ },
+ {
+  "id": "valor-anadido",
+  "nombre": "Valor añadido",
+  "ingles": "Added value",
+  "categoria": "sonido",
+  "nivel": "autoria",
+  "definicion": "Concepto de Michel Chion: el valor expresivo e informativo con que un sonido enriquece una imagen hasta parecer que ese sentido ya estaba en ella.",
+  "funcion": "Explica por qué creemos «ver» dureza, peso o velocidad que en realidad oímos.",
+  "pelicula": "Toro salvaje (Martin Scorsese, 1980)",
+  "ejemplo": "Los golpes se construyeron mezclando sonidos muy diversos, algunos ajenos al boxeo, y a veces precedidos de silencio. La violencia que atribuimos a la imagen se decide en buena medida en la mezcla.",
+  "error": "Decir que el sonido «refuerza» la imagen sin más. Haz la prueba de verla sin sonido y describe qué desaparece.",
+  "relacionados": [
+   "sincresis",
+   "foley",
+   "diseno-sonoro"
+  ],
+  "formas": [
+   "audiovision"
+  ]
+ },
+ {
+  "id": "sincresis",
+  "nombre": "Síncresis",
+  "ingles": "Synchresis",
+  "categoria": "sonido",
+  "nivel": "autoria",
+  "definicion": "Término de Chion, suma de sincronía y síntesis: soldadura mental inmediata entre un sonido y una imagen que coinciden en el tiempo.",
+  "funcion": "Permite sustituir el sonido real por otro más expresivo sin perder credibilidad. Es el fundamento del doblaje y del efecto sala.",
+  "pelicula": "Mi tío (Jacques Tati, 1958)",
+  "ejemplo": "Pasos, puertas y fuentes tienen sonidos de plástico, aire o metal que no corresponden del todo a su material. Aceptamos la unión, y en el pequeño desajuste nace la risa.",
+  "error": "Confundirla con la sincronía labial. La síncresis nombra el efecto perceptivo, no la precisión técnica.",
+  "relacionados": [
+   "valor-anadido",
+   "foley",
+   "contrapunto-sonoro"
+  ],
+  "formas": [
+   "sincronismo"
+  ]
+ },
+ {
+  "id": "contrapunto-sonoro",
+  "nombre": "Contrapunto sonoro",
+  "ingles": "Sound counterpoint",
+  "categoria": "sonido",
+  "nivel": "analisis",
+  "definicion": "Relación en la que el sonido o la música expresa algo distinto de lo que muestra la imagen, sin perder el vínculo entre ambos.",
+  "funcion": "Produce ironía, distancia o complejidad moral, porque el espectador debe resolver la contradicción.",
+  "pelicula": "La naranja mecánica (Stanley Kubrick, 1971)",
+  "ejemplo": "Alex canta «Singin’ in the Rain» mientras agrede a una pareja en su casa. La alegría de la canción pertenece a él, y nos obliga a notar su placer.",
+  "error": "Tomar por contrapunto cualquier canción conocida en una escena violenta. Hay que explicar qué dos sentidos se enfrentan.",
+  "relacionados": [
+   "musica-anempatica",
+   "musica-preexistente",
+   "ironia-dramatica"
+  ],
+  "formas": [
+   "contrapunto",
+   "contrapunto musical"
+  ]
+ },
+ {
+  "id": "musica-anempatica",
+  "nombre": "Música anempática",
+  "ingles": "Anempathetic music",
+  "categoria": "sonido",
+  "nivel": "autoria",
+  "definicion": "Música que muestra indiferencia ante lo que sucede y sigue su curso. Es término de Chion, opuesto a la música empática, que participa de la emoción de la escena.",
+  "funcion": "La indiferencia intensifica el horror o la tristeza: el mundo continúa sin inmutarse.",
+  "pelicula": "Anatomía de una caída (Justine Triet, 2023)",
+  "ejemplo": "Una versión instrumental de «P.I.M.P.» suena en bucle y a gran volumen desde el piso de arriba antes de la muerte. Su ligereza no cambia cuando aparece el cadáver, y el juicio la analizará como prueba.",
+  "error": "Confundirla con música inadecuada. Lo anempático es efectivo porque no reacciona.",
+  "relacionados": [
+   "contrapunto-sonoro",
+   "sonido-diegetico",
+   "musica-extradiegetica"
+  ],
+  "formas": [
+   "anempatico",
+   "anempatica",
+   "musica empatica"
+  ]
+ },
+ {
+  "id": "leitmotiv",
+  "nombre": "Leitmotiv",
+  "ingles": "Leitmotif",
+  "categoria": "sonido",
+  "nivel": "fundamentos",
+  "definicion": "Tema musical o sonoro breve asociado de forma recurrente a un personaje, lugar o idea.",
+  "funcion": "Recuerda, anuncia presencias y evoluciona. Sus variaciones de tonalidad, tempo o timbre también cuentan la historia.",
+  "pelicula": "M, el vampiro de Düsseldorf (Fritz Lang, 1931)",
+  "ejemplo": "El asesino silba un fragmento de «En la gruta del rey de la montaña», de Grieg. El motivo lo delata antes de que lo veamos, y será un vendedor ciego quien lo reconozca.",
+  "error": "Aplicarlo a cualquier melodía repetida. Debe tener una asociación identificable.",
+  "relacionados": [
+   "motivo",
+   "musica-extradiegetica",
+   "sonido-fuera-de-campo"
+  ],
+  "formas": [
+   "leitmotif",
+   "leitmotivs",
+   "tema musical"
+  ]
+ },
+ {
+  "id": "puente-sonoro",
+  "nombre": "Puente sonoro",
+  "ingles": "Sound bridge",
+  "categoria": "sonido",
+  "nivel": "fundamentos",
+  "definicion": "Sonido que enlaza dos escenas al adelantarse a la imagen siguiente o al prolongarse sobre ella.",
+  "funcion": "Suaviza la transición, crea una conexión de sentido o prepara una sorpresa.",
+  "pelicula": "Apocalypse Now (Francis Ford Coppola, 1979)",
+  "ejemplo": "En la habitación de Saigón, las aspas del helicóptero se confunden con el ventilador del techo. El sonido une guerra y dormitorio: Willard no ha vuelto de ninguna de las dos.",
+  "error": "Mencionarlo como simple fluidez. Pregunta qué idea pasa de una escena a otra junto con el sonido.",
+  "relacionados": [
+   "encadenado",
+   "sonido-fuera-de-campo",
+   "montaje-paralelo"
+  ],
+  "formas": [
+   "encabalgamiento sonoro",
+   "corte en j",
+   "corte en l",
+   "puentes sonoros"
+  ]
+ },
+ {
+  "id": "silencio",
+  "nombre": "Silencio",
+  "ingles": "Silence",
+  "categoria": "sonido",
+  "nivel": "fundamentos",
+  "definicion": "Reducción o supresión del sonido esperado. Casi nunca es absoluto: suele percibirse por contraste con lo que sonaba antes.",
+  "funcion": "Concentra la atención, suspende el tiempo o marca una pérdida. También puede representar la percepción de un personaje.",
+  "pelicula": "Oppenheimer (Christopher Nolan, 2023)",
+  "ejemplo": "Tras la detonación de Trinity vemos el fuego sin oír la explosión, solo con respiraciones, hasta que la onda llega con retraso. El silencio deja sitio para comprender antes del estruendo.",
+  "error": "Escribir «no hay sonido» cuando hay ambiente. Describe qué ha desaparecido y qué queda.",
+  "relacionados": [
+   "sonido-ambiente",
+   "diseno-sonoro",
+   "punto-de-escucha"
+  ],
+  "formas": [
+   "silencios",
+   "silencio total"
+  ]
+ },
+ {
+  "id": "foley",
+  "nombre": "Efectos sala",
+  "ingles": "Foley",
+  "categoria": "sonido",
+  "nivel": "analisis",
+  "definicion": "Sonidos de pasos, ropa y objetos interpretados en estudio en sincronía con la imagen.",
+  "funcion": "Da peso, cercanía y carácter a los cuerpos. Su selección decide qué acciones existen para el oído.",
+  "pelicula": "Un condenado a muerte se ha escapado (Robert Bresson, 1956)",
+  "ejemplo": "Cucharas, madera, cerrojos y grava se oyen con más nitidez que la psicología del preso. El ruido es información: cada raspado puede salvarlo o delatarlo.",
+  "error": "Atribuir todos los ruidos a efectos digitales o al rodaje. El efecto sala es una interpretación en sí misma.",
+  "relacionados": [
+   "sincresis",
+   "diseno-sonoro",
+   "sonido-directo"
+  ],
+  "formas": [
+   "foley",
+   "efecto sala",
+   "ruidos de sala"
+  ]
+ },
+ {
+  "id": "sonido-ambiente",
+  "nombre": "Sonido ambiente",
+  "ingles": "Ambience / room tone",
+  "categoria": "sonido",
+  "nivel": "fundamentos",
+  "definicion": "Fondo sonoro continuo de un lugar: viento, tráfico, insectos, zumbidos eléctricos.",
+  "funcion": "Sitúa la escena, une cortes y establece un estado. Su alteración puede sugerir amenaza o subjetividad.",
+  "pelicula": "Cabeza borradora (David Lynch, 1977)",
+  "ejemplo": "Un rumor industrial de vapor y maquinaria acompaña casi todas las habitaciones. El entorno no permite descanso, y la paternidad se percibe como otra máquina en marcha.",
+  "error": "Darlo por documental o neutro. Se construye capa a capa, igual que una partitura.",
+  "relacionados": [
+   "diseno-sonoro",
+   "silencio",
+   "sonido-fuera-de-campo"
+  ],
+  "formas": [
+   "ambiente sonoro",
+   "paisaje sonoro",
+   "atmosfera sonora"
+  ]
+ },
+ {
+  "id": "voz-en-off",
+  "nombre": "Voz en off y voz over",
+  "ingles": "Voice-off / voice-over",
+  "categoria": "sonido",
+  "nivel": "fundamentos",
+  "definicion": "Voz cuyo emisor no se ve. Con rigor, la voz en off pertenece a alguien presente fuera del encuadre, y la voz over habla desde otro tiempo o lugar. En el uso corriente se llama «voz en off» a ambas.",
+  "funcion": "Aporta información, ironía o intimidad, y crea una relación con el espectador. Su mejor uso añade algo que la imagen no dice.",
+  "pelicula": "El crepúsculo de los dioses (Billy Wilder, 1950)",
+  "ejemplo": "Joe Gillis narra su propia historia mientras su cadáver flota en la piscina. La voz conoce el desenlace, así que cada concesión del personaje se oye como un paso hacia el agua.",
+  "error": "Condenarla por principio como recurso «literario». Comprueba si repite la imagen, la corrige o la contradice.",
+  "relacionados": [
+   "narrador-no-fiable",
+   "focalizacion",
+   "sonido-acusmatico"
+  ],
+  "formas": [
+   "voz over",
+   "voz en off",
+   "narracion en off",
+   "voice over"
+  ]
+ },
+ {
+  "id": "diseno-sonoro",
+  "nombre": "Diseño sonoro",
+  "ingles": "Sound design",
+  "categoria": "sonido",
+  "nivel": "fundamentos",
+  "definicion": "Concepción global del sonido de una película: voces, efectos, ambientes, música y silencios, así como su relación.",
+  "funcion": "Da unidad a la escucha y construye mundos o estados mentales. Es un sistema, no la suma de efectos llamativos.",
+  "pelicula": "La conversación (Francis Ford Coppola, 1974)",
+  "ejemplo": "La misma frase grabada regresa con distinta nitidez y entonación, trabajada por Walter Murch. La trama se resuelve en cómo se escucha una palabra, no en un hallazgo visual.",
+  "error": "Reservarlo para el cine de acción o la ciencia ficción. Una película íntima también está diseñada.",
+  "relacionados": [
+   "mezcla",
+   "sonido-ambiente",
+   "punto-de-escucha",
+   "valor-anadido"
+  ],
+  "formas": [
+   "banda de sonido",
+   "disenador de sonido"
+  ]
+ },
+ {
+  "id": "punto-de-escucha",
+  "nombre": "Punto de escucha",
+  "ingles": "Point of audition",
+  "categoria": "sonido",
+  "nivel": "analisis",
+  "definicion": "Posición, espacial o subjetiva, desde la que parece oírse un sonido. Puede coincidir o no con el punto de vista visual.",
+  "funcion": "Introduce en la percepción de un personaje y puede separar oír de ver.",
+  "pelicula": "Sound of Metal (Darius Marder, 2019)",
+  "ejemplo": "La mezcla pasa de la escucha interior de Ruben, amortiguada o distorsionada, a la del mundo que lo rodea. El contraste explica su pérdida sin un solo diagrama médico.",
+  "error": "Describirlo como «sonido raro». Precisa quién oye así, cuándo se entra y cuándo se sale.",
+  "relacionados": [
+   "focalizacion",
+   "silencio",
+   "plano-subjetivo"
+  ],
+  "formas": [
+   "subjetividad sonora",
+   "sonido subjetivo"
+  ]
+ },
+ {
+  "id": "musica-preexistente",
+  "nombre": "Música preexistente",
+  "ingles": "Pre-existing / needle drop",
+  "categoria": "sonido",
+  "nivel": "fundamentos",
+  "definicion": "Obra musical no compuesta para la película, con una historia y unas asociaciones previas.",
+  "funcion": "Trae consigo época, género y memoria del público. La escena puede aprovechar esas asociaciones o cambiarlas.",
+  "pelicula": "Chungking Express (Wong Kar-wai, 1994)",
+  "ejemplo": "Faye pone «California Dreamin’» una y otra vez, a un volumen que impide conversar. La canción es un plan de fuga antes de que ella compre un billete.",
+  "error": "Juzgar la selección como una lista de reproducción. Explica qué añade la letra, la repetición o la fuente.",
+  "relacionados": [
+   "sonido-diegetico",
+   "contrapunto-sonoro",
+   "intertextualidad"
+  ],
+  "formas": [
+   "cancion preexistente",
+   "needle drop",
+   "musica de archivo"
+  ]
+ },
+ {
+  "id": "sonido-directo",
+  "nombre": "Sonido directo y doblaje",
+  "ingles": "Production sound / dubbing",
+  "categoria": "sonido",
+  "nivel": "analisis",
+  "definicion": "El sonido directo se graba durante el rodaje. El doblaje o postsincronización sustituye las voces en estudio, sea por elección estética, necesidad técnica o distribución.",
+  "funcion": "El directo une voz, cuerpo y lugar; la postsincronización permite control o extrañeza. Afecta a la valoración de los intérpretes.",
+  "pelicula": "La dolce vita (Federico Fellini, 1960)",
+  "ejemplo": "Como era habitual en el cine italiano de la época, las voces se grabaron después. El leve desajuste contribuye a que las fiestas parezcan pobladas por presencias que no terminan de estar allí.",
+  "error": "Evaluar una interpretación vista en versión doblada sin advertirlo. La mitad del trabajo del actor es otra voz.",
+  "relacionados": [
+   "foley",
+   "mezcla",
+   "registro-interpretativo"
+  ],
+  "formas": [
+   "sonido directo",
+   "doblaje",
+   "postsincronizacion",
+   "doblado",
+   "doblada"
+  ]
+ },
+ {
+  "id": "mezcla",
+  "nombre": "Mezcla",
+  "ingles": "Sound mixing",
+  "categoria": "sonido",
+  "nivel": "analisis",
+  "definicion": "Fase en que se equilibran volumen, posición y textura de todas las pistas de sonido.",
+  "funcion": "Establece jerarquías: qué se entiende, qué se siente y qué queda enterrado. También sitúa los sonidos cerca o lejos.",
+  "pelicula": "La red social (David Fincher, 2010)",
+  "ejemplo": "En la discoteca, la música tapa parcialmente la conversación y los actores alzan la voz para hacerse oír. El esfuerzo físico por escuchar hace creíble la seducción de Sean Parker.",
+  "error": "Pedir siempre diálogos nítidos. La inteligibilidad es una decisión, y puede discutirse si aporta o estorba.",
+  "relacionados": [
+   "diseno-sonoro",
+   "sonido-inmersivo",
+   "punto-de-escucha"
+  ],
+  "formas": [
+   "mezcla de sonido",
+   "mezclas",
+   "perspectiva sonora"
+  ]
+ }
+]

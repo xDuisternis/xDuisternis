@@ -1,0 +1,883 @@
+[
+ {
+  "id": "mirar",
+  "nivel": "fundamentos",
+  "minutos": 6,
+  "titulo": "Mirar antes de opinar",
+  "leccion": [
+   {
+    "titulo": "Cuatro operaciones",
+    "texto": "La crítica combina cuatro tareas: describir, analizar, interpretar y evaluar. Describir es decir qué hay; analizar, cómo funciona; interpretar, qué sentido produce; evaluar, si merece la pena y por qué. Cada una se apoya en la anterior. Cuando un texto salta de la primera impresión al veredicto, el lector solo puede creerte o no creerte."
+   },
+   {
+    "titulo": "La prueba del testigo",
+    "texto": "Una descripción es buena si otra persona, viendo la misma escena, podría darte la razón. «Está triste» no pasa la prueba. «Mira el plato durante diez segundos y no contesta» sí la pasa. Anota primero lo segundo: la tristeza llegará como conclusión."
+   },
+   {
+    "titulo": "Empieza por la distancia",
+    "texto": "La escala de plano es la primera decisión que puedes comprobar. Pregunta a qué distancia estamos, cuánto espacio rodea a la figura y si eso cambia durante la escena. El cambio suele decir más que la escala: un primer plano tras diez minutos de planos generales no pesa lo mismo que uno entre otros cien."
+   }
+  ],
+  "objetivo": "Distinguir lo que está en pantalla de lo que tú piensas sobre ello.",
+  "prerrequisitos": [],
+  "ejercicio": "Elige una escena de dos minutos y mírala tres veces: la primera, normal; la segunda, sin sonido; la tercera, solo escuchando. Escribe seis frases que cualquier testigo firmaría. Ninguna puede contener un adjetivo valorativo.",
+  "terminos": [
+   "encuadre",
+   "escala-de-plano",
+   "gran-plano-general",
+   "plano-americano",
+   "primer-plano",
+   "primerisimo-primer-plano",
+   "plano-de-situacion"
+  ],
+  "casos": [
+   "pasillo",
+   "ord-operaciones"
+  ]
+ },
+ {
+  "id": "camara",
+  "nivel": "fundamentos",
+  "minutos": 7,
+  "titulo": "La posición de la cámara",
+  "leccion": [
+   {
+    "titulo": "Tres preguntas",
+    "texto": "Ante cualquier plano pregunta desde dónde se mira, si la cámara se mueve y qué ha provocado el movimiento. Con eso podrás separar un picado de un cenital, una panorámica de un travelling y un movimiento motivado de otro que no lo es."
+   },
+   {
+    "titulo": "Girar, avanzar, ampliar",
+    "texto": "La panorámica gira sobre su eje. El travelling desplaza la cámara y cambia la perspectiva. El zum amplía el recorte sin moverla. Para distinguir los dos últimos, observa el fondo: si crece igual que la figura, es un zum; si la figura crece más deprisa, la cámara avanza."
+   },
+   {
+    "titulo": "Contra el diccionario",
+    "texto": "«El picado empequeñece» es una hipótesis, no una traducción. Un picado puede orientar en una sala llena de gente, y un contrapicado puede mostrar un techo que aplasta. Comprueba qué hace el ángulo en esa escena y en las que lo rodean."
+   }
+  ],
+  "objetivo": "Nombrar ángulos y movimientos sin confundirlos ni asignarles significados fijos.",
+  "prerrequisitos": [
+   "mirar"
+  ],
+  "ejercicio": "Busca una conversación en la que la cámara se mueva una sola vez. Describe en un párrafo qué ocurría justo antes de que empezara el movimiento y qué ha cambiado al terminar.",
+  "terminos": [
+   "picado",
+   "contrapicado",
+   "plano-cenital",
+   "plano-holandes",
+   "panoramica",
+   "travelling",
+   "zoom",
+   "camara-en-mano",
+   "grua",
+   "plano-fijo"
+  ],
+  "casos": [
+   "contrapicado-jefe",
+   "zum-o-travelling"
+  ]
+ },
+ {
+  "id": "escena",
+  "nivel": "fundamentos",
+  "minutos": 7,
+  "titulo": "Cuerpos en el espacio",
+  "leccion": [
+   {
+    "titulo": "Todo lo que se coloca",
+    "texto": "La puesta en escena reúne decorado, luz, vestuario, objetos y movimiento de los intérpretes. No es un elogio, sino un conjunto de decisiones. Antes de juzgarla, haz un plano del lugar: quién está cerca de la puerta, quién está sentado, qué objeto los separa."
+   },
+   {
+    "titulo": "El bloqueo habla",
+    "texto": "Dos personas que se acercan mientras discuten no cuentan lo mismo que dos que se alejan mientras se dan la razón. Apunta los desplazamientos y quién obliga a moverse a quién. Muchas escenas se entienden mejor así que por el diálogo."
+   },
+   {
+    "titulo": "Lo que queda fuera",
+    "texto": "El encuadre también excluye. El fuera de campo existe cuando algo no visible sigue actuando: una voz, una mirada hacia el borde, una sombra. Cuando un personaje mira fuera del cuadro y la película tarda en mostrar qué ve, reparte el poder de saber."
+   },
+   {
+    "titulo": "Gestos sin utilidad",
+    "texto": "El subtexto aparece a menudo en acciones que no hacen falta: ordenar lo ordenado, ofrecer un paraguas sin lluvia. Señala la anomalía antes de explicar lo que significa."
+   }
+  ],
+  "objetivo": "Leer relaciones entre personajes a partir de posiciones, objetos y límites del cuadro.",
+  "prerrequisitos": [
+   "mirar"
+  ],
+  "ejercicio": "Dibuja desde arriba la posición de los personajes al principio y al final de una escena de discusión. Escribe tres frases sobre lo que ha cambiado en el dibujo.",
+  "terminos": [
+   "puesta-en-escena",
+   "bloqueo",
+   "espacio-escenico",
+   "vestuario-y-atrezo",
+   "fuera-de-campo",
+   "plano-subjetivo",
+   "relacion-de-aspecto",
+   "aire",
+   "toma-larga"
+  ],
+  "casos": [
+   "paraguas",
+   "ord-parrafo"
+  ]
+ },
+ {
+  "id": "corte",
+  "nivel": "fundamentos",
+  "minutos": 7,
+  "titulo": "Cortar y unir",
+  "leccion": [
+   {
+    "titulo": "El sistema invisible",
+    "texto": "El montaje en continuidad procura que no pensemos en los cortes. Mantiene el eje, enlaza miradas y gestos, y sitúa el espacio. Conviene conocerlo por dos motivos: es la base de casi todo el cine narrativo y permite notar cuándo una película decide apartarse."
+   },
+   {
+    "titulo": "Quién recibe el corte",
+    "texto": "En un diálogo, no mires solo a quien habla. Fíjate en cuándo corta la película a quien escucha y cuánto se queda. El plano de reacción orienta el juicio de la escena, porque muestra a quién le importa lo que se dice."
+   },
+   {
+    "titulo": "Lo que falta",
+    "texto": "Toda película omite. Ante una elipsis pregunta qué se ha suprimido, qué huella ha quedado y cuándo te has dado cuenta. No la confundas con el fuera de campo: la elipsis suprime tiempo; el fuera de campo oculta espacio."
+   }
+  ],
+  "objetivo": "Reconocer qué relación crea un corte y qué tiempo se ha perdido en él.",
+  "prerrequisitos": [
+   "mirar"
+  ],
+  "ejercicio": "Elige un diálogo y anota cada corte con tres datos: quién aparece, si habla o escucha y cuántos segundos dura. Después explica en cien palabras de quién es la escena.",
+  "terminos": [
+   "montaje",
+   "raccord",
+   "montaje-en-continuidad",
+   "eje-de-180",
+   "plano-contraplano",
+   "plano-de-reaccion",
+   "corte-en-movimiento",
+   "inserto",
+   "elipsis",
+   "encadenado",
+   "fundido-a-negro",
+   "secuencia-de-montaje"
+  ],
+  "casos": [
+   "quien-recibe",
+   "elipsis-accidente"
+  ]
+ },
+ {
+  "id": "luz",
+  "nivel": "fundamentos",
+  "minutos": 6,
+  "titulo": "Luz y color",
+  "leccion": [
+   {
+    "titulo": "Tres datos",
+    "texto": "«Atmósfera oscura» no se puede comprobar. Di de dónde viene la luz, cómo son los bordes de las sombras y cuánta diferencia hay entre la zona clara y la oscura. Con origen, dureza y contraste, el lector ve la imagen."
+   },
+   {
+    "titulo": "Quién controla la lámpara",
+    "texto": "Si la fuente aparece en cuadro, forma parte de la acción. Alguien puede encenderla, taparla o quedarse fuera de su alcance. Busca siempre la relación entre luz y gesto."
+   },
+   {
+    "titulo": "El color es un sistema",
+    "texto": "Ningún color tiene un significado universal en el cine. Lo adquiere por repetición, contraste y excepción. Empieza por la paleta: qué tonos dominan y cuáles faltan. Después busca la escena en que aparece el que faltaba."
+   }
+  ],
+  "objetivo": "Describir la luz por su origen, su dureza y su contraste antes de hablar de atmósfera.",
+  "prerrequisitos": [
+   "mirar"
+  ],
+  "ejercicio": "Toma tres fotogramas de una misma película, del principio, la mitad y el final. Describe la luz de cada uno con origen, dureza y contraste, sin usar la palabra «atmósfera».",
+  "terminos": [
+   "iluminacion-de-tres-puntos",
+   "clave-alta",
+   "clave-baja",
+   "luz-dura",
+   "contraluz",
+   "paleta",
+   "saturacion",
+   "blanco-y-negro",
+   "etalonaje"
+  ],
+  "casos": [
+   "nevera"
+  ]
+ },
+ {
+  "id": "escuchar",
+  "nivel": "fundamentos",
+  "minutos": 7,
+  "titulo": "Aprender a escuchar",
+  "leccion": [
+   {
+    "titulo": "Dos preguntas distintas",
+    "texto": "La primera: ¿pueden oírlo los personajes? Si pueden, es diegético; si no, extradiegético. La segunda: ¿qué hace en la escena? No las mezcles. Una radio puede ser completamente realista y, a la vez, el comentario más cruel de la película."
+   },
+   {
+    "titulo": "Oír lo que no se ve",
+    "texto": "El sonido fuera de campo amplía el mundo más allá del encuadre. Un portazo, un perro o una fiesta en el piso de arriba crean espacio y presión sin mostrar nada. Haz una lista de los sonidos sin fuente visible: ahí suele estar la mitad de la escena."
+   },
+   {
+    "titulo": "El silencio se construye",
+    "texto": "Casi nunca hay silencio total. Lo que percibimos es la desaparición de algo que antes sonaba. Para describirlo, di qué se ha ido, qué ha quedado y cuánto dura."
+   },
+   {
+    "titulo": "Voces y canciones",
+    "texto": "Una voz over puede repetir la imagen, completarla o contradecirla. Una canción conocida trae consigo su propia historia. En ambos casos, pregunta qué se perdería si se quitara."
+   }
+  ],
+  "objetivo": "Separar el origen de un sonido de la función que cumple.",
+  "prerrequisitos": [
+   "mirar"
+  ],
+  "ejercicio": "Escucha cinco minutos de una película con los ojos cerrados. Escribe tres columnas: voces, ruidos y música. Vuelve a verla y marca lo que imaginaste mal.",
+  "terminos": [
+   "sonido-diegetico",
+   "musica-extradiegetica",
+   "sonido-fuera-de-campo",
+   "silencio",
+   "sonido-ambiente",
+   "leitmotiv",
+   "puente-sonoro",
+   "voz-en-off",
+   "diseno-sonoro",
+   "musica-preexistente"
+  ],
+  "casos": [
+   "radio-vecina"
+  ]
+ },
+ {
+  "id": "contar",
+  "nivel": "fundamentos",
+  "minutos": 8,
+  "titulo": "Cómo se cuenta",
+  "leccion": [
+   {
+    "titulo": "Historia y relato",
+    "texto": "La historia es lo que ha pasado; el relato, el orden y la forma en que nos llega. Resumir la historia no es criticar. La crítica empieza al preguntar por qué sabemos esto ahora y no antes."
+   },
+   {
+    "titulo": "Quién sabe más",
+    "texto": "Compara siempre lo que sabe el espectador con lo que sabe el personaje. Si sabemos más, puede haber suspense o ironía. Si sabemos lo mismo, investigamos con él. Si sabemos menos, la película nos hace dudar."
+   },
+   {
+    "titulo": "Los modelos ayudan a mirar",
+    "texto": "Los tres actos, el incidente desencadenante o el punto de giro sirven para orientarse. No son normas de calidad. Si una película no encaja, no la suspendas: describe qué forma propone en su lugar."
+   },
+   {
+    "titulo": "Del tema a la pregunta",
+    "texto": "«Trata de la soledad» vale para mil películas. Formúlalo como tensión: «pregunta si se puede cuidar a alguien sin vigilarlo». Un tema formulado así ya contiene un conflicto y te obliga a buscar escenas."
+   }
+  ],
+  "objetivo": "Analizar la construcción del relato en lugar de resumir el argumento.",
+  "prerrequisitos": [
+   "corte"
+  ],
+  "ejercicio": "Resume una película en dos frases. Reescríbelas empezando por «El relato oculta…» o «El relato nos dice antes de tiempo…». Compara cuál de las dos versiones ayuda más a entenderla.",
+  "terminos": [
+   "historia-y-relato",
+   "in-medias-res",
+   "conflicto",
+   "incidente-desencadenante",
+   "tres-actos",
+   "punto-de-giro",
+   "climax",
+   "arco-de-personaje",
+   "suspense",
+   "macguffin",
+   "plantar-y-recoger",
+   "flashback",
+   "tema",
+   "tension-dramatica",
+   "final-abierto"
+  ],
+  "casos": [
+   "cuenta-atras",
+   "fal-novela"
+  ]
+ },
+ {
+  "id": "primera-resena",
+  "nivel": "fundamentos",
+  "minutos": 8,
+  "titulo": "La primera reseña",
+  "leccion": [
+   {
+    "titulo": "Una tesis se puede discutir",
+    "texto": "«Es una película muy humana» no admite respuesta. «La película perdona a su protagonista antes de que él reconozca el daño» sí la admite. Una tesis útil nombra lo que hace la película e indica con qué medios. Un buen punto de partida: la película hace esto, mediante esto, y por eso ocurre esto."
+   },
+   {
+    "titulo": "Término más efecto",
+    "texto": "Cada término técnico necesita una consecuencia. «Hay muchos primeros planos» es un inventario. «Los primeros planos nos impiden ver a quién se dirige» es un argumento. Si no encuentras el efecto, quita el término."
+   },
+   {
+    "titulo": "El argumento, en dos líneas",
+    "texto": "El lector necesita una situación, no un resumen. Cuenta el punto de partida y para antes del primer giro. Todo lo que añadas ocupa el lugar de una prueba."
+   },
+   {
+    "titulo": "Lugares comunes",
+    "texto": "«No deja indiferente», «carta de amor al cine», «una fotografía preciosa»: sirven para cualquier película y, por tanto, para ninguna. Haz la prueba del intercambio. Si la frase vale para otro título, reescríbela con un dato que solo valga para este."
+   },
+   {
+    "titulo": "Gusto y criterio",
+    "texto": "El gusto informa de ti; el criterio se puede compartir y discutir. Entre los más usados están la coherencia, la intensidad del efecto, la complejidad y la originalidad. Di cuál aplicas y por qué conviene a esta película."
+   }
+  ],
+  "objetivo": "Escribir 400 palabras con una tesis, dos pruebas formales y un veredicto justificado.",
+  "prerrequisitos": [
+   "corte",
+   "escena"
+  ],
+  "ejercicio": "Escribe en el Cuaderno una reseña con la plantilla breve. Antes de darla por terminada, pásala por el Diagnóstico de borrador y corrige solo la dimensión más baja.",
+  "terminos": [
+   "ritmo",
+   "genero",
+   "motivo",
+   "tono"
+  ],
+  "casos": [
+   "ord-resena",
+   "fal-taquilla",
+   "sala-lenta"
+  ]
+ },
+ {
+  "id": "optica",
+  "nivel": "analisis",
+  "minutos": 8,
+  "titulo": "Óptica y punto de vista",
+  "leccion": [
+   {
+    "titulo": "Focal y distancia",
+    "texto": "La perspectiva depende de dónde se sitúa la cámara; la focal decide cuánto campo abarca desde ahí. Por eso un rostro filmado de cerca con un angular y otro filmado de lejos con un teleobjetivo pueden ocupar lo mismo y transmitir relaciones opuestas con el entorno."
+   },
+   {
+    "titulo": "Nitidez y disposición",
+    "texto": "La profundidad de campo es un hecho óptico: qué está enfocado. La composición en profundidad es una decisión escénica: dónde ocurre lo importante. Coinciden a menudo, pero pueden separarse. Una acción decisiva y borrosa al fondo es un recurso muy potente."
+   },
+   {
+    "titulo": "Ver, saber, sentir",
+    "texto": "Distingue tres preguntas: ¿la cámara ocupa los ojos de alguien?, ¿sabemos solo lo que sabe alguien?, ¿la escena nos pone de su parte? La primera define el plano subjetivo; la segunda, la focalización; la tercera, la adhesión moral. Una película puede responder de manera distinta a cada una."
+   }
+  ],
+  "objetivo": "Explicar cómo la lente y el foco reparten la información dentro del plano.",
+  "prerrequisitos": [
+   "camara",
+   "escena"
+  ],
+  "ejercicio": "Busca un plano en el que haya dos acciones a distinta profundidad. Escribe un párrafo sobre qué acción percibiste primero y qué decisión del plano lo provocó.",
+  "terminos": [
+   "distancia-focal",
+   "gran-angular",
+   "teleobjetivo",
+   "profundidad-de-campo",
+   "foco-selectivo",
+   "composicion-en-profundidad",
+   "sobreencuadre",
+   "travelling-compensado",
+   "focalizacion"
+  ],
+  "casos": [
+   "nuca",
+   "foco-tardio"
+  ]
+ },
+ {
+  "id": "duracion",
+  "nivel": "analisis",
+  "minutos": 8,
+  "titulo": "Duración y ritmo",
+  "leccion": [
+   {
+    "titulo": "El ritmo es diferencia",
+    "texto": "La velocidad de los cortes es solo uno de sus componentes. También cuentan el movimiento dentro del plano, el sonido, la cantidad de información y el contraste entre escenas. Una sucesión uniforme de planos cortos puede resultar más monótona que una toma de cinco minutos."
+   },
+   {
+    "titulo": "Medir ayuda",
+    "texto": "Cuenta los planos de una escena y divide. En el Hollywood de 1930 a 1960, la media habitual estaba entre ocho y once segundos, según los datos de Bordwell; en el cine comercial reciente ronda entre tres y cinco. Tu cifra adquiere sentido cuando la comparas, y nunca es una conclusión por sí sola."
+   },
+   {
+    "titulo": "Dónde se corta",
+    "texto": "Murch propone juzgar un corte sobre todo por la emoción, después por la historia y el ritmo, y solo al final por la continuidad espacial. No es una ley, pero ayuda a entender por qué un raccord imperfecto puede ser el mejor corte."
+   },
+   {
+    "titulo": "Toma larga y plano secuencia",
+    "texto": "Toda secuencia resuelta en una toma es un plano secuencia; no toda toma larga lo es. Más importante que la proeza es la pregunta: ¿qué se perdería con un corte?"
+   }
+  ],
+  "objetivo": "Hablar del tiempo de una película con datos y contrastes, no con «lento» o «rápido».",
+  "prerrequisitos": [
+   "corte",
+   "camara"
+  ],
+  "ejercicio": "Cronometra los planos de una escena que te pareciera lenta y de otra que te pareciera rápida. Escribe 150 palabras sobre la causa real de la diferencia.",
+  "terminos": [
+   "duracion-media-de-plano",
+   "plano-secuencia",
+   "steadicam",
+   "movimiento-motivado",
+   "salto-de-corte",
+   "corte-por-analogia"
+  ],
+  "casos": [
+   "rapida-aburrida",
+   "salto-cocina",
+   "ord-suspense"
+  ]
+ },
+ {
+  "id": "comparar",
+  "nivel": "analisis",
+  "minutos": 7,
+  "titulo": "El montaje como argumento",
+  "leccion": [
+   {
+    "titulo": "¿Hay un reloj común?",
+    "texto": "Si dos acciones ocurren a la vez y van a encontrarse, estamos ante un montaje alterno. Si se comparan sin necesidad de coincidir, es paralelo. La distinción decide tu análisis: en el primer caso hablarás de espera; en el segundo, de semejanza o contraste."
+   },
+   {
+    "titulo": "La cara y lo que mira",
+    "texto": "El efecto Kuleshov recuerda que un rostro no significa solo. Por eso, antes de elogiar una interpretación, comprueba qué planos la rodean. Es posible que parte de lo que admiras esté en el corte."
+   },
+   {
+    "titulo": "Confianza",
+    "texto": "La imagen también puede mentir. Cuando un narrador no es fiable, busca las señales que la película dejó antes del descubrimiento. Si no hay ninguna, el giro sorprende una vez; si las hay, la segunda visión será mejor que la primera."
+   },
+   {
+    "titulo": "La interpretación",
+    "texto": "Di qué hace el actor: una pausa, un cambio de altura en la voz, un gesto contenido. Después pregunta si ese registro concuerda con la puesta en escena. Una actuación poco natural puede ser exactamente lo que la película necesita."
+   }
+  ],
+  "objetivo": "Explicar qué idea o qué saber produce la relación entre dos planos o dos líneas de acción.",
+  "prerrequisitos": [
+   "corte",
+   "contar"
+  ],
+  "ejercicio": "Elige una escena con dos acciones alternadas. Escribe qué sabe el espectador en cada cambio de línea y en qué momento sabe más que los personajes.",
+  "terminos": [
+   "montaje-paralelo",
+   "montaje-alterno",
+   "efecto-kuleshov",
+   "narrador-no-fiable",
+   "ironia-dramatica",
+   "registro-interpretativo"
+  ],
+  "casos": [
+   "paralelo-alterno",
+   "fal-circular"
+  ]
+ },
+ {
+  "id": "atmosfera",
+  "nivel": "analisis",
+  "minutos": 7,
+  "titulo": "La imagen trabajada",
+  "leccion": [
+   {
+    "titulo": "Motivada no significa natural",
+    "texto": "Una luz motivada parece venir de una ventana o de una lámpara, aunque la genere un proyector. La práctica está realmente en cuadro. La natural depende del sol. Las tres pueden convivir en un mismo plano, y distinguirlas evita elogios equivocados."
+   },
+   {
+    "titulo": "Exponer es elegir",
+    "texto": "El soporte no puede registrarlo todo. Si la ventana está quemada, alguien decidió que importaba el interior. Pregunta siempre qué se ha sacrificado."
+   },
+   {
+    "titulo": "Del laboratorio al ordenador",
+    "texto": "Desde el año 2000, el intermedio digital permite cambiar un solo color o una zona del cuadro. «O Brother!» suele citarse como el primer largometraje de Hollywood etalonado íntegramente así. El etalonaje remata la imagen, pero no la inventa: decorado, vestuario y luz han decidido antes."
+   },
+   {
+    "titulo": "Encontrar el código",
+    "texto": "Haz una tabla con escenas y colores dominantes. Si aparece un patrón, busca la excepción. Desconfía de lo que «significa» un color fuera de la película."
+   }
+  ],
+  "objetivo": "Analizar cómo fuentes, exposición y etalonaje construyen un sistema visual.",
+  "prerrequisitos": [
+   "luz"
+  ],
+  "ejercicio": "Elige un color y síguelo durante una película entera. Anota cada aparición con el personaje y la situación. Decide después si hay código o casualidad.",
+  "terminos": [
+   "claroscuro",
+   "luz-motivada",
+   "luz-practica",
+   "luz-natural",
+   "exposicion",
+   "temperatura-de-color",
+   "codigo-cromatico",
+   "grano",
+   "intermedio-digital"
+  ],
+  "casos": [
+   "fal-rojo"
+  ]
+ },
+ {
+  "id": "mezcla",
+  "nivel": "analisis",
+  "minutos": 7,
+  "titulo": "Dentro de la mezcla",
+  "leccion": [
+   {
+    "titulo": "Antes, cambio, después",
+    "texto": "El sonido se describe en el tiempo. Di cómo sonaba el lugar, qué cambió, cuánto duró y cómo volvió. Sin el estado inicial, el lector no puede apreciar la variación."
+   },
+   {
+    "titulo": "¿Desde qué oído?",
+    "texto": "Así como hay punto de vista, hay punto de escucha. La cámara puede estar lejos y el sonido pegado a la respiración de alguien. Esa separación crea intimidad sin primer plano, o extrañeza sin efecto visual."
+   },
+   {
+    "titulo": "Cuando no coinciden",
+    "texto": "Si la música dice una cosa y la imagen otra, formula las dos por separado antes de hablar de ironía. «Suena un vals» y «lo expulsan de la casa». El sentido está en el choque, y tienes que poder escribirlo."
+   },
+   {
+    "titulo": "Voces dobladas",
+    "texto": "Si viste la película doblada, no juzgues la voz del intérprete. Indica la versión. Es una cuestión de precisión, no de esnobismo."
+   }
+  ],
+  "objetivo": "Describir el sonido como una construcción con jerarquías, texturas y posición.",
+  "prerrequisitos": [
+   "escuchar"
+  ],
+  "ejercicio": "Describe una escena solo por su sonido, en 150 palabras y en orden cronológico, para alguien que no la haya visto.",
+  "terminos": [
+   "contrapunto-sonoro",
+   "punto-de-escucha",
+   "foley",
+   "sonido-directo",
+   "mezcla"
+  ],
+  "casos": [
+   "muro",
+   "silencio-explosion",
+   "ord-sonido"
+  ]
+ },
+ {
+  "id": "digital",
+  "nivel": "analisis",
+  "minutos": 8,
+  "titulo": "Cine digital sin prejuicios",
+  "leccion": [
+   {
+    "titulo": "Palabras exactas",
+    "texto": "Los VFX son el conjunto de imágenes alteradas o creadas tras el rodaje. El CGI es una parte. Los efectos prácticos ocurren ante la cámara. Una misma toma puede reunir los tres. «Demasiado CGI» no explica nada: di si falla el peso, la luz o el contacto con los actores."
+   },
+   {
+    "titulo": "Lo que no se nota",
+    "texto": "La mayoría de los efectos no pretenden asombrar. Borran cables, completan calles, unen tomas. Antes de afirmar que una película «no usa efectos», comprueba la información."
+   },
+   {
+    "titulo": "Pantallas que iluminan",
+    "texto": "En la producción virtual con pantallas LED, el fondo se ve durante el rodaje e ilumina a los actores. Eso cambia los reflejos, pero también condiciona la distancia y el movimiento. Busca en la imagen esas ventajas y esos límites."
+   },
+   {
+    "titulo": "Cuerpos compartidos",
+    "texto": "Un personaje de captura reúne actor, animadores y dirección. Describe qué procede de cada uno solo si puedes saberlo. La incomodidad ante una figura casi humana tiene nombre, valle inquietante, y no siempre es un fallo."
+   }
+  ],
+  "objetivo": "Evaluar efectos visuales y técnicas digitales por su función, no por su procedencia.",
+  "prerrequisitos": [
+   "atmosfera"
+  ],
+  "ejercicio": "Compara una escena con efectos prácticos y otra digital del mismo género. Escribe un párrafo sobre cómo reaccionan los actores, la luz y el suelo.",
+  "terminos": [
+   "efectos-visuales",
+   "cgi",
+   "efectos-practicos",
+   "croma",
+   "produccion-virtual",
+   "captura-de-interpretacion",
+   "valle-inquietante",
+   "costura-digital",
+   "animacion-estilizada",
+   "cine-con-movil",
+   "dron"
+  ],
+  "casos": [
+   "fal-tecnica",
+   "plano-unico"
+  ]
+ },
+ {
+  "id": "secuencia",
+  "nivel": "analisis",
+  "minutos": 10,
+  "titulo": "Analizar una secuencia",
+  "leccion": [
+   {
+    "titulo": "Delimitar",
+    "texto": "Una secuencia es una unidad de acción, lugar o tiempo. Justifica dónde empieza y dónde acaba: un fundido, un cambio de luz, una entrada. El límite forma parte del análisis."
+   },
+   {
+    "titulo": "Desglosar",
+    "texto": "Haz una tabla con número de plano, duración, escala, movimiento, acción y sonido. Es la fase aburrida y la que más sorpresas da. Lo que no se mide se recuerda como uno quería que fuera."
+   },
+   {
+    "titulo": "Patrón y ruptura",
+    "texto": "Busca lo que se repite y el momento exacto en que deja de repetirse. Si nueve planos son fijos y el décimo se mueve, el análisis debe explicar el décimo."
+   },
+   {
+    "titulo": "De la parte al todo",
+    "texto": "La secuencia importa si ilumina la película. Comprueba tu hipótesis en otra escena. Si se cumple, tienes una tesis; si no, tienes algo mejor: un matiz."
+   }
+  ],
+  "objetivo": "Pasar del desglose plano a plano a una hipótesis que explique la película.",
+  "prerrequisitos": [
+   "duracion",
+   "optica"
+  ],
+  "ejercicio": "Desglosa una secuencia de no más de veinte planos y desarrolla el análisis en el Cuaderno con la plantilla «Análisis de puesta en escena».",
+  "terminos": [
+   "subtexto",
+   "motivo",
+   "plano-de-reaccion",
+   "composicion-en-profundidad"
+  ],
+  "casos": [
+   "ord-secuencia",
+   "fal-generacion"
+  ]
+ },
+ {
+  "id": "sentido",
+  "nivel": "autoria",
+  "minutos": 9,
+  "titulo": "Los niveles del sentido",
+  "leccion": [
+   {
+    "titulo": "Cuatro niveles",
+    "texto": "Bordwell distingue cuatro tipos de significado. El referencial identifica personas, lugares y hechos. El explícito recoge lo que la película afirma casi abiertamente. El implícito se deduce de la forma. El sintomático señala lo que revela sin proponérselo sobre su sociedad. Suelen construirse en ese orden."
+   },
+   {
+    "titulo": "Ganarse la interpretación",
+    "texto": "Una lectura implícita necesita patrones: algo que se repite, varía o falta. Si solo tienes una escena, tienes una intuición. Preséntala como tal o busca la segunda prueba."
+   },
+   {
+    "titulo": "El síntoma no es un secreto",
+    "texto": "La lectura ideológica no descubre un mensaje escondido por el director. Explica por qué una época pudo imaginar esa historia y qué no consiguió imaginar. Las ausencias cuentan, siempre que la propia película las haga visibles."
+   },
+   {
+    "titulo": "Cuidado con el símbolo",
+    "texto": "«El agua simboliza la purificación» cierra la pregunta. Es mejor describir cuándo aparece el agua, quién la toca y qué cambia. Quizá en esta película signifique justo lo contrario."
+   }
+  ],
+  "objetivo": "Distinguir qué cuenta, qué declara, qué sugiere y qué delata una película.",
+  "prerrequisitos": [
+   "secuencia",
+   "comparar"
+  ],
+  "ejercicio": "Escribe cuatro frases sobre una misma película, una por cada nivel de significado. Subraya en cada una la prueba que podrías enseñar a un lector desconfiado.",
+  "terminos": [
+   "significado-sintomatico",
+   "montaje-intelectual",
+   "tiempo-muerto",
+   "tableau",
+   "formato-variable"
+  ],
+  "casos": [
+   "niveles",
+   "vacio-arriba",
+   "corte-guante"
+  ]
+ },
+ {
+  "id": "contexto",
+  "nivel": "autoria",
+  "minutos": 9,
+  "titulo": "Autor, género e historia",
+  "leccion": [
+   {
+    "titulo": "El autor como hipótesis",
+    "texto": "La política de los autores enseñó a buscar constantes entre películas. Es útil si comparas escenas; es estéril si solo sirve para absolver. Una constante no es una virtud. Recuerda además a quienes fotografían, montan, escriben y financian."
+   },
+   {
+    "titulo": "La intención no decide",
+    "texto": "Lo que un cineasta declara es un documento interesante, no una sentencia. Contrástalo con lo que se ve. A veces la película dice más; a veces, algo distinto."
+   },
+   {
+    "titulo": "El género es una conversación",
+    "texto": "Una convención no es un defecto. Identifica qué espera el público y qué hace la película con esa espera: cumplirla, aplazarla, volverla contra nosotros. «Rompe los códigos» exige decir cuáles."
+   },
+   {
+    "titulo": "Mostrar no es defender",
+    "texto": "La posición moral de una película no se encuentra en las frases de un personaje. Está en lo que la forma nos invita a disfrutar, en las consecuencias y en quién recibe la mirada. Expón el balance y deja que se pueda discutir."
+   }
+  ],
+  "objetivo": "Usar el contexto para cambiar una lectura, no para adornarla.",
+  "prerrequisitos": [
+   "sentido"
+  ],
+  "ejercicio": "Elige una película y un dato histórico. Escribe un párrafo en el que, al quitar el dato, se derrumbe la lectura. Si no se derrumba, el dato sobraba.",
+  "terminos": [
+   "autoria",
+   "intertextualidad",
+   "genero",
+   "continuidad-intensificada"
+  ],
+  "casos": [
+   "fal-intencion",
+   "fal-representar",
+   "mirada-critica"
+  ]
+ },
+ {
+  "id": "audiovision",
+  "nivel": "autoria",
+  "minutos": 8,
+  "titulo": "Teoría de la escucha",
+  "leccion": [
+   {
+    "titulo": "Lo que creemos ver",
+    "texto": "Chion llama valor añadido a lo que el sonido aporta a la imagen de forma tan natural que lo atribuimos a ella. La prueba es fácil: quita el sonido y mira qué ha desaparecido de lo que «veías»."
+   },
+   {
+    "titulo": "Unir sin querer",
+    "texto": "La síncresis es la soldadura mental entre un sonido y una imagen simultáneos. Gracias a ella, un golpe puede estar hecho con una fruta. También permite el humor: basta con que la unión sea un poco falsa."
+   },
+   {
+    "titulo": "La voz sin cuerpo",
+    "texto": "Un sonido acusmático no muestra su causa. Si es una voz, parece saberlo todo. Fíjate en el momento en que se revela la fuente: casi siempre hay un traspaso de poder."
+   },
+   {
+    "titulo": "El mundo indiferente",
+    "texto": "La música anempática sigue igual ante la desgracia. No es ironía del narrador: parece que nadie, en ninguna parte, se haya enterado. Usa el término solo si puedes demostrar que nada cambia en ella."
+   }
+  ],
+  "objetivo": "Aplicar los conceptos de Michel Chion sin convertirlos en jerga.",
+  "prerrequisitos": [
+   "mezcla"
+  ],
+  "ejercicio": "Reescribe un párrafo tuyo sobre sonido usando un solo concepto de Chion. Explica su sentido en la misma frase, de modo que lo entienda quien nunca haya leído teoría.",
+  "terminos": [
+   "sonido-acusmatico",
+   "valor-anadido",
+   "sincresis",
+   "musica-anempatica",
+   "sonido-inmersivo"
+  ],
+  "casos": [
+   "musica-alegre",
+   "voz-miente"
+  ]
+ },
+ {
+  "id": "hibridos",
+  "nivel": "autoria",
+  "minutos": 8,
+  "titulo": "Formas híbridas y contemporáneas",
+  "leccion": [
+   {
+    "titulo": "¿De quién es esta imagen?",
+    "texto": "Un dron, una cámara de seguridad, un vídeo familiar o una pantalla de ordenador tienen dueño dentro de la ficción. La pregunta clave es quién grabó, para qué y quién mira ahora. Muchas películas recientes trabajan justo ahí."
+   },
+   {
+    "titulo": "Entre documental y ficción",
+    "texto": "En el cine híbrido, separar lo real de lo inventado suele ser lo menos productivo. Pregunta por el pacto: qué sabían las personas filmadas, qué se ensayó y qué efecto tiene la duda sobre ti."
+   },
+   {
+    "titulo": "El defecto como dato",
+    "texto": "La baja resolución, el temblor o el píxel pueden funcionar como memoria incompleta. No basta con hablar de nostalgia: explica qué es lo que esa imagen no alcanza a mostrar."
+   },
+   {
+    "titulo": "Técnicas en discusión",
+    "texto": "Rejuvenecimiento, alta frecuencia e imagen generativa plantean cuestiones estéticas y éticas. Sepáralas. Primero, qué efecto producen en la película. Después, qué opinas de cómo se hicieron, con información contrastada."
+   }
+  ],
+  "objetivo": "Leer el origen de las imágenes como parte de su sentido.",
+  "prerrequisitos": [
+   "digital",
+   "sentido"
+  ],
+  "ejercicio": "Analiza una escena en la que un personaje graba o mira una grabación. Dedica la mitad del texto a la imagen dentro de la imagen.",
+  "terminos": [
+   "cine-hibrido",
+   "metraje-encontrado",
+   "cine-de-pantalla",
+   "video-de-baja-definicion",
+   "camara-virtual",
+   "rejuvenecimiento-digital",
+   "alta-frecuencia",
+   "video-vertical",
+   "imagen-generativa"
+  ],
+  "casos": [
+   "dron-barrio"
+  ]
+ },
+ {
+  "id": "juicio",
+  "nivel": "autoria",
+  "minutos": 9,
+  "titulo": "Juzgar con criterios",
+  "leccion": [
+   {
+    "titulo": "Criterios a la vista",
+    "texto": "Coherencia, intensidad, complejidad y originalidad son criterios frecuentes, y a veces chocan entre sí. Una película puede ser irregular y poderosa. Di cuál pesa más en este caso y por qué."
+   },
+   {
+    "titulo": "Medir con sus propias promesas",
+    "texto": "El reproche externo pide otra película. El interno muestra que esta plantea algo y lo abandona. Para que tu objeción sea interna, señala primero la escena en la que la película hizo la promesa."
+   },
+   {
+    "titulo": "La mejor versión del contrario",
+    "texto": "Busca el argumento más fuerte contra tu tesis y respóndelo dentro del texto. Si no encuentras ninguno, quizá tu tesis no diga nada. Si al responder tienes que matizarla, el texto ha mejorado."
+   },
+   {
+    "titulo": "Punto ciego",
+    "texto": "Declara lo que no sabes: una tradición que desconoces, una versión que no viste, una posición desde la que miras. No es disculparse. Es indicar al lector hasta dónde llega tu autoridad."
+   }
+  ],
+  "objetivo": "Sostener un veredicto que resista una objeción seria.",
+  "prerrequisitos": [
+   "contexto"
+  ],
+  "ejercicio": "Escribe la crítica más dura posible de una película que admires. Después, un párrafo que responda a su mejor argumento.",
+  "terminos": [
+   "autoria",
+   "tono",
+   "final-abierto"
+  ],
+  "casos": [
+   "fal-ausente",
+   "fal-falsa-causa",
+   "ord-objecion"
+  ]
+ },
+ {
+  "id": "festival",
+  "nivel": "autoria",
+  "minutos": 9,
+  "titulo": "Festival y comparativa",
+  "leccion": [
+   {
+    "titulo": "El hilo, no la agenda",
+    "texto": "Una crónica ordenada por días cuenta tu semana. Una ordenada por problemas cuenta el festival. No tienes que mencionar todo lo que has visto: tres o cuatro títulos bien relacionados valen más que diez líneas sobre cada estreno."
+   },
+   {
+    "titulo": "Un término común",
+    "texto": "Comparar exige una misma pregunta para todas: cómo filman la casa, cómo acaban, a quién dan la última palabra. Si el término cambia de una película a otra, no hay comparación, sino vecindad."
+   },
+   {
+    "titulo": "Crónica diaria e informe",
+    "texto": "La crónica diaria admite el tanteo y la urgencia. El informe final pide distancia: temas, fortalezas y ausencias del programa. Decide cuál escribes antes de empezar."
+   },
+   {
+    "titulo": "Condiciones de visionado",
+    "texto": "El cansancio, el orden de las proyecciones y los aplausos influyen. Toma notas en los diez minutos siguientes a cada pase y marca qué juicios querrías revisar. Reconocerlo es honrado; usarlo como excusa, no."
+   }
+  ],
+  "objetivo": "Convertir varias películas en un solo argumento, con plazos cortos.",
+  "prerrequisitos": [
+   "juicio"
+  ],
+  "ejercicio": "Elige tres películas de cualquier época que filmen lo mismo: una cena, una frontera, una despedida. Escribe 900 palabras con la plantilla de festival y comparativa.",
+  "terminos": [
+   "espacio-escenico",
+   "tema",
+   "intertextualidad",
+   "significado-sintomatico"
+  ],
+  "casos": [
+   "ord-festival"
+  ]
+ }
+]

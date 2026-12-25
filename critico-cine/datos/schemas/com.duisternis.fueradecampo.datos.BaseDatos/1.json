@@ -1,0 +1,527 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "713a8016acac05e492f87a946789678f",
+    "entities": [
+      {
+        "tableName": "ficha_repaso",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`terminoId` TEXT NOT NULL, `repeticiones` INTEGER NOT NULL, `intervalo` INTEGER NOT NULL, `facilidad` REAL NOT NULL, `fallos` INTEGER NOT NULL, `vence` INTEGER NOT NULL, `ultimoRepaso` INTEGER NOT NULL, PRIMARY KEY(`terminoId`))",
+        "fields": [
+          {
+            "fieldPath": "terminoId",
+            "columnName": "terminoId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "repeticiones",
+            "columnName": "repeticiones",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "intervalo",
+            "columnName": "intervalo",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "facilidad",
+            "columnName": "facilidad",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fallos",
+            "columnName": "fallos",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "vence",
+            "columnName": "vence",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ultimoRepaso",
+            "columnName": "ultimoRepaso",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "terminoId"
+          ]
+        }
+      },
+      {
+        "tableName": "intento",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `casoId` TEXT NOT NULL, `dia` INTEGER NOT NULL, `acierto` INTEGER NOT NULL, `puntuacion` REAL NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "casoId",
+            "columnName": "casoId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dia",
+            "columnName": "dia",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "acierto",
+            "columnName": "acierto",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "puntuacion",
+            "columnName": "puntuacion",
+            "affinity": "REAL",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_intento_casoId",
+            "unique": false,
+            "columnNames": [
+              "casoId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_intento_casoId` ON `${TABLE_NAME}` (`casoId`)"
+          }
+        ]
+      },
+      {
+        "tableName": "leccion_leida",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`moduloId` TEXT NOT NULL, `dia` INTEGER NOT NULL, PRIMARY KEY(`moduloId`))",
+        "fields": [
+          {
+            "fieldPath": "moduloId",
+            "columnName": "moduloId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dia",
+            "columnName": "dia",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "moduloId"
+          ]
+        }
+      },
+      {
+        "tableName": "actividad",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`dia` INTEGER NOT NULL, `repasos` INTEGER NOT NULL, `casos` INTEGER NOT NULL, `lecciones` INTEGER NOT NULL, `escrituras` INTEGER NOT NULL, PRIMARY KEY(`dia`))",
+        "fields": [
+          {
+            "fieldPath": "dia",
+            "columnName": "dia",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "repasos",
+            "columnName": "repasos",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "casos",
+            "columnName": "casos",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lecciones",
+            "columnName": "lecciones",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "escrituras",
+            "columnName": "escrituras",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "dia"
+          ]
+        }
+      },
+      {
+        "tableName": "critica",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `plantilla` TEXT NOT NULL, `titulo` TEXT NOT NULL, `anio` TEXT NOT NULL, `direccion` TEXT NOT NULL, `guion` TEXT NOT NULL, `fotografia` TEXT NOT NULL, `montaje` TEXT NOT NULL, `duracion` TEXT NOT NULL, `corpus` TEXT NOT NULL, `tesis` TEXT NOT NULL, `puestaEnEscena` TEXT NOT NULL, `guionYRitmo` TEXT NOT NULL, `fotografiaYSonido` TEXT NOT NULL, `contexto` TEXT NOT NULL, `limitaciones` TEXT NOT NULL, `veredicto` TEXT NOT NULL, `medios` INTEGER, `terminada` INTEGER NOT NULL, `creada` INTEGER NOT NULL, `actualizada` INTEGER NOT NULL, `indice` TEXT NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "plantilla",
+            "columnName": "plantilla",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "titulo",
+            "columnName": "titulo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "anio",
+            "columnName": "anio",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "direccion",
+            "columnName": "direccion",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "guion",
+            "columnName": "guion",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fotografia",
+            "columnName": "fotografia",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "montaje",
+            "columnName": "montaje",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "duracion",
+            "columnName": "duracion",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "corpus",
+            "columnName": "corpus",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tesis",
+            "columnName": "tesis",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "puestaEnEscena",
+            "columnName": "puestaEnEscena",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "guionYRitmo",
+            "columnName": "guionYRitmo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fotografiaYSonido",
+            "columnName": "fotografiaYSonido",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "contexto",
+            "columnName": "contexto",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "limitaciones",
+            "columnName": "limitaciones",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "veredicto",
+            "columnName": "veredicto",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "medios",
+            "columnName": "medios",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "terminada",
+            "columnName": "terminada",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creada",
+            "columnName": "creada",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "actualizada",
+            "columnName": "actualizada",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "indice",
+            "columnName": "indice",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_critica_actualizada",
+            "unique": false,
+            "columnNames": [
+              "actualizada"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_critica_actualizada` ON `${TABLE_NAME}` (`actualizada`)"
+          }
+        ]
+      },
+      {
+        "tableName": "etiqueta",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`criticaId` INTEGER NOT NULL, `nombre` TEXT NOT NULL, PRIMARY KEY(`criticaId`, `nombre`), FOREIGN KEY(`criticaId`) REFERENCES `critica`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "criticaId",
+            "columnName": "criticaId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nombre",
+            "columnName": "nombre",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "criticaId",
+            "nombre"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_etiqueta_nombre",
+            "unique": false,
+            "columnNames": [
+              "nombre"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_etiqueta_nombre` ON `${TABLE_NAME}` (`nombre`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "critica",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "criticaId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "version_critica",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `criticaId` INTEGER NOT NULL, `numero` INTEGER NOT NULL, `fecha` INTEGER NOT NULL, `motivo` TEXT NOT NULL, `instantanea` TEXT NOT NULL, FOREIGN KEY(`criticaId`) REFERENCES `critica`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "criticaId",
+            "columnName": "criticaId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "numero",
+            "columnName": "numero",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fecha",
+            "columnName": "fecha",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "motivo",
+            "columnName": "motivo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "instantanea",
+            "columnName": "instantanea",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_version_critica_criticaId_numero",
+            "unique": true,
+            "columnNames": [
+              "criticaId",
+              "numero"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_version_critica_criticaId_numero` ON `${TABLE_NAME}` (`criticaId`, `numero`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "critica",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "criticaId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "diagnostico",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `fecha` INTEGER NOT NULL, `texto` TEXT NOT NULL, `tesis` INTEGER NOT NULL, `evidencia` INTEGER NOT NULL, `precision` INTEGER NOT NULL, `tono` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fecha",
+            "columnName": "fecha",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "texto",
+            "columnName": "texto",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tesis",
+            "columnName": "tesis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "evidencia",
+            "columnName": "evidencia",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "precision",
+            "columnName": "precision",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tono",
+            "columnName": "tono",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_diagnostico_fecha",
+            "unique": false,
+            "columnNames": [
+              "fecha"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_diagnostico_fecha` ON `${TABLE_NAME}` (`fecha`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '713a8016acac05e492f87a946789678f')"
+    ]
+  }
+}

@@ -1,0 +1,398 @@
+[
+ {
+  "id": "puesta-en-escena",
+  "nombre": "Puesta en escena",
+  "ingles": "Mise-en-scène",
+  "categoria": "movimiento",
+  "nivel": "fundamentos",
+  "definicion": "Organización de todo lo que se coloca y actúa ante la cámara: decorado, luz, vestuario, maquillaje y movimiento de los intérpretes. En un sentido amplio incluye también la relación de la cámara con ellos.",
+  "funcion": "Traduce ideas y relaciones a posiciones, distancias y materiales. Es el terreno donde el tema se vuelve visible sin necesidad de diálogo.",
+  "pelicula": "Parásitos (Bong Joon-ho, 2019)",
+  "ejemplo": "La clase social se organiza en vertical: la familia Park vive en lo alto y los Kim regresan a su semisótano bajando escaleras interminables mientras llueve. La ciudad entera funciona como argumento.",
+  "error": "Emplearla como elogio genérico («gran puesta en escena»). Es un conjunto de decisiones: nombra una y explica su consecuencia.",
+  "relacionados": [
+   "bloqueo",
+   "espacio-escenico",
+   "vestuario-y-atrezo",
+   "composicion-en-profundidad"
+  ],
+  "formas": [
+   "mise en scene",
+   "escenificacion"
+  ]
+ },
+ {
+  "id": "bloqueo",
+  "nombre": "Bloqueo escénico",
+  "ingles": "Blocking / staging",
+  "categoria": "movimiento",
+  "nivel": "fundamentos",
+  "definicion": "Planificación de las posiciones y los desplazamientos de los intérpretes en relación con el decorado y la cámara.",
+  "funcion": "Expresa alianzas, dominio o distancia mediante el movimiento. Un cambio de posición puede sustituir a un corte o a una réplica.",
+  "pelicula": "El infierno del odio (Akira Kurosawa, 1963)",
+  "ejemplo": "En el salón del empresario, los grupos se recolocan cada vez que cambia la responsabilidad de pagar el rescate. Quien queda solo en el cuadro es quien tiene que decidir.",
+  "error": "Describir quién se mueve sin decir respecto a quién. Importan la distancia, la altura y quién da la espalda.",
+  "relacionados": [
+   "puesta-en-escena",
+   "composicion-en-profundidad",
+   "toma-larga"
+  ],
+  "formas": [
+   "bloqueo de actores",
+   "coreografia de actores",
+   "posicion de los actores"
+  ]
+ },
+ {
+  "id": "panoramica",
+  "nombre": "Panorámica",
+  "ingles": "Pan / tilt",
+  "categoria": "movimiento",
+  "nivel": "fundamentos",
+  "definicion": "Giro de la cámara sobre su propio eje, horizontal o vertical, sin desplazar su base.",
+  "funcion": "Conecta elementos dentro de un espacio continuo, acompaña un movimiento o descubre algo gradualmente. La cámara mira, pero no avanza.",
+  "pelicula": "Roma (Alfonso Cuarón, 2018)",
+  "ejemplo": "Panorámicas lentas recorren la casa mientras Cleo apaga luces y recoge. El movimiento regular presenta su trabajo como un circuito que sostiene a la familia sin que esta lo advierta.",
+  "error": "Llamarla travelling. Si la base de la cámara no se mueve, no hay travelling.",
+  "relacionados": [
+   "travelling",
+   "plano-fijo",
+   "toma-larga"
+  ],
+  "formas": [
+   "paneo",
+   "panoramicas",
+   "panear"
+  ]
+ },
+ {
+  "id": "travelling",
+  "nombre": "Travelling",
+  "ingles": "Tracking shot / dolly",
+  "categoria": "movimiento",
+  "nivel": "fundamentos",
+  "definicion": "Desplazamiento de la cámara por el espacio, sobre raíles, ruedas, vehículo o a pie. Puede ser de avance, de retroceso, lateral o circular.",
+  "funcion": "Modifica la perspectiva a medida que avanza, de modo que el espectador recorre el espacio. Puede acompañar, abandonar, descubrir o comentar.",
+  "pelicula": "Senderos de gloria (Stanley Kubrick, 1957)",
+  "ejemplo": "La cámara retrocede ante el coronel Dax por la trinchera, entre soldados alineados a ambos lados. El avance parece una revista militar, pero cada rostro mide el coste de la orden.",
+  "error": "Confundirlo con el zum. En el travelling cambia la relación entre primer término y fondo; en el zum solo cambia el recorte.",
+  "relacionados": [
+   "zoom",
+   "travelling-compensado",
+   "steadicam",
+   "movimiento-motivado"
+  ],
+  "formas": [
+   "travellings",
+   "travelin",
+   "dolly",
+   "travelling lateral"
+  ]
+ },
+ {
+  "id": "travelling-compensado",
+  "nombre": "Travelling compensado",
+  "ingles": "Dolly zoom",
+  "categoria": "movimiento",
+  "nivel": "analisis",
+  "definicion": "Combinación de un travelling y un zum en sentido contrario que mantiene constante el tamaño del sujeto mientras el fondo parece alejarse o acercarse.",
+  "funcion": "Desestabiliza el espacio alrededor de una figura fija. Suele marcar vértigo, revelación o una percepción alterada.",
+  "pelicula": "Tiburón (Steven Spielberg, 1975)",
+  "ejemplo": "Cuando el jefe Brody presencia el ataque desde la playa, el fondo se deforma a su espalda. Su cuerpo no se mueve; lo que cede es la seguridad del mundo que lo rodea.",
+  "error": "Celebrarlo como truco sin preguntar por qué ese instante. Es tan visible que, si no coincide con un cambio decisivo, resulta decorativo.",
+  "relacionados": [
+   "travelling",
+   "zoom",
+   "distancia-focal"
+  ],
+  "formas": [
+   "efecto vertigo",
+   "dolly zoom",
+   "zoom compensado"
+  ]
+ },
+ {
+  "id": "zoom",
+  "nombre": "Zum",
+  "ingles": "Zoom",
+  "categoria": "movimiento",
+  "nivel": "fundamentos",
+  "definicion": "Variación continua de la distancia focal durante la toma. Amplía o reduce el campo sin desplazar la cámara.",
+  "funcion": "Acerca o aleja la atención de un modo perceptiblemente óptico. Puede sugerir vigilancia, azar documental o insistencia analítica.",
+  "pelicula": "Barry Lyndon (Stanley Kubrick, 1975)",
+  "ejemplo": "Muchas escenas empiezan en un detalle y se abren lentamente hasta un paisaje compuesto como un cuadro. El zum de retroceso convierte a los personajes en figuras de un destino ya pintado.",
+  "error": "Decir «la cámara se acerca» cuando se trata de un zum. La cámara sigue en su sitio, y esa inmovilidad forma parte del efecto.",
+  "relacionados": [
+   "travelling",
+   "teleobjetivo",
+   "distancia-focal"
+  ],
+  "formas": [
+   "zoom",
+   "zooms",
+   "zums"
+  ]
+ },
+ {
+  "id": "camara-en-mano",
+  "nombre": "Cámara en mano",
+  "ingles": "Handheld camera",
+  "categoria": "movimiento",
+  "nivel": "fundamentos",
+  "definicion": "Rodaje con la cámara sostenida por el operador, sin soporte fijo, lo que deja ver temblores y reencuadres.",
+  "funcion": "Transmite la presencia física de quien filma y ajusta la imagen a lo imprevisto. Puede dar urgencia, intimidad o apariencia documental.",
+  "pelicula": "Rosetta (Jean-Pierre y Luc Dardenne, 1999)",
+  "ejemplo": "La cámara persigue la nuca de Rosetta y llega siempre un poco tarde. No la explicamos: corremos detrás de alguien que lucha por conservar un empleo.",
+  "error": "Equipararla a «realismo». Es una convención tan construida como cualquier otra; explica qué relación establece con el personaje.",
+  "relacionados": [
+   "steadicam",
+   "movimiento-motivado",
+   "cine-hibrido"
+  ],
+  "formas": [
+   "camara al hombro"
+  ]
+ },
+ {
+  "id": "steadicam",
+  "nombre": "Steadicam",
+  "ingles": "Steadicam",
+  "categoria": "movimiento",
+  "nivel": "analisis",
+  "definicion": "Estabilizador unido al cuerpo del operador que permite desplazamientos fluidos por terrenos donde no caben raíles. El término se usa también, de forma imprecisa, para otros estabilizadores.",
+  "funcion": "Une la libertad de la cámara en mano con la suavidad del travelling. Suele producir una presencia flotante, seductora o inquietante.",
+  "pelicula": "Uno de los nuestros (Martin Scorsese, 1990)",
+  "ejemplo": "Henry conduce a Karen al Copacabana por la puerta de servicio, en una sola toma. Las puertas que se abren sin esfuerzo nos seducen al mismo tiempo que a ella, y ahí reside la trampa moral.",
+  "error": "Elogiar la dificultad técnica en vez de su función. La pregunta es qué se perdería si la escena estuviera cortada.",
+  "relacionados": [
+   "travelling",
+   "plano-secuencia",
+   "camara-en-mano"
+  ],
+  "formas": [
+   "estabilizador",
+   "gimbal"
+  ]
+ },
+ {
+  "id": "grua",
+  "nombre": "Movimiento de grúa",
+  "ingles": "Crane shot",
+  "categoria": "movimiento",
+  "nivel": "fundamentos",
+  "definicion": "Desplazamiento de la cámara en altura mediante un brazo articulado, que permite subir, bajar y cruzar el espacio.",
+  "funcion": "Cambia de escala sin cortar: del individuo a la multitud, de la escena al paisaje. Suele abrir o cerrar un conjunto.",
+  "pelicula": "Lo que el viento se llevó (Victor Fleming, 1939)",
+  "ejemplo": "Scarlett busca al médico en la estación de Atlanta y la cámara se eleva hasta descubrir una explanada cubierta de heridos. Su urgencia privada queda reducida a un punto dentro de la guerra.",
+  "error": "Quedarse en «plano espectacular». Señala qué información nueva aparece al subir.",
+  "relacionados": [
+   "picado",
+   "travelling",
+   "dron"
+  ],
+  "formas": [
+   "plano de grua",
+   "gruas"
+  ]
+ },
+ {
+  "id": "plano-secuencia",
+  "nombre": "Plano secuencia",
+  "ingles": "Sequence shot",
+  "categoria": "movimiento",
+  "nivel": "analisis",
+  "definicion": "Toma sin cortes que desarrolla por sí sola una escena o secuencia completa, con su propio principio y final dramático.",
+  "funcion": "Preserva la continuidad de tiempo y espacio, y traslada al movimiento interno las decisiones que normalmente tomaría el montaje.",
+  "pelicula": "Sed de mal (Orson Welles, 1958)",
+  "ejemplo": "La cámara sigue durante más de tres minutos un coche con una bomba en el maletero mientras cruza la frontera entre peatones. No necesitamos cortes: el tiempo real es la cuenta atrás.",
+  "error": "Llamar plano secuencia a cualquier toma larga. Debe contener una unidad dramática completa, no solo durar mucho.",
+  "relacionados": [
+   "toma-larga",
+   "costura-digital",
+   "steadicam",
+   "suspense"
+  ],
+  "formas": [
+   "planos secuencia"
+  ]
+ },
+ {
+  "id": "toma-larga",
+  "nombre": "Toma larga",
+  "ingles": "Long take",
+  "categoria": "movimiento",
+  "nivel": "fundamentos",
+  "definicion": "Plano cuya duración supera con claridad la media de la película o de su contexto de producción, sin que tenga que abarcar una escena entera.",
+  "funcion": "Obliga a percibir el tiempo, deja que la mirada explore y expone el trabajo del intérprete. Su sentido depende del contraste con el resto.",
+  "pelicula": "Jeanne Dielman, 23, quai du Commerce, 1080 Bruxelles (Chantal Akerman, 1975)",
+  "ejemplo": "Vemos a Jeanne pelar patatas o preparar la comida en su duración casi íntegra. Por eso, cuando un gesto se desordena, el espectador lo nota sin que nadie lo explique.",
+  "error": "Usar «plano largo» para referirse a la duración: en español se confunde con la escala. Di toma larga o plano sostenido.",
+  "relacionados": [
+   "plano-secuencia",
+   "duracion-media-de-plano",
+   "tiempo-muerto",
+   "plano-fijo"
+  ],
+  "formas": [
+   "plano sostenido",
+   "planos sostenidos",
+   "planos largos",
+   "tomas largas",
+   "larga duracion"
+  ]
+ },
+ {
+  "id": "plano-fijo",
+  "nombre": "Plano fijo",
+  "ingles": "Static shot",
+  "categoria": "movimiento",
+  "nivel": "fundamentos",
+  "definicion": "Toma en la que cámara y focal permanecen inmóviles de principio a fin.",
+  "funcion": "Deja que el movimiento surja dentro del cuadro y subraya sus bordes. La inmovilidad puede ser contemplación, vigilancia o negativa a intervenir.",
+  "pelicula": "Caché (Michael Haneke, 2005)",
+  "ejemplo": "La película empieza con la fachada de una casa en un plano fijo que se prolonga hasta que alguien lo rebobina. Lo que creíamos relato era una cinta de vigilancia.",
+  "error": "Suponer que un plano fijo es «neutral». Alguien decidió la distancia, el ángulo y, sobre todo, cuándo dejar de mirar.",
+  "relacionados": [
+   "toma-larga",
+   "encuadre",
+   "tableau"
+  ],
+  "formas": [
+   "camara fija",
+   "planos fijos",
+   "camara inmovil"
+  ]
+ },
+ {
+  "id": "movimiento-motivado",
+  "nombre": "Movimiento motivado",
+  "ingles": "Motivated camera movement",
+  "categoria": "movimiento",
+  "nivel": "analisis",
+  "definicion": "Movimiento de cámara justificado por algo interno a la escena, como el desplazamiento o la mirada de un personaje. El inmotivado no responde a una causa visible.",
+  "funcion": "El motivado tiende a pasar inadvertido; el inmotivado hace sentir una instancia que narra o un punto de vista independiente.",
+  "pelicula": "El reportero (Michelangelo Antonioni, 1975)",
+  "ejemplo": "En la penúltima toma, la cámara abandona al protagonista en la cama y avanza muy despacio hacia la reja y la plaza. El movimiento no sigue a nadie, y mientras tanto sucede lo decisivo fuera de nuestra vista.",
+  "error": "Tratar lo inmotivado como un defecto. Suele ser el momento en que la película muestra su propia posición.",
+  "relacionados": [
+   "travelling",
+   "focalizacion",
+   "fuera-de-campo"
+  ],
+  "formas": [
+   "movimiento inmotivado",
+   "camara motivada"
+  ]
+ },
+ {
+  "id": "composicion-en-profundidad",
+  "nombre": "Composición en profundidad",
+  "ingles": "Deep staging",
+  "categoria": "movimiento",
+  "nivel": "analisis",
+  "definicion": "Disposición de acciones significativas en varios planos espaciales, del primer término al fondo, dentro de un mismo encuadre.",
+  "funcion": "Hace convivir causas y consecuencias, y pide al espectador que relacione. Crea jerarquías que pueden invertirse sin cortar.",
+  "pelicula": "Los mejores años de nuestra vida (William Wyler, 1946)",
+  "ejemplo": "En el bar, Homer toca el piano en primer término mientras, al fondo, Fred rompe por teléfono con Peggy. La acción decisiva es la más pequeña del cuadro, y solo Al la vigila.",
+  "error": "Igualarla a «todo está enfocado». Puede haber composición en profundidad con el fondo borroso, y nitidez total sin relación dramática.",
+  "relacionados": [
+   "profundidad-de-campo",
+   "bloqueo",
+   "sobreencuadre"
+  ],
+  "formas": [
+   "puesta en escena en profundidad",
+   "profundidad escenica",
+   "escenificacion en profundidad"
+  ]
+ },
+ {
+  "id": "espacio-escenico",
+  "nombre": "Decorado y espacio escénico",
+  "ingles": "Setting / production design",
+  "categoria": "movimiento",
+  "nivel": "fundamentos",
+  "definicion": "Conjunto de lugares, construcciones y volúmenes donde transcurre la acción, reales o fabricados. Lo proyecta el diseño de producción.",
+  "funcion": "Condiciona los movimientos posibles y aporta información social e histórica. Puede actuar como obstáculo, refugio o trampa.",
+  "pelicula": "Playtime (Jacques Tati, 1967)",
+  "ejemplo": "Tati construyó un barrio de acero y cristal donde nadie distingue puertas de paredes. La modernidad se critica por su efecto físico: cuerpos que tropiezan con la transparencia.",
+  "error": "Decir que «la ciudad es un personaje más». Explica qué permite, impide o revela ese lugar.",
+  "relacionados": [
+   "puesta-en-escena",
+   "vestuario-y-atrezo",
+   "produccion-virtual"
+  ],
+  "formas": [
+   "diseno de produccion",
+   "direccion de arte",
+   "decorado",
+   "decorados"
+  ]
+ },
+ {
+  "id": "vestuario-y-atrezo",
+  "nombre": "Vestuario y atrezo",
+  "ingles": "Costume and props",
+  "categoria": "movimiento",
+  "nivel": "fundamentos",
+  "definicion": "Ropa, accesorios y objetos manejados en escena. Aportan época, clase, oficio y evolución del personaje.",
+  "funcion": "Condensan información y pueden convertirse en motivos. Un cambio de prenda o de propietario señala un cambio de relación.",
+  "pelicula": "Deseando amar (Wong Kar-wai, 2000)",
+  "ejemplo": "Los sucesivos cheongsams de Su Li-zhen indican que ha pasado otro día aunque la escena parezca la misma. El vestuario mide el tiempo que los personajes no saben aprovechar.",
+  "error": "Limitarse a «vestuario de época muy cuidado». La fidelidad histórica no es una función; busca qué distingue o cambia.",
+  "relacionados": [
+   "puesta-en-escena",
+   "motivo",
+   "paleta"
+  ],
+  "formas": [
+   "vestuario",
+   "atrezo",
+   "utileria"
+  ]
+ },
+ {
+  "id": "registro-interpretativo",
+  "nombre": "Registro interpretativo",
+  "ingles": "Performance style",
+  "categoria": "movimiento",
+  "nivel": "analisis",
+  "definicion": "Grado de estilización, energía y codificación con que actúa un intérprete, del naturalismo contenido a la composición abiertamente artificial.",
+  "funcion": "Fija el contrato de verosimilitud y el tono. Su valor depende de la coherencia o de la fricción con la puesta en escena.",
+  "pelicula": "Un condenado a muerte se ha escapado (Robert Bresson, 1956)",
+  "ejemplo": "Bresson pide a su protagonista no profesional gestos precisos y voz sin énfasis. La tensión pasa a las manos, las herramientas y los ruidos, que cuentan la fuga mejor que un rostro angustiado.",
+  "error": "Juzgar toda actuación por su «naturalidad». Un registro no naturalista no es una mala interpretación si responde al sistema de la película.",
+  "relacionados": [
+   "puesta-en-escena",
+   "tono",
+   "primer-plano"
+  ],
+  "formas": [
+   "interpretacion",
+   "registro actoral",
+   "naturalismo"
+  ]
+ },
+ {
+  "id": "tableau",
+  "nombre": "Tableau",
+  "ingles": "Tableau / planimetric shot",
+  "categoria": "movimiento",
+  "nivel": "autoria",
+  "definicion": "Escena filmada en un plano frontal, amplio y normalmente fijo, compuesta como un cuadro autónomo. La cámara suele ser perpendicular al fondo.",
+  "funcion": "Enfatiza el artificio y la distancia. Traslada la emoción a la disposición de las figuras y al tiempo de espera.",
+  "pelicula": "Canciones del segundo piso (Roy Andersson, 2000)",
+  "ejemplo": "Cada escena es un único plano frontal, de luz pálida y decorado construido, con personajes casi inmóviles. La catástrofe económica se observa como un diorama, entre la risa y la vergüenza.",
+  "error": "Reducirlo a «estética Wes Anderson». La frontalidad tiene una larga historia y en cada cineasta cumple funciones distintas.",
+  "relacionados": [
+   "plano-fijo",
+   "encuadre",
+   "tono"
+  ],
+  "formas": [
+   "cuadro viviente",
+   "plano tableau",
+   "composicion planimetrica"
+  ]
+ }
+]

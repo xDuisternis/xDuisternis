@@ -1,0 +1,1483 @@
+[
+ {
+  "id": "pasillo",
+  "tipo": "opcion",
+  "area": "camara",
+  "nivel": "fundamentos",
+  "titulo": "El pasillo del hospital",
+  "escena": "Una mujer espera noticias. La cámara, fija al fondo del pasillo, la muestra diminuta entre puertas cerradas. Pasan cuarenta segundos sin que nadie salga.",
+  "pregunta": "¿Qué lectura aprovecha mejor la decisión de cámara?",
+  "explicacion": "La escala por sí sola no significa soledad. Lo que da sentido es sostenerla: al no cortar a un primer plano, la escena niega el acceso a su rostro y nos deja con su posición en el espacio. Una buena lectura explica también lo que se ha descartado.",
+  "terminos": [
+   "escala-de-plano",
+   "toma-larga",
+   "plano-fijo",
+   "gran-plano-general"
+  ],
+  "opciones": [
+   {
+    "texto": "La distancia sostenida la empequeñece frente a la institución que decide.",
+    "porque": "Une dos datos comprobables, escala y duración, con un efecto preciso.",
+    "correcta": true
+   },
+   {
+    "texto": "El plano general sirve para que sepamos que estamos en un hospital.",
+    "porque": "Se queda en la función informativa, que se cumple en dos segundos. No explica los otros treinta y ocho."
+   },
+   {
+    "texto": "El director quiere que sintamos tristeza porque ella está sola en un momento muy duro.",
+    "porque": "Nombra una emoción y una intención, pero ninguna decisión visible que la produzca."
+   },
+   {
+    "texto": "Es un plano muy bonito, con una simetría perfecta entre las puertas que recuerda a los pasillos de Kubrick.",
+    "porque": "Elogia y cita sin analizar: ni la simetría ni Kubrick explican esta espera."
+   }
+  ]
+ },
+ {
+  "id": "contrapicado-jefe",
+  "tipo": "opcion",
+  "area": "camara",
+  "nivel": "fundamentos",
+  "titulo": "El jefe desde abajo",
+  "escena": "Un directivo anuncia despidos. Se le filma en contrapicado, pero el encuadre incluye un techo bajo con fluorescentes y una mancha de humedad sobre su cabeza.",
+  "pregunta": "¿Cuál es la interpretación más sólida del ángulo?",
+  "explicacion": "Ningún ángulo tiene un significado fijo. El contrapicado engrandece la figura y, a la vez, deja ver lo que hay encima. En «Ciudadano Kane» ocurre algo parecido tras la derrota electoral.",
+  "terminos": [
+   "contrapicado",
+   "encuadre",
+   "espacio-escenico"
+  ],
+  "opciones": [
+   {
+    "texto": "El contrapicado le da poder sobre los trabajadores, como ocurre siempre que la cámara mira desde abajo.",
+    "porque": "Aplica una equivalencia de manual e ignora la mitad del encuadre: el techo que lo aplasta."
+   },
+   {
+    "texto": "El ángulo lo agranda y el techo lo encierra: manda en una empresa que se hunde.",
+    "porque": "Lee el ángulo junto con lo que muestra y extrae una tensión.",
+    "correcta": true
+   },
+   {
+    "texto": "El contrapicado indica el punto de vista de los empleados, que lo escuchan sentados.",
+    "porque": "Es una hipótesis posible, pero la escena no aporta plano de mirada que la sostenga."
+   },
+   {
+    "texto": "Se trata de un error, porque el techo no debería verse.",
+    "porque": "Convierte una convención de rodaje en norma y renuncia a analizar."
+   }
+  ]
+ },
+ {
+  "id": "zum-o-travelling",
+  "tipo": "opcion",
+  "area": "camara",
+  "nivel": "fundamentos",
+  "titulo": "¿Avanza la cámara?",
+  "escena": "Durante una declaración, el rostro de la testigo crece lentamente en el cuadro. El fondo crece en la misma proporción y la relación de tamaño entre ella y la ventana no cambia.",
+  "pregunta": "¿Cómo debes describirlo?",
+  "explicacion": "Esta distinción cambia la lectura. El travelling lleva al espectador hacia alguien; el zum lo mantiene lejos mientras lo examina. En un interrogatorio, esa vigilancia a distancia puede ser el centro del análisis.",
+  "terminos": [
+   "zoom",
+   "travelling",
+   "travelling-compensado",
+   "distancia-focal"
+  ],
+  "opciones": [
+   {
+    "texto": "Travelling de avance: la cámara se acerca a la testigo.",
+    "porque": "Si la cámara avanzara, la testigo crecería más deprisa que la ventana del fondo."
+   },
+   {
+    "texto": "Travelling compensado: el fondo se deforma detrás de ella.",
+    "porque": "En ese caso el tamaño del rostro se mantendría y cambiaría el fondo."
+   },
+   {
+    "texto": "Zum de acercamiento: cambia el recorte, no la posición.",
+    "porque": "La proporción constante entre figura y fondo demuestra que la perspectiva no varía.",
+    "correcta": true
+   },
+   {
+    "texto": "Panorámica vertical muy lenta hacia el rostro.",
+    "porque": "La panorámica gira la cámara; aquí el eje no se mueve."
+   }
+  ]
+ },
+ {
+  "id": "nuca",
+  "tipo": "opcion",
+  "area": "camara",
+  "nivel": "analisis",
+  "titulo": "Detrás de la nuca",
+  "escena": "La cámara en mano sigue a un repartidor pegada a su espalda. Vemos lo que tiene delante, borroso, y casi nunca su cara. La película mantiene esa regla durante toda la jornada.",
+  "pregunta": "¿Qué distinción técnica resulta decisiva?",
+  "explicacion": "Seguir a alguien por detrás nos ata a su trayecto y nos niega su expresión. Acompañamos sin comprender del todo. Los Dardenne usan una estrategia semejante en «Rosetta».",
+  "terminos": [
+   "focalizacion",
+   "plano-subjetivo",
+   "camara-en-mano"
+  ],
+  "opciones": [
+   {
+    "texto": "Es un plano subjetivo, porque vemos el mundo como lo ve él mientras trabaja.",
+    "porque": "La cámara no ocupa su posición óptica: vemos su nuca, cosa que él no puede hacer."
+   },
+   {
+    "texto": "No es subjetivo, pero el relato está focalizado en él.",
+    "porque": "Separa posición óptica y reparto de la información.",
+    "correcta": true
+   },
+   {
+    "texto": "Es un punto de vista omnisciente, porque la cámara puede ir donde quiera.",
+    "porque": "La película se limita precisamente a no ir a ningún sitio sin él."
+   },
+   {
+    "texto": "No hay punto de vista, porque el estilo es documental.",
+    "porque": "El aspecto documental también construye un punto de vista."
+   }
+  ]
+ },
+ {
+  "id": "foco-tardio",
+  "tipo": "opcion",
+  "area": "camara",
+  "nivel": "analisis",
+  "titulo": "El foco llega tarde",
+  "escena": "Un padre habla en primer término sobre las vacaciones. Al fondo, desenfocado, su hijo mete ropa en una mochila. El foco no pasa al chico hasta que cierra la cremallera.",
+  "pregunta": "¿Qué hace el cambio de foco?",
+  "explicacion": "El desenfoque no ocultaba al hijo: lo dejaba sin importancia. Cuando llega la nitidez, comprendemos nuestra propia falta de atención. La forma reproduce el problema de la relación.",
+  "terminos": [
+   "foco-selectivo",
+   "composicion-en-profundidad",
+   "profundidad-de-campo"
+  ],
+  "opciones": [
+   {
+    "texto": "Embellece la escena con un desenfoque cinematográfico.",
+    "porque": "Describe un gusto visual y omite la información que se aplaza."
+   },
+   {
+    "texto": "Corrige un error, porque el chico debería haber estado nítido desde el inicio de la conversación.",
+    "porque": "La demora coincide con un gesto decisivo, luego está organizada."
+   },
+   {
+    "texto": "Demuestra que el padre ya sabe que el hijo se marcha.",
+    "porque": "Nada indica que el padre se vuelva o lo advierta."
+   },
+   {
+    "texto": "Hace que el espectador llegue tarde a lo importante, igual que el padre.",
+    "porque": "Relaciona el momento del cambio, la información y la actitud del personaje.",
+    "correcta": true
+   }
+  ]
+ },
+ {
+  "id": "vacio-arriba",
+  "tipo": "opcion",
+  "area": "camara",
+  "nivel": "autoria",
+  "titulo": "Demasiado aire",
+  "escena": "En una película sobre una comunidad religiosa, los rostros ocupan sistemáticamente el tercio inferior de un cuadro casi cuadrado. Encima quedan muros desnudos.",
+  "pregunta": "¿Qué paso falta para convertir esta observación en un argumento crítico?",
+  "explicacion": "Una constante formal se vuelve significativa cuando se conoce su excepción. Antes de decidir qué representa el vacío, busca la escena en que desaparece. Ahí la hipótesis se confirma o cae.",
+  "terminos": [
+   "aire",
+   "relacion-de-aspecto",
+   "encuadre",
+   "significado-sintomatico"
+  ],
+  "opciones": [
+   {
+    "texto": "Averiguar qué lentes se usaron y mencionarlas.",
+    "porque": "Puede enriquecer la descripción, pero no aporta por sí solo una interpretación."
+   },
+   {
+    "texto": "Comparar la composición con la regla de los tercios y medir cuánto se aparta de ella.",
+    "porque": "Mide la desviación respecto a una norma, no su función en esta película."
+   },
+   {
+    "texto": "Mostrar cuándo se rompe la regla y qué cambia entonces.",
+    "porque": "La variación revela el sentido del sistema formal y permite comprobar la lectura.",
+    "correcta": true
+   },
+   {
+    "texto": "Afirmar que el espacio vacío representa a Dios.",
+    "porque": "Es una conclusión posible sin la prueba que la haría convincente."
+   }
+  ]
+ },
+ {
+  "id": "dron-barrio",
+  "tipo": "opcion",
+  "area": "camara",
+  "nivel": "autoria",
+  "titulo": "El barrio desde el aire",
+  "escena": "Una ficción social comienza con una toma de dron sobre bloques idénticos. Más tarde sabremos que esas imágenes pertenecen a la inmobiliaria que quiere derribarlos.",
+  "pregunta": "¿Qué frase interpreta mejor la revelación?",
+  "explicacion": "Lo aprovechable no es que haya un dron, sino de quién es la mirada. Un lugar común visual puede convertirse en parte del argumento si la película lo atribuye a alguien.",
+  "terminos": [
+   "dron",
+   "focalizacion",
+   "tema",
+   "plano-cenital"
+  ],
+  "opciones": [
+   {
+    "texto": "Las tomas aéreas aportan espectacularidad a una producción modesta.",
+    "porque": "Confunde el valor de producción con el sentido."
+   },
+   {
+    "texto": "El dron es un recurso muy visto en el cine reciente y resta personalidad al inicio de la película.",
+    "porque": "Detecta el tópico, pero no advierte que la película trabaja con él."
+   },
+   {
+    "texto": "Nos hace mirar el barrio como quien quiere vaciarlo, y luego lo revela.",
+    "porque": "Vincula posición de cámara, origen de la imagen e implicación del espectador.",
+    "correcta": true
+   },
+   {
+    "texto": "La película critica la especulación inmobiliaria.",
+    "porque": "Enuncia el tema sin explicar cómo se construye."
+   }
+  ]
+ },
+ {
+  "id": "quien-recibe",
+  "tipo": "opcion",
+  "area": "montaje",
+  "nivel": "fundamentos",
+  "titulo": "Quién recibe el corte",
+  "escena": "En una cena, el hermano mayor habla durante un minuto de su éxito. El montaje pasa casi todo ese tiempo en la cara de la hermana menor, que corta la carne cada vez en trozos más pequeños.",
+  "pregunta": "¿Qué decide el montaje?",
+  "explicacion": "El diálogo nos dice qué cuenta el hermano; el corte nos dice a quién le duele. Mantener la voz sobre el rostro de quien escucha es una de las formas más económicas de generar subtexto.",
+  "terminos": [
+   "plano-de-reaccion",
+   "plano-contraplano",
+   "subtexto"
+  ],
+  "opciones": [
+   {
+    "texto": "Que el actor que interpreta al hermano no estuvo a la altura.",
+    "porque": "Especula con el rodaje sin prueba."
+   },
+   {
+    "texto": "Que la escena trate del efecto del discurso, no de su contenido.",
+    "porque": "Identifica el desplazamiento de la atención que produce el plano de reacción.",
+    "correcta": true
+   },
+   {
+    "texto": "Que haya variedad visual en una escena de diálogo larga.",
+    "porque": "Reduce la decisión a evitar el aburrimiento; no hay variedad si se permanece en un rostro."
+   },
+   {
+    "texto": "Que haya variedad visual en una escena de diálogo que, de otro modo, resultaría larga.",
+    "porque": "Sobreinterpreta el objeto y pasa por alto la progresión del gesto."
+   }
+  ]
+ },
+ {
+  "id": "paralelo-alterno",
+  "tipo": "opcion",
+  "area": "montaje",
+  "nivel": "analisis",
+  "titulo": "¿Paralelo o alterno?",
+  "escena": "Una película alterna una boda actual con la siega del trigo en la misma finca un siglo antes. Las dos líneas nunca se encuentran.",
+  "pregunta": "¿Qué término y qué función corresponden?",
+  "explicacion": "La prueba es sencilla: ¿hay un reloj común? Si lo hay, suele tratarse de montaje alterno. Si no, la película compara. En este caso, el lector espera que digas qué comparten la fiesta y el trabajo.",
+  "terminos": [
+   "montaje-paralelo",
+   "montaje-alterno",
+   "flashback"
+  ],
+  "opciones": [
+   {
+    "texto": "Montaje alterno, porque se salta varias veces de una línea de acción a otra.",
+    "porque": "El montaje alterno implica acciones simultáneas que suelen converger."
+   },
+   {
+    "texto": "Flashback, porque la siega ocurre antes.",
+    "porque": "No hay un presente que recuerde: ambas líneas tienen el mismo rango."
+   },
+   {
+    "texto": "Secuencia de montaje, porque se resumen varios momentos.",
+    "porque": "Ese término designa la condensación de un proceso, no la comparación de dos líneas."
+   },
+   {
+    "texto": "Montaje paralelo: la comparación construye una idea.",
+    "porque": "Sin simultaneidad ni causalidad, el vínculo lo aporta el montaje.",
+    "correcta": true
+   }
+  ]
+ },
+ {
+  "id": "elipsis-accidente",
+  "tipo": "opcion",
+  "area": "montaje",
+  "nivel": "fundamentos",
+  "titulo": "Lo que falta",
+  "escena": "Un ciclista mira el móvil al bajar una cuesta. Corte. Alguien coloca la bicicleta, intacta, en un trastero lleno de cajas.",
+  "pregunta": "¿Por qué resulta eficaz la elipsis?",
+  "explicacion": "Una elipsis fuerte no solo elimina tiempo, también elige qué huella mostrar. Una bicicleta destrozada confirmaría el accidente; una intacta deja abierta la pregunta.",
+  "terminos": [
+   "elipsis",
+   "fuera-de-campo",
+   "inserto"
+  ],
+  "opciones": [
+   {
+    "texto": "Porque evita gastar presupuesto en rodar el accidente.",
+    "porque": "Puede ser verdad, pero es una causa de producción, no un efecto en la escena."
+   },
+   {
+    "texto": "Porque deja claro que el ciclista ha muerto.",
+    "porque": "No está claro: el valor de la escena reside en la duda."
+   },
+   {
+    "texto": "Porque suprime el hecho y deja una huella ambigua: la bicicleta intacta.",
+    "porque": "Explica la relación entre lo omitido, el indicio y el trabajo del espectador.",
+    "correcta": true
+   },
+   {
+    "texto": "Porque las películas modernas prefieren no mostrar la violencia y confían en la inteligencia del público.",
+    "porque": "Generaliza sobre una época y abandona la escena."
+   }
+  ]
+ },
+ {
+  "id": "salto-cocina",
+  "tipo": "opcion",
+  "area": "montaje",
+  "nivel": "analisis",
+  "titulo": "Tres cortes en la cocina",
+  "escena": "Una viuda friega un plato. Tres cortes con el mismo encuadre la muestran fregando, de pie sin hacer nada y otra vez fregando. La luz de la ventana ha cambiado.",
+  "pregunta": "¿Qué análisis es más preciso?",
+  "explicacion": "El término correcto no basta. La misma herramienta puede dar nerviosismo en «Al final de la escapada» y un tiempo vacío aquí. Lo que fija el sentido es qué cambia entre los planos.",
+  "terminos": [
+   "salto-de-corte",
+   "raccord",
+   "elipsis"
+  ],
+  "opciones": [
+   {
+    "texto": "Son fallos de raccord que rompen la continuidad de la luz y distraen de la interpretación.",
+    "porque": "El encuadre idéntico y el cambio de luz señalan una decisión."
+   },
+   {
+    "texto": "Son cortes de salto: el espacio no cambia y el día se escapa.",
+    "porque": "Nombra el recurso, aporta la prueba y explica el efecto.",
+    "correcta": true
+   },
+   {
+    "texto": "Son cortes de salto, un homenaje a la Nouvelle Vague y a la libertad de Godard.",
+    "porque": "El término es correcto, pero la cita sustituye a la función."
+   },
+   {
+    "texto": "Es una secuencia de montaje que resume su matrimonio.",
+    "porque": "No hay condensación de años ni escenas distintas."
+   }
+  ]
+ },
+ {
+  "id": "corte-guante",
+  "tipo": "opcion",
+  "area": "montaje",
+  "nivel": "autoria",
+  "titulo": "Del guante a la bandera",
+  "escena": "Un obrero arroja un guante roto al aire. Corte: una bandera cae sobre un ataúd con el mismo movimiento y en el mismo lugar del cuadro.",
+  "pregunta": "¿Cuál es la mejor tesis sobre este corte?",
+  "explicacion": "Un corte por analogía es una frase con sujeto y predicado. El primer plano es aquello de lo que se habla; el segundo, lo que se dice de ello. Si no puedes escribir esa frase, todavía estás describiendo.",
+  "terminos": [
+   "corte-por-analogia",
+   "montaje-intelectual",
+   "intertextualidad"
+  ],
+  "opciones": [
+   {
+    "texto": "Un corte muy elegante que demuestra el dominio técnico del montador.",
+    "porque": "Valora la ejecución sin formular la idea."
+   },
+   {
+    "texto": "Un corte en movimiento que une con fluidez dos partes de una misma acción.",
+    "porque": "Son acciones diferentes: no hay continuidad, sino comparación."
+   },
+   {
+    "texto": "Un guiño al hueso de «2001» que cualquier cinéfilo reconocerá.",
+    "porque": "Reconocer una referencia no equivale a explicar su uso."
+   },
+   {
+    "texto": "Un corte por analogía: el país honra al morir lo que gastó en vida.",
+    "porque": "Formula lo que el corte afirma a partir de la semejanza de forma.",
+    "correcta": true
+   }
+  ]
+ },
+ {
+  "id": "plano-unico",
+  "tipo": "opcion",
+  "area": "montaje",
+  "nivel": "autoria",
+  "titulo": "¿Hace trampa?",
+  "escena": "Un thriller se promociona como «rodado en un solo plano». Encuentras cinco uniones ocultas en zonas oscuras y al pasar por detrás de columnas.",
+  "pregunta": "¿Qué uso crítico tiene ese dato?",
+  "explicacion": "La crítica no es un arbitraje de pureza técnica. Una costura digital puede estar al servicio de la urgencia o ser un alarde vacío. La respuesta depende de lo que la escena perdería con cortes visibles.",
+  "terminos": [
+   "costura-digital",
+   "plano-secuencia",
+   "duracion-media-de-plano"
+  ],
+  "opciones": [
+   {
+    "texto": "Demostrar que la publicidad miente y que la película pierde su mérito.",
+    "porque": "Juzga la campaña y la proeza, no lo que la película hace con la continuidad."
+   },
+   {
+    "texto": "Ignorarlo, porque revelar los trucos de rodaje estropea la experiencia del espectador.",
+    "porque": "Renuncia a un hecho formal relevante."
+   },
+   {
+    "texto": "Preguntar qué aporta la continuidad y dónde caen las uniones.",
+    "porque": "Convierte el hallazgo técnico en una pregunta verificable sobre el sentido.",
+    "correcta": true
+   },
+   {
+    "texto": "Contar las tomas y calcular la duración media de plano.",
+    "porque": "Es un dato útil para comparar, pero aislado no interpreta nada."
+   }
+  ]
+ },
+ {
+  "id": "radio-vecina",
+  "tipo": "opcion",
+  "area": "sonido",
+  "nivel": "fundamentos",
+  "titulo": "La radio de la vecina",
+  "escena": "Dos hermanos discuten sobre la herencia. Por la pared se filtra un bolero. Cuando él dice «no queda nada», la música se corta y se oye un aplauso enlatado.",
+  "pregunta": "¿Cómo conviene analizar el sonido?",
+  "explicacion": "Origen y función son preguntas distintas. Primero determina si los personajes pueden oírlo; después, qué hace. El cine realista suele esconder ahí sus comentarios más ácidos.",
+  "terminos": [
+   "sonido-diegetico",
+   "sonido-fuera-de-campo",
+   "contrapunto-sonoro"
+  ],
+  "opciones": [
+   {
+    "texto": "Es música extradiegética, porque expresa la emoción de la escena y anticipa la frase de él.",
+    "porque": "Su fuente está en el piso contiguo; ser expresiva no la hace extradiegética."
+   },
+   {
+    "texto": "Es sonido ambiente realista, sin mayor intención.",
+    "porque": "Que tenga una causa realista no impide que dialogue con la escena."
+   },
+   {
+    "texto": "Es diegético y fuera de campo, y aun así comenta la discusión.",
+    "porque": "Sitúa la fuente, describe el momento y explica la ironía.",
+    "correcta": true
+   },
+   {
+    "texto": "Es un leitmotiv de la familia, porque el bolero es nostálgico.",
+    "porque": "Un leitmotiv exige repetición asociada; aquí hay una única aparición."
+   }
+  ]
+ },
+ {
+  "id": "muro",
+  "tipo": "opcion",
+  "area": "sonido",
+  "nivel": "analisis",
+  "titulo": "Al otro lado del muro",
+  "escena": "En «La zona de interés», la familia Höss nada en su piscina. No vemos el campo de Auschwitz, que está detrás del muro, pero oímos disparos, perros, gritos y hornos.",
+  "pregunta": "¿Qué afirma con más rigor el papel del sonido?",
+  "explicacion": "El fuera de campo sonoro carga con la historia, y la imagen con la indiferencia. El espectador es el único que intenta unir las dos películas, la que se ve y la que se oye.",
+  "terminos": [
+   "fuera-de-campo",
+   "sonido-fuera-de-campo",
+   "contrapunto-sonoro"
+  ],
+  "opciones": [
+   {
+    "texto": "El sonido refuerza el horror de las imágenes.",
+    "porque": "Las imágenes no son de horror: muestran una tarde doméstica. El verbo «refuerza» describe mal la relación."
+   },
+   {
+    "texto": "El sonido sustituye a unas imágenes que habría sido demasiado caro rodar.",
+    "porque": "Atribuye a la producción una decisión que organiza toda la película."
+   },
+   {
+    "texto": "El silencio de la familia demuestra que no oyen nada.",
+    "porque": "Lo contrario es lo inquietante: lo oyen y siguen."
+   },
+   {
+    "texto": "Imagen y sonido se contradicen: vivir ahí exige no escuchar.",
+    "porque": "Describe la separación de bandas y de ella deduce una idea moral.",
+    "correcta": true
+   }
+  ]
+ },
+ {
+  "id": "musica-alegre",
+  "tipo": "opcion",
+  "area": "sonido",
+  "nivel": "autoria",
+  "titulo": "Verbena durante la paliza",
+  "escena": "Una paliza sucede junto a una verbena. La orquesta sigue tocando un pasodoble, con el mismo volumen y el mismo tempo, antes, durante y después.",
+  "pregunta": "¿Qué concepto explica mejor el efecto?",
+  "explicacion": "Chion llama anempática a la música que prosigue como si nada. Se diferencia del contrapunto deliberado de un narrador en que aquí parece que el mundo, y no el cineasta, es el que no se entera.",
+  "terminos": [
+   "musica-anempatica",
+   "contrapunto-sonoro",
+   "sonido-diegetico"
+  ],
+  "opciones": [
+   {
+    "texto": "Música empática, porque intensifica la violencia.",
+    "porque": "La música empática adopta la emoción de la escena; esta no la registra."
+   },
+   {
+    "texto": "Música anempática: su indiferencia trivializa la violencia.",
+    "porque": "Lo decisivo es que no cambia, y esa constancia produce el horror.",
+    "correcta": true
+   },
+   {
+    "texto": "Un error de tono, porque el pasodoble es alegre y la escena que acompaña es trágica.",
+    "porque": "Supone que música y acción deben coincidir."
+   },
+   {
+    "texto": "Un puente sonoro, porque la música une varios momentos.",
+    "porque": "Hay continuidad, pero sin transición entre escenas; el término no describe el efecto."
+   }
+  ]
+ },
+ {
+  "id": "silencio-explosion",
+  "tipo": "opcion",
+  "area": "sonido",
+  "nivel": "analisis",
+  "titulo": "La explosión muda",
+  "escena": "Tras una detonación, la pantalla muestra polvo y gente corriendo. Solo se oye un pitido agudo y la respiración de la protagonista. El sonido vuelve cuando alguien le toca el hombro.",
+  "pregunta": "¿Cómo describirías la decisión?",
+  "explicacion": "Un cambio en la mezcla puede situarnos dentro de un personaje aunque la cámara siga fuera. Para analizarlo, anota siempre la entrada, los elementos que quedan y la salida.",
+  "terminos": [
+   "punto-de-escucha",
+   "silencio",
+   "mezcla",
+   "focalizacion"
+  ],
+  "opciones": [
+   {
+    "texto": "La escena está en silencio para dar dramatismo.",
+    "porque": "No hay silencio: hay pitido y respiración. La descripción es falsa."
+   },
+   {
+    "texto": "La mezcla tiene un problema, porque no se oyen los gritos de la gente que corre.",
+    "porque": "El regreso del sonido con el contacto muestra que está organizado."
+   },
+   {
+    "texto": "Adopta el punto de escucha de ella hasta que alguien la toca.",
+    "porque": "Identifica la subjetividad sonora y su momento de salida.",
+    "correcta": true
+   },
+   {
+    "texto": "Es sonido extradiegético, porque el pitido no existe.",
+    "porque": "Ella sí lo oye: pertenece a su percepción dentro de la ficción."
+   }
+  ]
+ },
+ {
+  "id": "voz-miente",
+  "tipo": "opcion",
+  "area": "sonido",
+  "nivel": "autoria",
+  "titulo": "La voz que no coincide",
+  "escena": "Una mujer narra que su padre «nunca levantó la voz». En la imagen, el padre habla con calma mientras el perro se esconde bajo la mesa cada vez que él se mueve.",
+  "pregunta": "¿Qué lectura de la voz es más productiva?",
+  "explicacion": "La voz over resulta más interesante cuando deja un resto. No hace falta decidir si la narradora miente: basta demostrar que la película sabe más que ella y nos lo enseña en un rincón del encuadre.",
+  "terminos": [
+   "voz-en-off",
+   "narrador-no-fiable",
+   "subtexto"
+  ],
+  "opciones": [
+   {
+    "texto": "La voz sobra, porque ya vemos la escena y el cine debe mostrar en lugar de contar.",
+    "porque": "No repite la imagen: la contradice en un detalle."
+   },
+   {
+    "texto": "La narradora miente para proteger la memoria de su padre.",
+    "porque": "Puede ser, pero la escena no prueba que sepa lo que calla."
+   },
+   {
+    "texto": "Dice una verdad literal que el perro vuelve insuficiente.",
+    "porque": "Trabaja con el desajuste sin atribuir una intención no probada.",
+    "correcta": true
+   },
+   {
+    "texto": "El perro es un símbolo de la inocencia.",
+    "porque": "Sustituye un indicio concreto por un símbolo genérico."
+   }
+  ]
+ },
+ {
+  "id": "sala-lenta",
+  "tipo": "opcion",
+  "area": "ritmo",
+  "nivel": "fundamentos",
+  "titulo": "«Se me hizo lenta»",
+  "escena": "Quieres escribir sobre una película con planos de dos minutos en los que una costurera termina un vestido. Un amigo resume: «El ritmo es lento».",
+  "pregunta": "¿Qué reformulación sirve a una crítica?",
+  "explicacion": "«Lento» describe al espectador. «El plano acaba cuando termina la costura» describe la película. Desde ahí puedes decidir si esa regla se justifica o se agota.",
+  "terminos": [
+   "ritmo",
+   "toma-larga",
+   "duracion-media-de-plano",
+   "tiempo-muerto"
+  ],
+  "opciones": [
+   {
+    "texto": "El ritmo es pausado y contemplativo, ideal para espectadores pacientes que busquen otro tipo de cine.",
+    "porque": "Cambia el adjetivo y añade una recomendación, pero sigue sin describir."
+   },
+   {
+    "texto": "Cada plano acaba cuando termina la costura: el tiempo se mide en puntadas.",
+    "porque": "Explica el criterio de corte y qué experiencia del tiempo genera.",
+    "correcta": true
+   },
+   {
+    "texto": "El ritmo es lento, pero la fotografía lo compensa.",
+    "porque": "Suma méritos y defectos como si fueran partidas de una cuenta."
+   },
+   {
+    "texto": "La duración media de plano es de dos minutos, por lo que es una película lenta.",
+    "porque": "El dato es útil; la conclusión no se sigue de él."
+   }
+  ]
+ },
+ {
+  "id": "rapida-aburrida",
+  "tipo": "opcion",
+  "area": "ritmo",
+  "nivel": "analisis",
+  "titulo": "Rápida y monótona",
+  "escena": "Una persecución de seis minutos tiene planos de menos de un segundo, música constante y la misma escala cerrada. A la mitad, la sala empieza a mirar el móvil.",
+  "pregunta": "¿Qué diagnóstico es más exacto?",
+  "explicacion": "El ritmo se percibe por diferencia. Una pausa, un cambio de escala o un silencio darían medida a la velocidad. Es una idea que puedes comprobar plano a plano.",
+  "terminos": [
+   "ritmo",
+   "continuidad-intensificada",
+   "escala-de-plano"
+  ],
+  "opciones": [
+   {
+    "texto": "Hay demasiados cortes; el cine de acción actual ha perdido el sentido del ritmo.",
+    "porque": "Convierte un caso en juicio sobre toda una época."
+   },
+   {
+    "texto": "La persecución dura demasiado; con cuatro minutos funcionaría.",
+    "porque": "Propone una solución sin identificar el problema."
+   },
+   {
+    "texto": "El público actual no tiene capacidad de atención.",
+    "porque": "Traslada el fallo al espectador."
+   },
+   {
+    "texto": "Falta contraste: la velocidad se ha vuelto un estado uniforme.",
+    "porque": "Explica por qué la rapidez no crea ritmo por sí sola.",
+    "correcta": true
+   }
+  ]
+ },
+ {
+  "id": "cuenta-atras",
+  "tipo": "opcion",
+  "area": "ritmo",
+  "nivel": "fundamentos",
+  "titulo": "Sabemos lo de la bomba",
+  "escena": "Vemos a alguien dejar una maleta bajo un banco. Dos ancianos se sientan y discuten sobre fútbol durante tres minutos.",
+  "pregunta": "¿Qué sostiene la tensión?",
+  "explicacion": "Es la distinción que Hitchcock explicaba con una bomba bajo la mesa. Dar información convierte una charla banal en una espera. El tiempo muerto deja de serlo.",
+  "terminos": [
+   "suspense",
+   "ironia-dramatica",
+   "tension-dramatica",
+   "inserto"
+  ],
+  "opciones": [
+   {
+    "texto": "La sorpresa, porque no esperamos la maleta.",
+    "porque": "La maleta ya se ha mostrado; la sorpresa se habría gastado en un segundo."
+   },
+   {
+    "texto": "El suspense: sabemos más que ellos y cada réplica gasta tiempo.",
+    "porque": "Identifica la diferencia de saber y su efecto sobre la duración.",
+    "correcta": true
+   },
+   {
+    "texto": "El misterio, porque ignoramos quién ha dejado la maleta y con qué intención.",
+    "porque": "Esa pregunta existe, pero no explica por qué pesa el diálogo."
+   },
+   {
+    "texto": "El realismo del diálogo, muy natural.",
+    "porque": "La naturalidad ayuda; la tensión procede de otra cosa."
+   }
+  ]
+ },
+ {
+  "id": "paraguas",
+  "tipo": "opcion",
+  "area": "subtexto",
+  "nivel": "fundamentos",
+  "titulo": "«Quédate con el paraguas»",
+  "escena": "Dos antiguos amantes se despiden en un portal. No llueve. Ella dice: «Quédate con el paraguas». Él lo acepta y no lo abre.",
+  "pregunta": "¿Qué formulación del subtexto está mejor fundada?",
+  "explicacion": "El subtexto suele asomar donde una acción no tiene utilidad práctica. Señala la anomalía, observa la reacción y solo después formula lo que se calla.",
+  "terminos": [
+   "subtexto",
+   "vestuario-y-atrezo",
+   "conflicto"
+  ],
+  "opciones": [
+   {
+    "texto": "Ella quiere deshacerse de los recuerdos de la relación y empieza por los objetos.",
+    "porque": "Es posible, pero nada en el gesto lo distingue de otras hipótesis."
+   },
+   {
+    "texto": "El paraguas simboliza la protección maternal.",
+    "porque": "Recurre a un símbolo general y no a la situación."
+   },
+   {
+    "texto": "Sin lluvia, el paraguas es un pretexto para volver a verse.",
+    "porque": "Parte de un detalle inútil en la práctica y deduce su función en la relación.",
+    "correcta": true
+   },
+   {
+    "texto": "Como no llueve, el diálogo es absurdo y busca la comicidad.",
+    "porque": "Advierte la anomalía, pero la cierra sin mirar la respuesta de él."
+   }
+  ]
+ },
+ {
+  "id": "niveles",
+  "tipo": "opcion",
+  "area": "subtexto",
+  "nivel": "autoria",
+  "titulo": "Cuatro niveles de sentido",
+  "escena": "En un thriller de 1956, los vecinos de un pueblo son sustituidos por copias sin emociones. El protagonista avisa a gritos en una autopista y nadie se detiene.",
+  "pregunta": "¿Cuál de estas frases es una lectura sintomática?",
+  "explicacion": "Los cuatro niveles proceden de la clasificación de Bordwell. Ninguno es mejor que otro. El error consiste en saltar al último sin haber pasado por los anteriores.",
+  "terminos": [
+   "significado-sintomatico",
+   "subtexto",
+   "tema",
+   "genero"
+  ],
+  "opciones": [
+   {
+    "texto": "El protagonista intenta detener una invasión extraterrestre.",
+    "porque": "Es el nivel referencial: resume los hechos."
+   },
+   {
+    "texto": "La película advierte de que debemos conservar las emociones.",
+    "porque": "Es el nivel explícito: enuncia el mensaje que la obra casi declara."
+   },
+   {
+    "texto": "La autopista sin respuesta expresa la soledad de quien ve lo que los demás niegan.",
+    "porque": "Es una lectura implícita: interpreta una imagen dentro de la obra."
+   },
+   {
+    "texto": "El miedo al vecino retrata una sociedad que vigila y se uniforma.",
+    "porque": "Relaciona la película con tensiones de su época que ella no formula.",
+    "correcta": true
+   }
+  ]
+ },
+ {
+  "id": "mirada-critica",
+  "tipo": "opcion",
+  "area": "subtexto",
+  "nivel": "autoria",
+  "titulo": "¿La película lo aprueba?",
+  "escena": "Una película muestra a un empresario explotador filmado con música brillante, ropa impecable y montaje seductor. En la última escena, el público de una de sus charlas lo mira con admiración.",
+  "pregunta": "¿Qué lectura maneja mejor la posición moral de la película?",
+  "explicacion": "Representar no es aprobar, pero tampoco exime. El análisis de la posición moral se hace comparando lo que la puesta en escena ofrece con lo que retira, y diciendo si el balance convence.",
+  "terminos": [
+   "tono",
+   "significado-sintomatico",
+   "contrapunto-sonoro",
+   "final-abierto"
+  ],
+  "opciones": [
+   {
+    "texto": "La película glorifica la explotación, porque la muestra atractiva y sin castigo.",
+    "porque": "Confunde mostrar una seducción con compartirla."
+   },
+   {
+    "texto": "Nos seduce y luego nos retrata; se puede discutir si eso basta.",
+    "porque": "Reconoce la estrategia y deja abierto un juicio que se puede discutir.",
+    "correcta": true
+   },
+   {
+    "texto": "La película es una crítica evidente; quien no lo vea no la ha entendido.",
+    "porque": "Cierra la discusión descalificando al lector."
+   },
+   {
+    "texto": "La película es neutral y solo muestra los hechos.",
+    "porque": "Música, montaje y vestuario descartan la neutralidad."
+   }
+  ]
+ },
+ {
+  "id": "fal-intencion",
+  "tipo": "falacia",
+  "area": "argumentacion",
+  "nivel": "analisis",
+  "titulo": "Lo dijo en la entrevista",
+  "escena": "«El director ha explicado que la casa representa la memoria. Por tanto, la casa representa la memoria y las demás interpretaciones son erróneas».",
+  "pregunta": "¿Cuál es el fallo principal?",
+  "explicacion": "Wimsatt y Beardsley discutieron en 1946 que la intención sirviera como medida de la obra. Las entrevistas pueden abrir pistas. El fallo está en el «por tanto»: falta mostrar cómo aparece la memoria en la casa filmada.",
+  "terminos": [
+   "autoria",
+   "subtexto",
+   "motivo"
+  ],
+  "opciones": [
+   {
+    "texto": "Falacia intencional: lo declarado se toma como prueba definitiva.",
+    "porque": "Una declaración es un dato de contexto; debe contrastarse con lo que la película hace.",
+    "correcta": true
+   },
+   {
+    "texto": "Causa falsa: confunde dos hechos sucesivos con una relación de causa y efecto.",
+    "porque": "No se afirma ninguna relación causal entre sucesos."
+   },
+   {
+    "texto": "Generalización apresurada: extrae una regla de un solo caso.",
+    "porque": "Habla de una única casa y no pretende formular una regla."
+   },
+   {
+    "texto": "Ad hominem: ataca al director y no a su obra.",
+    "porque": "Hace lo contrario: le concede toda la autoridad."
+   }
+  ]
+ },
+ {
+  "id": "fal-taquilla",
+  "tipo": "falacia",
+  "area": "argumentacion",
+  "nivel": "fundamentos",
+  "titulo": "Cinco millones de espectadores",
+  "escena": "«Dirán lo que quieran los críticos, pero la han visto cinco millones de personas. Algo tendrá: es la mejor película del año».",
+  "pregunta": "¿Qué falacia sostiene el argumento?",
+  "explicacion": "El dato puede ser interesante para otra tesis: qué necesidad colectiva ha encontrado la película. Usado como medida de valor, permitiría afirmar lo mismo de cualquier éxito, incluidos los que detestas.",
+  "terminos": [
+   "genero",
+   "significado-sintomatico"
+  ],
+  "opciones": [
+   {
+    "texto": "Falsa dicotomía: solo ofrece dos opciones, el público o los críticos.",
+    "porque": "Opone críticos y público, pero la conclusión no nace de elegir entre dos únicas salidas."
+   },
+   {
+    "texto": "Apelación a la popularidad: deduce el valor de la asistencia.",
+    "porque": "La cifra demuestra alcance; no demuestra calidad.",
+    "correcta": true
+   },
+   {
+    "texto": "Petición de principio: da por hecho lo que quiere probar.",
+    "porque": "Sí aporta una premisa distinta, la taquilla; el problema es que no conduce a la conclusión."
+   },
+   {
+    "texto": "Falacia intencional: se apoya en lo que quería el autor.",
+    "porque": "El texto no menciona al autor ni lo que pretendía."
+   }
+  ]
+ },
+ {
+  "id": "fal-novela",
+  "tipo": "falacia",
+  "area": "argumentacion",
+  "nivel": "fundamentos",
+  "titulo": "El libro era mejor",
+  "escena": "«La película elimina tres personajes y cambia el final de la novela. Es una mala película porque no respeta el original».",
+  "pregunta": "¿Dónde se rompe el razonamiento?",
+  "explicacion": "El cambio es un hecho; el defecto hay que demostrarlo. Una versión útil diría: «al eliminar a la hermana, el protagonista se queda sin nadie que contradiga su relato, y la película pierde su única voz crítica».",
+  "terminos": [
+   "historia-y-relato",
+   "intertextualidad",
+   "punto-de-giro"
+  ],
+  "opciones": [
+   {
+    "texto": "Compara una película con un libro, y nunca se deben comparar.",
+    "porque": "Se pueden comparar; de hecho, suele ser útil si se explica qué produce cada cambio."
+   },
+   {
+    "texto": "Se basa en un solo ejemplo para juzgar todas las adaptaciones.",
+    "porque": "El texto juzga una única película, no el conjunto de las adaptaciones."
+   },
+   {
+    "texto": "Usa la fidelidad como criterio sin decir qué se pierde.",
+    "porque": "Falta la premisa que une «diferente» con «peor».",
+    "correcta": true
+   },
+   {
+    "texto": "Ataca al guionista en lugar de su trabajo.",
+    "porque": "El guionista ni siquiera aparece mencionado en el texto."
+   }
+  ]
+ },
+ {
+  "id": "fal-circular",
+  "tipo": "falacia",
+  "area": "argumentacion",
+  "nivel": "analisis",
+  "titulo": "Es una obra maestra porque lo es",
+  "escena": "«Es una obra maestra indiscutible: tiene esa grandeza que solo poseen las obras maestras».",
+  "pregunta": "¿Qué ocurre en esta frase?",
+  "explicacion": "Para detectar la circularidad, pregunta «¿por qué?» y mira si la respuesta añade información. Sustituye «grandeza» por un criterio como originalidad, coherencia o influencia, y tendrás que aportar pruebas.",
+  "terminos": [
+   "tema",
+   "autoria"
+  ],
+  "opciones": [
+   {
+    "texto": "Hay una hipérbole propia de la publicidad, pero el razonamiento es válido.",
+    "porque": "El énfasis es lo de menos: la razón repite la conclusión."
+   },
+   {
+    "texto": "Hay una apelación a la autoridad de los expertos.",
+    "porque": "No se cita a ningún experto."
+   },
+   {
+    "texto": "Hay una falacia afectiva, porque describe emociones.",
+    "porque": "No menciona ninguna reacción emocional."
+   },
+   {
+    "texto": "Petición de principio: la prueba repite la conclusión.",
+    "porque": "«Grandeza» y «obra maestra» son aquí la misma idea.",
+    "correcta": true
+   }
+  ]
+ },
+ {
+  "id": "fal-generacion",
+  "tipo": "falacia",
+  "area": "argumentacion",
+  "nivel": "analisis",
+  "titulo": "El cine español de ahora",
+  "escena": "«He visto tres estrenos españoles este trimestre y los tres transcurren en pueblos. El cine español ha dejado de interesarse por la ciudad».",
+  "pregunta": "¿Qué falla?",
+  "explicacion": "En la cobertura de festivales esta tentación es constante. Di «en las tres películas que he visto» y compara cómo filma cada una el pueblo. Pierdes una tendencia dudosa y ganas un argumento.",
+  "terminos": [
+   "genero",
+   "espacio-escenico"
+  ],
+  "opciones": [
+   {
+    "texto": "Generalización apresurada: tres títulos no son una cinematografía.",
+    "porque": "La muestra es pequeña y no se explica cómo se eligió.",
+    "correcta": true
+   },
+   {
+    "texto": "Falacia intencional: supone que los directores rechazan la ciudad de forma deliberada.",
+    "porque": "El interés se atribuye al conjunto, pero el fallo está antes, en la muestra."
+   },
+   {
+    "texto": "Ad hominem: descalifica a los cineastas rurales.",
+    "porque": "El texto describe una tendencia y no descalifica a ninguna persona."
+   },
+   {
+    "texto": "Causa falsa: el pueblo causa el desinterés.",
+    "porque": "No se plantea una causa, sino una tendencia."
+   }
+  ]
+ },
+ {
+  "id": "fal-representar",
+  "tipo": "falacia",
+  "area": "subtexto",
+  "nivel": "autoria",
+  "titulo": "Mostrar es defender",
+  "escena": "«El protagonista hace comentarios machistas durante toda la película y nadie lo corrige. La película es machista».",
+  "pregunta": "¿Qué paso falta para que la conclusión se sostenga?",
+  "explicacion": "La conclusión podría ser cierta. Lo que falla es identificar la voz del personaje con la voz de la película. Un solo plano de reacción, o su ausencia sistemática, puede inclinar el juicio.",
+  "terminos": [
+   "focalizacion",
+   "plano-de-reaccion",
+   "significado-sintomatico"
+  ],
+  "opciones": [
+   {
+    "texto": "Ninguno: si nadie lo corrige en toda la película, es que la película está de acuerdo.",
+    "porque": "El desacuerdo puede estar en el encuadre, el montaje o las consecuencias, no solo en el diálogo."
+   },
+   {
+    "texto": "Preguntar al director cuál es su ideología.",
+    "porque": "Cambia una prueba en la obra por una declaración externa."
+   },
+   {
+    "texto": "Analizar qué hacen la cámara y el montaje con esos comentarios.",
+    "porque": "La posición de la película se deduce de su forma completa.",
+    "correcta": true
+   },
+   {
+    "texto": "Comprobar si el público se rio en la sala.",
+    "porque": "Informa de una recepción concreta, no de la posición de la obra."
+   }
+  ]
+ },
+ {
+  "id": "fal-tecnica",
+  "tipo": "falacia",
+  "area": "camara",
+  "nivel": "analisis",
+  "titulo": "Doce semanas de ensayo",
+  "escena": "«El plano de la batalla exigió doce semanas de ensayo y ochocientos extras. Es, por tanto, uno de los grandes momentos de cine de la década».",
+  "pregunta": "¿Qué se confunde?",
+  "explicacion": "La dificultad puede ser un dato apreciable, y Bordwell y otros recuerdan que la maestría técnica se admira. Pero una crítica debe añadir qué consigue la escena que otra más sencilla no lograría.",
+  "terminos": [
+   "plano-secuencia",
+   "bloqueo",
+   "composicion-en-profundidad"
+  ],
+  "opciones": [
+   {
+    "texto": "La cámara con el montaje.",
+    "porque": "El texto no los menciona."
+   },
+   {
+    "texto": "El plano secuencia con la toma larga.",
+    "porque": "No se afirma ninguna de las dos cosas."
+   },
+   {
+    "texto": "La opinión con la información, porque las cifras son subjetivas.",
+    "porque": "Las cifras son verificables; el problema es lo que se deduce de ellas."
+   },
+   {
+    "texto": "El esfuerzo de producción con el valor expresivo del resultado.",
+    "porque": "La dificultad explica el coste, no el sentido.",
+    "correcta": true
+   }
+  ]
+ },
+ {
+  "id": "fal-ausente",
+  "tipo": "falacia",
+  "area": "argumentacion",
+  "nivel": "autoria",
+  "titulo": "La película que querías ver",
+  "escena": "«Es un retrato íntimo de dos hermanas en un piso. Fracasa porque apenas explica la crisis económica del país».",
+  "pregunta": "¿Cómo mejorarías la objeción?",
+  "explicacion": "El reproche externo mide la película con el molde de otra. El reproche interno la mide con sus propias promesas. Solo el segundo obliga a volver a las escenas.",
+  "terminos": [
+   "tema",
+   "conflicto",
+   "fuera-de-campo"
+  ],
+  "opciones": [
+   {
+    "texto": "Eliminarla: no se puede criticar una película por aquello que ha decidido no incluir.",
+    "porque": "Las ausencias pueden criticarse si la propia obra las hace pertinentes."
+   },
+   {
+    "texto": "Mostrando que la película invoca la crisis y luego la abandona.",
+    "porque": "La exigencia nace del proyecto de la película y no de fuera.",
+    "correcta": true
+   },
+   {
+    "texto": "Añadiendo datos sobre la crisis para demostrar su importancia.",
+    "porque": "Demuestra la relevancia social del tema, no el fallo de la película."
+   },
+   {
+    "texto": "Suavizándola: «quizá habría sido interesante explicar la crisis».",
+    "porque": "Cambia el tono y conserva el mismo problema."
+   }
+  ]
+ },
+ {
+  "id": "fal-falsa-causa",
+  "tipo": "falacia",
+  "area": "montaje",
+  "nivel": "autoria",
+  "titulo": "Por culpa del plano fijo",
+  "escena": "«La primera mitad tiene planos fijos y emociona. La segunda introduce cámara en mano y pierde fuerza. La cámara en mano arruina la película».",
+  "pregunta": "¿Qué objeción es la más pertinente?",
+  "explicacion": "Para sostener la causa, compara dos escenas parecidas de la segunda mitad, o muestra qué deja de verse con la cámara en mano. Sin esa comparación solo has observado una coincidencia.",
+  "terminos": [
+   "camara-en-mano",
+   "plano-fijo",
+   "punto-de-giro"
+  ],
+  "opciones": [
+   {
+    "texto": "La cámara en mano nunca puede arruinar una película si está bien utilizada.",
+    "porque": "Responde a una generalización con otra igual de amplia, pero de signo contrario."
+   },
+   {
+    "texto": "La emoción no es un criterio admisible.",
+    "porque": "Es discutible, y además no es el fallo del razonamiento."
+   },
+   {
+    "texto": "Que dos cambios coincidan no prueba que uno cause el otro.",
+    "porque": "Señala la causa no demostrada y qué habría que comprobar.",
+    "correcta": true
+   },
+   {
+    "texto": "Falta decir qué cámara se utilizó en el rodaje.",
+    "porque": "Añade un dato irrelevante para la inferencia."
+   }
+  ]
+ },
+ {
+  "id": "ord-parrafo",
+  "tipo": "orden",
+  "area": "argumentacion",
+  "nivel": "fundamentos",
+  "titulo": "Un párrafo de análisis",
+  "escena": "Estas cuatro frases forman un párrafo sobre la escena final de una película de atracos.",
+  "pregunta": "Ordénalas para que la prueba conduzca a la conclusión.",
+  "explicacion": "El modelo es afirmación, situación, observación y consecuencia. Si la observación llega antes que la situación, el lector no sabe qué está viendo. Si la consecuencia llega antes que la prueba, parece una opinión.",
+  "terminos": [
+   "bloqueo",
+   "plano-fijo",
+   "encuadre"
+  ],
+  "piezas": [
+   {
+    "texto": "En la última escena, la película retira a los ladrones lo único que habían ganado: la posibilidad de estar juntos.",
+    "porque": "Abre con la afirmación que el párrafo va a demostrar."
+   },
+   {
+    "texto": "Los cuatro celebran el golpe en una nave enorme, filmados en un plano general que no se corta durante un minuto.",
+    "porque": "Sitúa la escena y aporta el dato formal."
+   },
+   {
+    "texto": "A medida que se reparten el dinero, cada uno se aleja hacia un borde del encuadre, hasta que el centro queda vacío.",
+    "porque": "Describe el cambio dentro del plano: es la prueba decisiva."
+   },
+   {
+    "texto": "El botín, que debía unirlos, es lo que organiza su separación.",
+    "porque": "Extrae la consecuencia y vuelve a la primera frase con algo ganado."
+   }
+  ]
+ },
+ {
+  "id": "ord-operaciones",
+  "tipo": "orden",
+  "area": "argumentacion",
+  "nivel": "fundamentos",
+  "titulo": "Las cuatro operaciones",
+  "escena": "Cuatro frases sobre una misma escena corresponden a describir, analizar, interpretar y evaluar.",
+  "pregunta": "Ordénalas de la descripción al juicio.",
+  "explicacion": "Son las cuatro actividades que Beardsley distinguió en la crítica de arte. En un texto real pueden mezclarse, pero cada una se apoya en la anterior. Un juicio sin análisis es solo una preferencia.",
+  "terminos": [
+   "sobreencuadre",
+   "bloqueo",
+   "subtexto"
+  ],
+  "piezas": [
+   {
+    "texto": "La madre lava los platos de espaldas; la hija habla desde el umbral y no entra.",
+    "porque": "Describe: cualquiera podría comprobarlo."
+   },
+   {
+    "texto": "El marco de la puerta las separa y evita que compartan el plano mientras dura la conversación.",
+    "porque": "Analiza: explica cómo funciona un elemento."
+   },
+   {
+    "texto": "La cocina aparece como un territorio de deberes que la hija ya no acepta heredar.",
+    "porque": "Interpreta: propone un sentido."
+   },
+   {
+    "texto": "La escena convence porque formula ese rechazo con una sola posición de cámara, sin necesidad de discursos.",
+    "porque": "Evalúa: emite un juicio y da su razón."
+   }
+  ]
+ },
+ {
+  "id": "ord-resena",
+  "tipo": "orden",
+  "area": "argumentacion",
+  "nivel": "fundamentos",
+  "titulo": "Esqueleto de una reseña breve",
+  "escena": "Tienes 400 palabras para una reseña y cinco bloques escritos.",
+  "pregunta": "Ordénalos según la estructura más eficaz para el lector.",
+  "explicacion": "Hay otros órdenes posibles, pero la sinopsis al principio retrasa lo único que tú puedes aportar. Dejar la limitación antes del veredicto evita que parezca un añadido.",
+  "terminos": [
+   "tema",
+   "historia-y-relato"
+  ],
+  "piezas": [
+   {
+    "texto": "Una imagen o decisión concreta de la película que contenga ya la tesis.",
+    "porque": "Capta la atención con materia de la película, no con una generalidad."
+   },
+   {
+    "texto": "La tesis: qué hace la película y mediante qué procedimiento.",
+    "porque": "Dice pronto al lector qué se va a defender."
+   },
+   {
+    "texto": "El argumento en dos líneas, con la ficha imprescindible.",
+    "porque": "Llega cuando el lector ya sabe por qué le interesa."
+   },
+   {
+    "texto": "Dos pruebas formales, la segunda más compleja que la primera.",
+    "porque": "Es el cuerpo de la reseña y avanza en dificultad."
+   },
+   {
+    "texto": "Una limitación y el veredicto, que recoge la imagen inicial.",
+    "porque": "Cierra con un juicio matizado y devuelve el principio transformado."
+   }
+  ]
+ },
+ {
+  "id": "ord-secuencia",
+  "tipo": "orden",
+  "area": "montaje",
+  "nivel": "analisis",
+  "titulo": "Analizar una secuencia",
+  "escena": "Vas a escribir 1.200 palabras sobre una secuencia de cuatro minutos.",
+  "pregunta": "Ordena las fases del trabajo.",
+  "explicacion": "Empezar por la hipótesis lleva a buscar solo lo que la confirma. El desglose parece mecánico, pero es donde aparece lo que no esperabas.",
+  "terminos": [
+   "duracion-media-de-plano",
+   "escala-de-plano",
+   "motivo"
+  ],
+  "piezas": [
+   {
+    "texto": "Delimitar la secuencia: dónde empieza, dónde acaba y qué la separa del resto.",
+    "porque": "Sin límites claros no se puede describir una unidad."
+   },
+   {
+    "texto": "Hacer el desglose: número de planos, escalas, movimientos y sonido.",
+    "porque": "Reúne los datos antes de decidir qué significan."
+   },
+   {
+    "texto": "Buscar el patrón y su ruptura: qué se repite y en qué plano deja de repetirse.",
+    "porque": "Transforma la lista en una estructura."
+   },
+   {
+    "texto": "Formular la hipótesis: qué produce esa ruptura en el sentido de la escena.",
+    "porque": "La idea surge de los datos."
+   },
+   {
+    "texto": "Comprobarla en otra parte de la película.",
+    "porque": "Verifica que no es una casualidad de esa secuencia."
+   }
+  ]
+ },
+ {
+  "id": "ord-festival",
+  "tipo": "orden",
+  "area": "argumentacion",
+  "nivel": "autoria",
+  "titulo": "Una crónica con hilo",
+  "escena": "Has visto cuatro películas en dos días de festival y tienes que enviar una pieza de 900 palabras.",
+  "pregunta": "Ordena las partes para que no sea una lista.",
+  "explicacion": "El orden del calendario describe tu agenda. El orden de los problemas describe el festival. No tienes que mencionar todo lo que has visto.",
+  "terminos": [
+   "espacio-escenico",
+   "tema",
+   "intertextualidad"
+  ],
+  "piezas": [
+   {
+    "texto": "Plantear el problema común: tres de las cuatro películas filman casas que ya no pertenecen a nadie.",
+    "porque": "El hilo justifica que estas películas estén juntas."
+   },
+   {
+    "texto": "Situar la selección: en qué sección están y qué parece buscar el programa.",
+    "porque": "Da el contexto necesario sin caer en la anécdota."
+   },
+   {
+    "texto": "Analizar con detalle la película que mejor resuelve el problema.",
+    "porque": "Fija la medida con la que se leerán las demás."
+   },
+   {
+    "texto": "Contrastarla con la segunda y la tercera mediante un mismo recurso formal.",
+    "porque": "La comparación necesita un término común."
+   },
+   {
+    "texto": "Dedicar unas líneas a la cuarta, que contradice el hilo, y cerrar con lo que queda abierto.",
+    "porque": "La excepción evita que el hilo parezca forzado."
+   }
+  ]
+ },
+ {
+  "id": "ord-objecion",
+  "tipo": "orden",
+  "area": "argumentacion",
+  "nivel": "autoria",
+  "titulo": "Responder a una objeción",
+  "escena": "Defiendes que el plano sostenido de una película está justificado. Un lector podría decir que es autocomplacencia.",
+  "pregunta": "Ordena los pasos para tratar la objeción con honestidad.",
+  "explicacion": "Si la prueba va antes que la concesión, parece una corrección al lector. Si la tesis no cambia después de la objeción, probablemente no la habías escuchado.",
+  "terminos": [
+   "toma-larga",
+   "luz-practica",
+   "tiempo-muerto"
+  ],
+  "piezas": [
+   {
+    "texto": "Exponer la objeción en su versión más fuerte: el plano dura tres minutos y la acción acaba en el primero.",
+    "porque": "Un adversario débil no demuestra nada."
+   },
+   {
+    "texto": "Conceder lo que tiene de cierto: en una primera visión, el segundo minuto parece vacío.",
+    "porque": "La concesión aumenta tu credibilidad."
+   },
+   {
+    "texto": "Aportar la prueba que cambia el cuadro: en ese minuto, la luz de la casa de enfrente se apaga.",
+    "porque": "Un dato que la objeción no tenía en cuenta."
+   },
+   {
+    "texto": "Reformular la tesis con el matiz ganado: el plano dura lo que tarda el personaje en saber que está solo.",
+    "porque": "La tesis sale distinta, no solo intacta."
+   }
+  ]
+ },
+ {
+  "id": "ord-suspense",
+  "tipo": "orden",
+  "area": "ritmo",
+  "nivel": "analisis",
+  "titulo": "Construir la espera",
+  "escena": "Una escena de suspense: una niña juega al escondite en una casa donde ha entrado un ladrón.",
+  "pregunta": "Ordena los planos para que haya suspense y no sorpresa.",
+  "explicacion": "Si el ladrón apareciera al abrir la puerta, tendríamos un susto. Mostrarlo antes convierte cada puerta en una pregunta. La información crea la duración.",
+  "terminos": [
+   "suspense",
+   "ironia-dramatica",
+   "plano-de-situacion",
+   "primerisimo-primer-plano"
+  ],
+  "piezas": [
+   {
+    "texto": "Plano general de la casa: la niña cuenta en voz alta en el salón.",
+    "porque": "Establece el espacio y el juego."
+   },
+   {
+    "texto": "El ladrón, al oír pasos, se esconde en el armario del dormitorio.",
+    "porque": "Da al espectador la información que la niña no tiene."
+   },
+   {
+    "texto": "La niña termina de contar y empieza a buscar habitación por habitación.",
+    "porque": "Cada habitación vacía acerca el peligro y dilata el tiempo."
+   },
+   {
+    "texto": "Primer plano de su mano sobre el tirador del armario.",
+    "porque": "Concentra la espera en un detalle."
+   },
+   {
+    "texto": "Dentro del armario, a oscuras, se oye que alguien la llama y los pasos se alejan.",
+    "porque": "Libera la tensión sin eliminar la amenaza."
+   }
+  ]
+ },
+ {
+  "id": "ord-sonido",
+  "tipo": "orden",
+  "area": "sonido",
+  "nivel": "analisis",
+  "titulo": "Entrar y salir de una cabeza",
+  "escena": "Quieres describir una escena en la que la mezcla pasa de la calle al interior de un personaje y vuelve.",
+  "pregunta": "Ordena la descripción para que el lector pueda oírla.",
+  "explicacion": "Describir sonido exige un antes, un cambio, una duración y un después. Si empiezas por «entramos en su mente», el lector tiene que creerte sin haber oído nada.",
+  "terminos": [
+   "punto-de-escucha",
+   "mezcla",
+   "sonido-ambiente"
+  ],
+  "piezas": [
+   {
+    "texto": "Al principio oímos el mercado completo: voces, motores, un vendedor que grita precios.",
+    "porque": "Fija el estado normal, sin el cual no se nota el cambio."
+   },
+   {
+    "texto": "Cuando él lee el mensaje, los motores bajan y las voces pierden nitidez.",
+    "porque": "Indica el desencadenante y qué se modifica."
+   },
+   {
+    "texto": "Durante veinte segundos solo queda su respiración y el roce del papel.",
+    "porque": "Describe el punto máximo y su duración."
+   },
+   {
+    "texto": "El grito del vendedor regresa, demasiado alto, y él da un respingo.",
+    "porque": "Señala la salida y el efecto en el cuerpo."
+   },
+   {
+    "texto": "La mezcla nos ha hecho compartir una ausencia que nadie más en la plaza ha percibido.",
+    "porque": "La interpretación llega cuando ya se ha oído la escena."
+   }
+  ]
+ },
+ {
+  "id": "nevera",
+  "tipo": "opcion",
+  "area": "camara",
+  "nivel": "fundamentos",
+  "titulo": "La luz de la nevera",
+  "escena": "Un hombre recién divorciado cena de pie. La cocina está a oscuras y la única luz procede de la nevera, abierta y casi vacía. Al cerrarla, la pantalla queda en negro.",
+  "pregunta": "¿Qué análisis de la luz es más completo?",
+  "explicacion": "Cuando la fuente está dentro del cuadro, los personajes pueden encenderla, taparla o apagarla. Esa posibilidad convierte la luz en acción. Pregúntate siempre quién controla la lámpara.",
+  "terminos": [
+   "luz-practica",
+   "clave-baja",
+   "luz-motivada"
+  ],
+  "opciones": [
+   {
+    "texto": "La clave baja crea una atmósfera oscura y melancólica que encaja con el divorcio.",
+    "porque": "Nombra el contraste y el estado de ánimo, pero no la fuente ni su función en la acción."
+   },
+   {
+    "texto": "Una luz práctica, y pobre, mide su vida nueva: él mismo la apaga al cerrar.",
+    "porque": "Identifica la fuente, su procedencia y el gesto que la controla.",
+    "correcta": true
+   },
+   {
+    "texto": "La luz azulada simboliza la tristeza del personaje.",
+    "porque": "La escena no indica ningún tono; la equivalencia es de diccionario."
+   },
+   {
+    "texto": "Es luz natural, porque procede de un objeto cotidiano.",
+    "porque": "Una nevera es una fuente práctica eléctrica, no luz natural."
+   }
+  ]
+ },
+ {
+  "id": "fal-rojo",
+  "tipo": "falacia",
+  "area": "camara",
+  "nivel": "analisis",
+  "titulo": "El rojo es pasión",
+  "escena": "«La protagonista lleva un abrigo rojo, color de la pasión y del peligro. Por eso sabemos que acabará muriendo por amor».",
+  "pregunta": "¿Cuál es el fallo de método?",
+  "explicacion": "Un color significa por su lugar en un sistema. Pregunta dónde más aparece el rojo, quién lo lleva después y qué escenas lo evitan. Si solo aparece una vez, quizá solo destaque a la protagonista entre la gente.",
+  "terminos": [
+   "codigo-cromatico",
+   "paleta",
+   "vestuario-y-atrezo",
+   "motivo"
+  ],
+  "opciones": [
+   {
+    "texto": "Confunde el vestuario con la iluminación.",
+    "porque": "El texto habla de una prenda; no hay confusión entre departamentos."
+   },
+   {
+    "texto": "Se fija en un detalle menor, porque el color de un abrigo nunca es significativo.",
+    "porque": "Puede serlo; el fallo es cómo se le asigna el significado."
+   },
+   {
+    "texto": "Aplica un significado universal en lugar de buscar el código de la película.",
+    "porque": "No aporta repeticiones, contrastes ni cambios que asocien el rojo con esa idea.",
+    "correcta": true
+   },
+   {
+    "texto": "Apela a la autoridad de la psicología del color sin citar a ningún especialista.",
+    "porque": "Citarlo no lo arreglaría: el problema es que no se vuelve a la obra."
+   }
+  ]
+ }
+]

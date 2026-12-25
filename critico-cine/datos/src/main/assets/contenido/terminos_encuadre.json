@@ -1,0 +1,457 @@
+[
+ {
+  "id": "encuadre",
+  "nombre": "Encuadre",
+  "ingles": "Framing",
+  "categoria": "encuadre",
+  "nivel": "fundamentos",
+  "definicion": "Selección del espacio visible que hace la cámara: qué entra en el rectángulo, qué queda fuera y cómo se reparten las masas dentro de él. Resulta de combinar posición, óptica, ángulo y formato.",
+  "funcion": "Jerarquiza la atención y establece relaciones de poder, cercanía o aislamiento antes de que nadie hable. Todo encuadre es también una exclusión.",
+  "pelicula": "Cuentos de Tokio (Yasujirō Ozu, 1953)",
+  "ejemplo": "La cámara, baja y fija, encuadra a los padres dentro de puertas y paneles correderos. El orden del cuadro no cambia cuando la familia se desentiende de ellos, y esa estabilidad hace más visible el abandono.",
+  "error": "Decir que un encuadre es «bonito» o «simétrico» y detenerse ahí. Falta explicar qué relación entre personajes y espacio produce esa disposición.",
+  "relacionados": [
+   "escala-de-plano",
+   "fuera-de-campo",
+   "relacion-de-aspecto",
+   "sobreencuadre"
+  ],
+  "formas": [
+   "encuadres",
+   "reencuadre",
+   "encuadrar"
+  ]
+ },
+ {
+  "id": "escala-de-plano",
+  "nombre": "Escala de plano",
+  "ingles": "Shot scale",
+  "categoria": "encuadre",
+  "nivel": "fundamentos",
+  "definicion": "Tamaño de la figura humana en relación con el cuadro. Va del gran plano general al plano detalle, pasando por entero, americano, medio, primer plano y primerísimo primer plano.",
+  "funcion": "Regula la distancia emocional y la cantidad de contexto. Lo expresivo no suele ser la escala aislada, sino el cambio de una a otra.",
+  "pelicula": "El silencio de los corderos (Jonathan Demme, 1991)",
+  "ejemplo": "En los encuentros entre Clarice y Lecter la escala se cierra a medida que él obtiene confesiones. Los primeros planos frontales de ambos convierten la entrevista en una invasión mutua.",
+  "error": "Aplicar equivalencias automáticas: «primer plano igual a emoción». Conviene preguntar qué escala había antes y por qué se cambia justo ahí.",
+  "relacionados": [
+   "primer-plano",
+   "gran-plano-general",
+   "plano-americano",
+   "encuadre"
+  ],
+  "formas": [
+   "plano medio",
+   "plano entero",
+   "plano general",
+   "plano corto"
+  ]
+ },
+ {
+  "id": "gran-plano-general",
+  "nombre": "Gran plano general",
+  "ingles": "Extreme long shot",
+  "categoria": "encuadre",
+  "nivel": "fundamentos",
+  "definicion": "Encuadre en el que el entorno domina y la figura humana resulta mínima o apenas reconocible.",
+  "funcion": "Sitúa la acción y mide al personaje contra una escala que lo supera: naturaleza, ciudad, historia. Puede dar grandeza o insignificancia.",
+  "pelicula": "Lawrence de Arabia (David Lean, 1962)",
+  "ejemplo": "Sherif Ali aparece como un punto tembloroso en el horizonte del desierto y tarda en convertirse en jinete. La distancia no describe el paisaje: fabrica espera y amenaza.",
+  "error": "Reducirlo a «plano de paisaje» o postal. Pregunta qué relación de fuerzas establece entre el cuerpo y el lugar.",
+  "relacionados": [
+   "plano-de-situacion",
+   "escala-de-plano",
+   "teleobjetivo"
+  ],
+  "formas": [
+   "gran general"
+  ]
+ },
+ {
+  "id": "plano-americano",
+  "nombre": "Plano americano",
+  "ingles": "Cowboy shot",
+  "categoria": "encuadre",
+  "nivel": "fundamentos",
+  "definicion": "Encuadre que corta la figura aproximadamente a la altura de las rodillas o del muslo. Se asocia al wéstern, donde dejaba ver el revólver.",
+  "funcion": "Conserva el gesto corporal y permite agrupar a varios personajes sin perder los rostros. Es una escala de acción y de grupo.",
+  "pelicula": "Río Bravo (Howard Hawks, 1959)",
+  "ejemplo": "Hawks reúne a los ayudantes del sheriff en encuadres que muestran manos, armas y miradas a la vez. La profesionalidad se juzga por lo que hace el cuerpo, no solo por la cara.",
+  "error": "Llamar americano a cualquier plano medio. Si el corte está en la cintura, es un plano medio.",
+  "relacionados": [
+   "escala-de-plano",
+   "bloqueo",
+   "genero"
+  ],
+  "formas": [
+   "plano tres cuartos"
+  ]
+ },
+ {
+  "id": "primer-plano",
+  "nombre": "Primer plano",
+  "ingles": "Close-up",
+  "categoria": "encuadre",
+  "nivel": "fundamentos",
+  "definicion": "Encuadre del rostro, normalmente desde los hombros o el cuello, que ocupa la mayor parte del cuadro.",
+  "funcion": "Aísla el rostro del espacio y convierte cambios mínimos en acontecimientos. Puede dar acceso a la interioridad o mostrar que esa interioridad es opaca.",
+  "pelicula": "La pasión de Juana de Arco (Carl Theodor Dreyer, 1928)",
+  "ejemplo": "Dreyer filma el proceso casi por completo en primeros planos, con fondos claros y pocas referencias espaciales. El juicio deja de ser un lugar y pasa a ser un choque de rostros.",
+  "error": "Dar por hecho que siempre genera empatía. Un primer plano sin contraplano, o demasiado sostenido, puede volver al personaje indescifrable.",
+  "relacionados": [
+   "primerisimo-primer-plano",
+   "plano-de-reaccion",
+   "efecto-kuleshov",
+   "foco-selectivo"
+  ],
+  "formas": [
+   "primeros planos",
+   "close up"
+  ]
+ },
+ {
+  "id": "primerisimo-primer-plano",
+  "nombre": "Primerísimo primer plano",
+  "ingles": "Extreme close-up",
+  "categoria": "encuadre",
+  "nivel": "fundamentos",
+  "definicion": "Encuadre de una parte del rostro, como los ojos o la boca. Si se trata de un objeto o de otra parte del cuerpo se habla de plano detalle.",
+  "funcion": "Fragmenta para concentrar información o tensión. Al eliminar el contexto obliga a leer superficies.",
+  "pelicula": "Hasta que llegó su hora (Sergio Leone, 1968)",
+  "ejemplo": "En el duelo final Leone alterna cuerpos lejanos con ojos que llenan el formato panorámico. El tiempo se dilata porque ya no miramos la acción, sino la decisión de actuar.",
+  "error": "Confundirlo con el inserto. El plano detalle nombra la escala; el inserto nombra la función en el montaje.",
+  "relacionados": [
+   "primer-plano",
+   "inserto",
+   "escala-de-plano"
+  ],
+  "formas": [
+   "plano detalle",
+   "primerisimos primeros planos",
+   "planos detalle"
+  ]
+ },
+ {
+  "id": "picado",
+  "nombre": "Picado",
+  "ingles": "High angle",
+  "categoria": "encuadre",
+  "nivel": "fundamentos",
+  "definicion": "Angulación en la que la cámara mira hacia abajo, situada por encima del sujeto. Si el eje es vertical se llama cenital.",
+  "funcion": "Aplana la figura contra el suelo y muestra su posición en el espacio. Puede empequeñecer, pero también orientar o dar una visión ajena a los personajes.",
+  "pelicula": "Encadenados (Alfred Hitchcock, 1946)",
+  "ejemplo": "Desde lo alto de la escalera la cámara desciende sobre la fiesta hasta la llave que Alicia esconde en la mano. El picado ofrece primero el conjunto y después el único detalle que importa.",
+  "error": "Traducirlo siempre como «inferioridad». Esa equivalencia debe demostrarse en la escena, porque muchos picados son solo topográficos.",
+  "relacionados": [
+   "contrapicado",
+   "plano-cenital",
+   "grua"
+  ],
+  "formas": [
+   "plano picado",
+   "en picado"
+  ]
+ },
+ {
+  "id": "contrapicado",
+  "nombre": "Contrapicado",
+  "ingles": "Low angle",
+  "categoria": "encuadre",
+  "nivel": "fundamentos",
+  "definicion": "Angulación en la que la cámara mira hacia arriba, por debajo del sujeto.",
+  "funcion": "Agranda la figura, la recorta contra techos o cielo y altera las proporciones. Puede imponer respeto, caricaturizar o dejar expuesto a quien parece poderoso.",
+  "pelicula": "Ciudadano Kane (Orson Welles, 1941)",
+  "ejemplo": "Tras perder las elecciones, Kane discute con Leland en un contrapicado extremo, casi a ras de suelo. El ángulo que debería engrandecerlo lo muestra encerrado bajo el techo de su propia oficina.",
+  "error": "Escribir «contrapicado que da poder» sin mirar el contexto. En Kane ocurre lo contrario: subraya una derrota.",
+  "relacionados": [
+   "picado",
+   "profundidad-de-campo",
+   "gran-angular"
+  ],
+  "formas": [
+   "plano contrapicado"
+  ]
+ },
+ {
+  "id": "plano-cenital",
+  "nombre": "Plano cenital",
+  "ingles": "Overhead shot",
+  "categoria": "encuadre",
+  "nivel": "fundamentos",
+  "definicion": "Toma con el eje de la cámara perpendicular al suelo, justo encima de la acción.",
+  "funcion": "Convierte el espacio en diagrama y a los personajes en piezas. Introduce una mirada que nadie dentro de la ficción puede tener.",
+  "pelicula": "Taxi Driver (Martin Scorsese, 1976)",
+  "ejemplo": "Tras el tiroteo, la cámara recorre desde el techo la habitación y los cuerpos inmóviles. La violencia se examina como la escena de un crimen, sin la excitación de la acción previa.",
+  "error": "Interpretarlo sin más como «mirada de Dios». Es una hipótesis posible, pero necesita apoyo en el resto de la película.",
+  "relacionados": [
+   "picado",
+   "dron",
+   "encuadre"
+  ],
+  "formas": [
+   "cenital",
+   "cenitales"
+  ]
+ },
+ {
+  "id": "plano-holandes",
+  "nombre": "Plano holandés",
+  "ingles": "Dutch angle",
+  "categoria": "encuadre",
+  "nivel": "fundamentos",
+  "definicion": "Encuadre con la cámara rotada sobre su eje óptico, de modo que el horizonte queda inclinado.",
+  "funcion": "Rompe la estabilidad que solemos dar por supuesta y vuelve tenso o irreal el espacio. Pierde eficacia si se repite sin variación.",
+  "pelicula": "El tercer hombre (Carol Reed, 1949)",
+  "ejemplo": "Las calles y escaleras de la Viena ocupada aparecen inclinadas durante buena parte de la investigación. El desequilibrio traslada a la geometría una ciudad donde nadie dice la verdad.",
+  "error": "Confundirlo con un contrapicado. Aquí no importa la altura de la cámara, sino la inclinación del horizonte.",
+  "relacionados": [
+   "contrapicado",
+   "claroscuro",
+   "encuadre"
+  ],
+  "formas": [
+   "plano aberrante",
+   "plano inclinado"
+  ]
+ },
+ {
+  "id": "distancia-focal",
+  "nombre": "Distancia focal",
+  "ingles": "Focal length",
+  "categoria": "encuadre",
+  "nivel": "analisis",
+  "definicion": "Medida en milímetros que determina el ángulo de visión de un objetivo para un tamaño de sensor o negativo dado. Focales cortas abarcan más campo; focales largas, menos.",
+  "funcion": "Junto con la distancia de cámara, condiciona la relación aparente entre figura y fondo. Elegir una focal es elegir a qué distancia física hay que situarse.",
+  "pelicula": "El hijo de Saúl (László Nemes, 2015)",
+  "ejemplo": "La película se rodó con un objetivo de 40 mm, muy cerca del protagonista y con poca profundidad de campo. El campo de exterminio queda en los bordes, borroso pero audible, y nunca se ofrece como espectáculo.",
+  "error": "Afirmar que la focal «cambia la perspectiva». La perspectiva depende de la distancia entre cámara y sujeto; la focal determina qué parte de ella se encuadra.",
+  "relacionados": [
+   "gran-angular",
+   "teleobjetivo",
+   "profundidad-de-campo"
+  ],
+  "formas": [
+   "focal",
+   "focales",
+   "longitud focal"
+  ]
+ },
+ {
+  "id": "gran-angular",
+  "nombre": "Gran angular",
+  "ingles": "Wide-angle lens",
+  "categoria": "encuadre",
+  "nivel": "analisis",
+  "definicion": "Objetivo de focal corta y campo amplio. Usado de cerca exagera la diferencia de tamaño entre primer término y fondo; en su extremo, el ojo de pez curva las líneas rectas.",
+  "funcion": "Mantiene al personaje unido a su entorno, acelera la sensación de desplazamiento en profundidad y puede deformar rostros y arquitecturas.",
+  "pelicula": "La favorita (Yorgos Lanthimos, 2018)",
+  "ejemplo": "Los salones de palacio se curvan alrededor de la reina por efecto de lentes muy angulares. El lujo adquiere forma de pecera: hay mucho espacio y ninguna salida.",
+  "error": "Suponer que todo gran angular distorsiona. A distancia media puede pasar inadvertido; la deformación depende sobre todo de la proximidad.",
+  "relacionados": [
+   "distancia-focal",
+   "teleobjetivo",
+   "profundidad-de-campo"
+  ],
+  "formas": [
+   "angular",
+   "grandes angulares",
+   "ojo de pez"
+  ]
+ },
+ {
+  "id": "teleobjetivo",
+  "nombre": "Teleobjetivo",
+  "ingles": "Telephoto lens",
+  "categoria": "encuadre",
+  "nivel": "analisis",
+  "definicion": "Objetivo de focal larga y campo estrecho, que suele emplearse desde lejos. Los planos en profundidad parecen comprimidos unos contra otros.",
+  "funcion": "Aísla figuras, aplasta la distancia y hace que un avance hacia cámara parezca no progresar. Sugiere también observación a distancia.",
+  "pelicula": "El graduado (Mike Nichols, 1967)",
+  "ejemplo": "Benjamin corre hacia la iglesia filmado con una focal muy larga: mueve las piernas y apenas se acerca. La óptica convierte la carrera en impotencia.",
+  "error": "Escribir que «acerca» los objetos como si la cámara se hubiera movido. Lo que cambia es el recorte; la cámara sigue lejos.",
+  "relacionados": [
+   "distancia-focal",
+   "gran-angular",
+   "zoom"
+  ],
+  "formas": [
+   "teleobjetivos",
+   "focal larga",
+   "focales largas"
+  ]
+ },
+ {
+  "id": "profundidad-de-campo",
+  "nombre": "Profundidad de campo",
+  "ingles": "Depth of field",
+  "categoria": "encuadre",
+  "nivel": "analisis",
+  "definicion": "Zona del espacio, por delante y por detrás del punto enfocado, que se percibe nítida. Depende de la apertura, la focal, la distancia de enfoque y el tamaño de la imagen.",
+  "funcion": "Si es amplia, permite que varias acciones convivan y que la mirada elija; si es escasa, separa al sujeto y dirige la atención.",
+  "pelicula": "Ciudadano Kane (Orson Welles, 1941)",
+  "ejemplo": "Mientras los adultos firman en primer término la entrega del niño, Charles juega en la nieve al fondo, nítido tras la ventana. Vemos a la vez la decisión y a quien la padece sin saberlo.",
+  "error": "Confundirla con la composición en profundidad. Una es un hecho óptico (qué está enfocado); la otra, una disposición de la escena.",
+  "relacionados": [
+   "composicion-en-profundidad",
+   "foco-selectivo",
+   "distancia-focal"
+  ],
+  "formas": [
+   "gran profundidad de campo",
+   "poca profundidad de campo",
+   "foco profundo"
+  ]
+ },
+ {
+  "id": "foco-selectivo",
+  "nombre": "Foco selectivo",
+  "ingles": "Selective focus / rack focus",
+  "categoria": "encuadre",
+  "nivel": "analisis",
+  "definicion": "Uso de una franja nítida estrecha para destacar un elemento. Cuando el foco se desplaza de un punto a otro durante la toma se habla de cambio de foco.",
+  "funcion": "Ordena la lectura sin cortar y puede revelar o retirar información dentro del mismo plano. Un sujeto borroso sigue presente, y esa presencia incompleta también significa.",
+  "pelicula": "El graduado (Mike Nichols, 1967)",
+  "ejemplo": "Cuando Elaine comprende quién es la mujer mayor, su rostro queda desenfocado un instante antes de recuperar la nitidez. El ajuste de foco coincide con el tiempo que ella tarda en entender.",
+  "error": "Atribuir todo desenfoque a una intención. Antes de interpretarlo, comprueba si se repite o si coincide con un cambio dramático.",
+  "relacionados": [
+   "profundidad-de-campo",
+   "plano-subjetivo",
+   "primer-plano"
+  ],
+  "formas": [
+   "cambio de foco",
+   "transfoco",
+   "desenfoque selectivo"
+  ]
+ },
+ {
+  "id": "relacion-de-aspecto",
+  "nombre": "Relación de aspecto",
+  "ingles": "Aspect ratio",
+  "categoria": "encuadre",
+  "nivel": "fundamentos",
+  "definicion": "Proporción entre anchura y altura de la imagen. Son habituales 1,33 o 1,37 (académico), 1,85 y 2,39 (panorámicos).",
+  "funcion": "Define el espacio disponible alrededor de los cuerpos: la anchura favorece paisaje y grupo; la altura, el retrato y la verticalidad.",
+  "pelicula": "Ida (Paweł Pawlikowski, 2013)",
+  "ejemplo": "En formato académico, los rostros aparecen a menudo en la parte baja del cuadro, con un gran vacío encima. El aire sobrante pesa como una presencia, religiosa o histórica, que nadie nombra.",
+  "error": "Asociar formato estrecho con «claustrofobia» por reflejo. Hay que ver cómo se compone dentro: el mismo 1,37 puede oprimir o monumentalizar.",
+  "relacionados": [
+   "formato-variable",
+   "encuadre",
+   "aire"
+  ],
+  "formas": [
+   "formato de imagen",
+   "formato academico",
+   "formato panoramico",
+   "scope",
+   "formato cuadrado"
+  ]
+ },
+ {
+  "id": "formato-variable",
+  "nombre": "Formato variable",
+  "ingles": "Shifting aspect ratio",
+  "categoria": "encuadre",
+  "nivel": "autoria",
+  "definicion": "Uso de más de una relación de aspecto en una misma película, por cortes entre escenas o por transformación visible dentro del plano.",
+  "funcion": "Separa épocas, soportes o estados de conciencia, y puede convertir la propia forma del cuadro en acontecimiento.",
+  "pelicula": "Mommy (Xavier Dolan, 2014)",
+  "ejemplo": "La película transcurre en un cuadrado 1:1 hasta que Steve, sobre su monopatín, abre los bordes con las manos. La libertad se vuelve literal, y su posterior cierre, una condena.",
+  "error": "Describirlo como capricho visual. Localiza cada cambio, qué lo desencadena y si la película mantiene esa regla.",
+  "relacionados": [
+   "relacion-de-aspecto",
+   "encuadre",
+   "motivo"
+  ],
+  "formas": [
+   "cambio de formato",
+   "cambio de relacion de aspecto"
+  ]
+ },
+ {
+  "id": "fuera-de-campo",
+  "nombre": "Fuera de campo",
+  "ingles": "Off-screen space",
+  "categoria": "encuadre",
+  "nivel": "fundamentos",
+  "definicion": "Espacio que pertenece a la escena pero no se ve en el encuadre: a los lados, arriba, abajo, detrás de la cámara o detrás del decorado.",
+  "funcion": "Activa la imaginación y reparte el saber entre personajes y espectador. Lo no mostrado puede pesar más que lo visible.",
+  "pelicula": "La zona de interés (Jonathan Glazer, 2023)",
+  "ejemplo": "La familia Höss cuida su jardín mientras, al otro lado del muro, se oyen disparos, gritos y maquinaria. La imagen no enseña el campo; el sonido impide olvidarlo.",
+  "error": "Usarlo como sinónimo de «lo que no se cuenta». El fuera de campo es espacial y continuo con la escena; lo omitido en el tiempo es una elipsis.",
+  "relacionados": [
+   "sonido-fuera-de-campo",
+   "encuadre",
+   "elipsis"
+  ],
+  "formas": [
+   "espacio en off",
+   "fuera de cuadro"
+  ]
+ },
+ {
+  "id": "plano-subjetivo",
+  "nombre": "Plano subjetivo",
+  "ingles": "Point-of-view shot",
+  "categoria": "encuadre",
+  "nivel": "fundamentos",
+  "definicion": "Plano tomado desde la posición óptica de un personaje. Suele quedar enmarcado por un plano de quien mira y, después, por su reacción.",
+  "funcion": "Hace coincidir nuestra visión con la del personaje, aunque no necesariamente nuestro juicio. Ver con alguien no es lo mismo que darle la razón.",
+  "pelicula": "La ventana indiscreta (Alfred Hitchcock, 1954)",
+  "ejemplo": "Jefferies mira, vemos lo que ve por el teleobjetivo y volvemos a su cara. La repetición de ese esquema nos hace cómplices de una deducción que podría ser falsa.",
+  "error": "Llamar subjetivo a cualquier plano cercano a un personaje. Si la cámara no ocupa su posición, puede haber focalización, pero no plano subjetivo.",
+  "relacionados": [
+   "focalizacion",
+   "efecto-kuleshov",
+   "plano-de-reaccion"
+  ],
+  "formas": [
+   "punto de vista optico",
+   "camara subjetiva",
+   "planos subjetivos"
+  ]
+ },
+ {
+  "id": "sobreencuadre",
+  "nombre": "Sobreencuadre",
+  "ingles": "Frame within a frame",
+  "categoria": "encuadre",
+  "nivel": "analisis",
+  "definicion": "Recorte del espacio mediante elementos del decorado —puertas, ventanas, espejos— que forman un segundo marco dentro del encuadre.",
+  "funcion": "Aísla, encierra o distancia al personaje y hace visible el acto de mirar. Introduce además capas de profundidad.",
+  "pelicula": "Deseando amar (Wong Kar-wai, 2000)",
+  "ejemplo": "Los protagonistas aparecen entre jambas, pasillos y espejos, como si los observara un vecino. El espacio reproduce la vigilancia social que les impide declararse.",
+  "error": "Señalar el marco sin decir quién queda dentro, quién fuera y qué se interpone entre ambos.",
+  "relacionados": [
+   "encuadre",
+   "composicion-en-profundidad",
+   "espacio-escenico"
+  ],
+  "formas": [
+   "cuadro dentro del cuadro",
+   "encuadre dentro del encuadre",
+   "reencuadrado"
+  ]
+ },
+ {
+  "id": "aire",
+  "nombre": "Aire",
+  "ingles": "Headroom / lead room",
+  "categoria": "encuadre",
+  "nivel": "fundamentos",
+  "definicion": "Espacio vacío que rodea a la figura dentro del cuadro, tanto sobre la cabeza como en la dirección de la mirada.",
+  "funcion": "Su reparto convencional pasa inadvertido; al alterarlo, el vacío cobra peso y desestabiliza la relación entre personaje y entorno.",
+  "pelicula": "El eclipse (Michelangelo Antonioni, 1962)",
+  "ejemplo": "Antonioni desplaza a los amantes hacia los bordes y deja que muros, columnas u objetos ocupen el centro. El vacío entre ambos deja de ser fondo y se vuelve asunto.",
+  "error": "Considerarlo un error de composición. Si se repite de forma coherente, es una regla de la película.",
+  "relacionados": [
+   "encuadre",
+   "relacion-de-aspecto",
+   "tiempo-muerto"
+  ],
+  "formas": [
+   "espacio negativo",
+   "nariz de plano"
+  ]
+ }
+]

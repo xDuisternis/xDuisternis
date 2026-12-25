@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fuera de campo</string>
+    <color name="fondo">#0D0D0F</color>
+    <color name="acento">#D4AF37</color>
+    <style name="Tema.FueraDeCampo" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/fondo</item>
+        <item name="android:colorBackground">@color/fondo</item>
+    </style>
+</resources>

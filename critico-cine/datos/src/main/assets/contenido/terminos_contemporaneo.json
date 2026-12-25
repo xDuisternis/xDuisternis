@@ -1,0 +1,497 @@
+[
+ {
+  "id": "efectos-visuales",
+  "nombre": "Efectos visuales (VFX)",
+  "ingles": "Visual effects",
+  "categoria": "contemporaneo",
+  "nivel": "fundamentos",
+  "definicion": "Imágenes creadas, alteradas o combinadas fuera del rodaje en acción real. Incluyen composición, elementos generados por ordenador y retoque.",
+  "funcion": "Crean lo imposible, pero también corrigen y completan escenas corrientes. Los más abundantes suelen pasar inadvertidos.",
+  "pelicula": "Zodiac (David Fincher, 2007)",
+  "ejemplo": "Barrios de San Francisco de los años setenta y parte de la sangre se añadieron digitalmente. El efecto no busca asombro, sino que nada distraiga de una investigación basada en detalles.",
+  "error": "Hablar de ellos solo cuando son espectaculares o fallan. Pregunta qué función cumplen en la escena.",
+  "relacionados": [
+   "cgi",
+   "efectos-practicos",
+   "croma",
+   "costura-digital"
+  ],
+  "formas": [
+   "vfx",
+   "efectos visuales",
+   "efectos digitales"
+  ]
+ },
+ {
+  "id": "cgi",
+  "nombre": "Imagen generada por ordenador (CGI)",
+  "ingles": "Computer-generated imagery",
+  "categoria": "contemporaneo",
+  "nivel": "fundamentos",
+  "definicion": "Personajes, objetos o entornos creados mediante modelado, animación, iluminación y render digital. Es una parte de los VFX, no un sinónimo.",
+  "funcion": "Permite cuerpos y espacios sin referente físico. Su credibilidad depende del peso, la luz y la reacción de lo que los rodea.",
+  "pelicula": "Parque Jurásico (Steven Spielberg, 1993)",
+  "ejemplo": "La película combina dinosaurios digitales con animatrónicos de tamaño real, según la distancia y la acción. El asombro se construye antes, con las caras de quienes miran.",
+  "error": "Escribir «demasiado CGI» como argumento. Concreta si falla el peso, la integración de la luz o la función dramática.",
+  "relacionados": [
+   "efectos-visuales",
+   "efectos-practicos",
+   "valle-inquietante"
+  ],
+  "formas": [
+   "cgi",
+   "imagen generada por ordenador",
+   "imagenes generadas por ordenador",
+   "imagen sintetica"
+  ]
+ },
+ {
+  "id": "efectos-practicos",
+  "nombre": "Efectos prácticos",
+  "ingles": "Practical effects",
+  "categoria": "contemporaneo",
+  "nivel": "fundamentos",
+  "definicion": "Efectos realizados físicamente ante la cámara: maquillaje, animatrónica, maquetas, explosiones, lluvia o mecanismos.",
+  "funcion": "Dan a los actores algo a lo que reaccionar y ofrecen interacción real con luz y materia. Suelen combinarse con trabajo digital.",
+  "pelicula": "La cosa (John Carpenter, 1982)",
+  "ejemplo": "Las transformaciones creadas por Rob Bottin muestran carne, líquidos y mecanismos que ocupan el mismo espacio que los actores. La repugnancia tiene peso, y la desconfianza del grupo, una causa material.",
+  "error": "Convertir «práctico» en sinónimo de mejor. La nostalgia no es un criterio; la integración y el sentido, sí.",
+  "relacionados": [
+   "efectos-visuales",
+   "cgi",
+   "espacio-escenico"
+  ],
+  "formas": [
+   "efecto practico",
+   "efectos fisicos",
+   "animatronica",
+   "animatronico",
+   "animatronicos",
+   "maquetas"
+  ]
+ },
+ {
+  "id": "croma",
+  "nombre": "Croma",
+  "ingles": "Chroma key / green screen",
+  "categoria": "contemporaneo",
+  "nivel": "fundamentos",
+  "definicion": "Técnica que sustituye un fondo de color uniforme, casi siempre verde o azul, por otra imagen durante la composición.",
+  "funcion": "Une intérpretes y entornos inexistentes o inaccesibles. Exige que luz, perspectiva y miradas concuerden.",
+  "pelicula": "Sin City (Robert Rodriguez y Frank Miller, 2005)",
+  "ejemplo": "Los actores trabajaron casi siempre ante pantalla verde para insertarlos en fondos calcados del cómic. La falta de profundidad natural no se disimula: es el estilo.",
+  "error": "Criticar que «se nota el croma» sin decir qué delata la unión: bordes, dirección de la luz o escala.",
+  "relacionados": [
+   "efectos-visuales",
+   "produccion-virtual",
+   "espacio-escenico"
+  ],
+  "formas": [
+   "pantalla verde",
+   "pantalla azul",
+   "chroma",
+   "green screen"
+  ]
+ },
+ {
+  "id": "produccion-virtual",
+  "nombre": "Producción virtual",
+  "ingles": "Virtual production / LED volume",
+  "categoria": "contemporaneo",
+  "nivel": "analisis",
+  "definicion": "Rodaje en el que los entornos digitales se muestran en tiempo real, a menudo sobre muros de pantallas LED cuya perspectiva responde a la cámara.",
+  "funcion": "Permite luz y reflejos interactivos y decisiones de fondo durante el rodaje. Tiende a condicionar la profundidad y la distancia de los actores.",
+  "pelicula": "The Mandalorian (Jon Favreau, 2019)",
+  "ejemplo": "Buena parte de la primera temporada se rodó en un escenario rodeado de pantallas LED. La armadura cromada del protagonista refleja un horizonte que está de verdad ante la cámara.",
+  "error": "Llamarlo «croma moderno». La diferencia esencial es que el fondo ilumina la escena y se filma en cámara.",
+  "relacionados": [
+   "croma",
+   "efectos-visuales",
+   "luz-motivada"
+  ],
+  "formas": [
+   "volumen led",
+   "pantallas led",
+   "pantalla led",
+   "stagecraft"
+  ]
+ },
+ {
+  "id": "captura-de-interpretacion",
+  "nombre": "Captura de interpretación",
+  "ingles": "Performance capture",
+  "categoria": "contemporaneo",
+  "nivel": "analisis",
+  "definicion": "Registro digital de los movimientos y expresiones de un intérprete para trasladarlos a un personaje animado.",
+  "funcion": "Conserva decisiones actorales dentro de un cuerpo distinto. El resultado reúne actuación y trabajo de animación.",
+  "pelicula": "El amanecer del planeta de los simios (Matt Reeves, 2014)",
+  "ejemplo": "César piensa antes de hablar, y la duda se lee en los ojos y en la postura creados a partir de Andy Serkis. El drama político depende de que creamos en esa pausa.",
+  "error": "Atribuir el personaje solo al actor o solo al ordenador. Es una autoría compartida.",
+  "relacionados": [
+   "cgi",
+   "registro-interpretativo",
+   "valle-inquietante"
+  ],
+  "formas": [
+   "captura de movimiento",
+   "motion capture",
+   "mocap",
+   "performance capture"
+  ]
+ },
+ {
+  "id": "rejuvenecimiento-digital",
+  "nombre": "Rejuvenecimiento digital",
+  "ingles": "Digital de-aging",
+  "categoria": "contemporaneo",
+  "nivel": "autoria",
+  "definicion": "Alteración digital del rostro de un intérprete para que aparente menos edad.",
+  "funcion": "Permite mantener al mismo actor durante décadas de relato. Introduce una tensión entre rostro joven y gestualidad envejecida.",
+  "pelicula": "El irlandés (Martin Scorsese, 2019)",
+  "ejemplo": "Los rostros de De Niro, Pacino y Pesci se rejuvenecieron mediante un sistema de varias cámaras sin marcadores faciales. El cuerpo sigue moviéndose con su edad, y esa grieta puede leerse como defecto o como memoria de un anciano.",
+  "error": "Resolverlo con «queda raro». Separa piel, mirada y movimiento, y pregunta si la extrañeza contradice el relato.",
+  "relacionados": [
+   "valle-inquietante",
+   "efectos-visuales",
+   "captura-de-interpretacion"
+  ],
+  "formas": [
+   "de-aging",
+   "rejuvenecido digitalmente"
+  ]
+ },
+ {
+  "id": "valle-inquietante",
+  "nombre": "Valle inquietante",
+  "ingles": "Uncanny valley",
+  "categoria": "contemporaneo",
+  "nivel": "analisis",
+  "definicion": "Hipótesis de Masahiro Mori: una figura casi humana, pero no del todo, puede provocar más rechazo que otra claramente artificial.",
+  "funcion": "Ayuda a describir la incomodidad ante réplicas digitales. También puede buscarse deliberadamente.",
+  "pelicula": "Polar Express (Robert Zemeckis, 2004)",
+  "ejemplo": "Los personajes creados por captura tienen gestos humanos, pero miradas que muchos espectadores percibieron vacías. La calidez navideña del relato choca con esa ausencia.",
+  "error": "Usarlo como sentencia automática contra cualquier personaje digital. Un diseño muy estilizado no pretende parecer humano, así que queda fuera de la hipótesis.",
+  "relacionados": [
+   "cgi",
+   "captura-de-interpretacion",
+   "rejuvenecimiento-digital"
+  ],
+  "formas": [
+   "uncanny valley"
+  ]
+ },
+ {
+  "id": "intermedio-digital",
+  "nombre": "Intermedio digital",
+  "ingles": "Digital intermediate",
+  "categoria": "contemporaneo",
+  "nivel": "analisis",
+  "definicion": "Proceso en el que el material se digitaliza, si se rodó en película, y se etalona y termina en el ordenador antes de crear las copias finales.",
+  "funcion": "Dio al color un control selectivo que el laboratorio fotoquímico no permitía y cambió el aspecto del cine desde el año 2000.",
+  "pelicula": "O Brother! (Joel y Ethan Coen, 2000)",
+  "ejemplo": "Suele citarse como el primer largometraje de Hollywood etalonado íntegramente por este procedimiento. Roger Deakins lo necesitó para secar los verdes del verano sin alterar la piel.",
+  "error": "Confundirlo con rodar en digital. Una película filmada en 35 mm puede pasar por un intermedio digital.",
+  "relacionados": [
+   "etalonaje",
+   "paleta",
+   "grano"
+  ],
+  "formas": [
+   "digital intermediate",
+   "masterizacion digital"
+  ]
+ },
+ {
+  "id": "costura-digital",
+  "nombre": "Costura digital",
+  "ingles": "Digital stitching / hidden cut",
+  "categoria": "contemporaneo",
+  "nivel": "analisis",
+  "definicion": "Unión imperceptible de varias tomas para que parezcan una sola, mediante composición, oscuridad, barridos o elementos que cruzan el cuadro.",
+  "funcion": "Da la experiencia de continuidad sin exigir una única toma real. Traslada parte del montaje a los efectos visuales.",
+  "pelicula": "1917 (Sam Mendes, 2019)",
+  "ejemplo": "La misión se presenta como un recorrido casi continuo, compuesto en realidad por tomas largas unidas. La cámara no puede adelantarse a los soldados, y nosotros tampoco.",
+  "error": "Desacreditarlo porque «hace trampa». La pregunta crítica es qué aporta la continuidad aparente.",
+  "relacionados": [
+   "plano-secuencia",
+   "efectos-visuales",
+   "toma-larga"
+  ],
+  "formas": [
+   "corte invisible",
+   "cortes ocultos",
+   "falso plano secuencia",
+   "corte oculto",
+   "cortes invisibles"
+  ]
+ },
+ {
+  "id": "camara-virtual",
+  "nombre": "Cámara virtual",
+  "ingles": "Virtual camera",
+  "categoria": "contemporaneo",
+  "nivel": "autoria",
+  "definicion": "Punto de vista generado o reconstruido por ordenador, libre de los límites físicos de una cámara real.",
+  "funcion": "Atraviesa muros, congela el tiempo o cambia de escala. Su libertad obliga a preguntar desde dónde se mira.",
+  "pelicula": "Matrix (Lana y Lilly Wachowski, 1999)",
+  "ejemplo": "En el llamado «bullet time», el punto de vista gira alrededor de Neo mientras las balas casi se detienen. El efecto visualiza el tema: ha empezado a ver las reglas del sistema.",
+  "error": "Admirar la libertad de movimiento sin notar que puede restar peso y peligro a la escena.",
+  "relacionados": [
+   "cgi",
+   "movimiento-motivado",
+   "travelling"
+  ],
+  "formas": [
+   "camara imposible",
+   "movimiento imposible",
+   "bullet time"
+  ]
+ },
+ {
+  "id": "dron",
+  "nombre": "Toma con dron",
+  "ingles": "Drone shot",
+  "categoria": "contemporaneo",
+  "nivel": "fundamentos",
+  "definicion": "Imagen aérea obtenida con una cámara montada en un vehículo pequeño no tripulado.",
+  "funcion": "Facilita movimientos antes reservados a grúas o helicópteros. Su abundancia ha creado un nuevo lugar común de presentación.",
+  "pelicula": "Los miserables (Ladj Ly, 2019)",
+  "ejemplo": "Un niño graba con su dron un abuso policial en el barrio de Montfermeil. La vista aérea deja de ser adorno: es una prueba, y todos la persiguen.",
+  "error": "Incluirla como sinónimo de «gran producción». Pregunta quién mira desde ahí y qué gana el relato.",
+  "relacionados": [
+   "plano-cenital",
+   "grua",
+   "plano-de-situacion"
+  ],
+  "formas": [
+   "drones",
+   "toma aerea",
+   "plano aereo"
+  ]
+ },
+ {
+  "id": "cine-de-pantalla",
+  "nombre": "Cine de pantalla",
+  "ingles": "Screenlife",
+  "categoria": "contemporaneo",
+  "nivel": "analisis",
+  "definicion": "Relato que sucede por completo, o casi, en pantallas de ordenadores y móviles: ventanas, mensajes, videollamadas.",
+  "funcion": "Traslada el montaje al cursor y al orden de las ventanas. Lo que se escribe y se borra funciona como monólogo interior.",
+  "pelicula": "Searching (Aneesh Chaganty, 2018)",
+  "ejemplo": "Un padre busca a su hija en los rastros de su ordenador. Un mensaje tecleado y borrado antes de enviarse dice más que cualquier diálogo sobre lo que ambos evitaban.",
+  "error": "Tratarlo como mero truco. Analiza cómo se dirigen la mirada, el tiempo y el fuera de campo de la pantalla.",
+  "relacionados": [
+   "metraje-encontrado",
+   "inserto",
+   "focalizacion"
+  ],
+  "formas": [
+   "screenlife",
+   "pelicula de escritorio"
+  ]
+ },
+ {
+  "id": "metraje-encontrado",
+  "nombre": "Metraje encontrado",
+  "ingles": "Found footage",
+  "categoria": "contemporaneo",
+  "nivel": "analisis",
+  "definicion": "Nombra dos prácticas distintas: la ficción presentada como grabación hallada y el cine que reutiliza imágenes de archivo ajenas.",
+  "funcion": "En la ficción crea apariencia de testimonio; en el cine de archivo cambia el sentido de las imágenes al trasladarlas de contexto.",
+  "pelicula": "El proyecto de la bruja de Blair (Daniel Myrick y Eduardo Sánchez, 1999)",
+  "ejemplo": "Tres estudiantes filman su propio extravío. La mala calidad de la imagen no resta: lo que la cámara no alcanza a registrar es lo que da miedo.",
+  "error": "No aclarar de cuál de las dos prácticas hablas, o suponer que excluye la puesta en escena.",
+  "relacionados": [
+   "camara-en-mano",
+   "cine-hibrido",
+   "fuera-de-campo"
+  ],
+  "formas": [
+   "found footage",
+   "falso documental",
+   "cine de archivo",
+   "material de archivo"
+  ]
+ },
+ {
+  "id": "cine-hibrido",
+  "nombre": "Cine híbrido",
+  "ingles": "Hybrid film / docufiction",
+  "categoria": "contemporaneo",
+  "nivel": "autoria",
+  "definicion": "Obra que combina procedimientos del documental y de la ficción: personas que se interpretan, recreaciones, escenas provocadas o ensayadas.",
+  "funcion": "Cuestiona la frontera entre registro y construcción, y hace visible el pacto entre quien filma y quien es filmado.",
+  "pelicula": "Close-Up (Abbas Kiarostami, 1990)",
+  "ejemplo": "El hombre que se hizo pasar por un cineasta recrea su propio engaño junto a la familia engañada. La reconstrucción le concede lo que buscaba con la mentira: estar en una película.",
+  "error": "Preguntar solo «qué parte es real». Es más útil examinar qué efecto tiene no poder decidirlo.",
+  "relacionados": [
+   "metraje-encontrado",
+   "registro-interpretativo",
+   "narrador-no-fiable"
+  ],
+  "formas": [
+   "docuficcion",
+   "documental hibrido",
+   "no ficcion"
+  ]
+ },
+ {
+  "id": "cine-con-movil",
+  "nombre": "Cine rodado con móvil",
+  "ingles": "Smartphone filmmaking",
+  "categoria": "contemporaneo",
+  "nivel": "fundamentos",
+  "definicion": "Producción que usa teléfonos como cámara principal, a menudo con adaptadores ópticos y estabilizadores.",
+  "funcion": "Reduce equipo y presencia, y facilita el acceso a lugares e intérpretes. Afecta a la profundidad, la textura y la movilidad.",
+  "pelicula": "Tangerine (Sean Baker, 2015)",
+  "ejemplo": "Rodada con iPhone 5s y adaptadores anamórficos, sigue a dos trabajadoras sexuales trans por Hollywood en Nochebuena. El naranja intenso y la proximidad dan escala de épica a la acera.",
+  "error": "Convertir el dato en el único interés de la crítica. Pregunta qué escenas habrían sido distintas con otra cámara.",
+  "relacionados": [
+   "video-de-baja-definicion",
+   "camara-en-mano",
+   "saturacion"
+  ],
+  "formas": [
+   "iphone",
+   "telefono movil",
+   "rodado con movil",
+   "rodada con movil"
+  ]
+ },
+ {
+  "id": "video-de-baja-definicion",
+  "nombre": "Vídeo de baja definición",
+  "ingles": "Lo-fi video / MiniDV",
+  "categoria": "contemporaneo",
+  "nivel": "autoria",
+  "definicion": "Uso expresivo de formatos domésticos o antiguos, con poca resolución, colores inestables y artefactos visibles.",
+  "funcion": "Evoca memoria, intimidad o precariedad, y contrasta con la imagen pulida. El defecto técnico se vuelve información.",
+  "pelicula": "Aftersun (Charlotte Wells, 2022)",
+  "ejemplo": "Las grabaciones de unas vacaciones regresan años después en manos de la hija adulta. Su resolución pobre coincide con lo que ella no pudo ver de su padre.",
+  "error": "Conformarse con «efecto nostálgico». Explica qué falta en esa imagen y quién la está mirando.",
+  "relacionados": [
+   "grano",
+   "cine-con-movil",
+   "flashback"
+  ],
+  "formas": [
+   "minidv",
+   "baja definicion",
+   "video domestico",
+   "camara domestica",
+   "imagen de baja resolucion"
+  ]
+ },
+ {
+  "id": "alta-frecuencia",
+  "nombre": "Alta frecuencia de fotogramas",
+  "ingles": "High frame rate (HFR)",
+  "categoria": "contemporaneo",
+  "nivel": "autoria",
+  "definicion": "Rodaje y proyección a más fotogramas por segundo que los 24 habituales, por ejemplo 48, 60 o 120.",
+  "funcion": "Reduce el desenfoque de movimiento y aumenta la nitidez. A muchos espectadores les resta la distancia que asocian con el cine.",
+  "pelicula": "El hobbit: Un viaje inesperado (Peter Jackson, 2012)",
+  "ejemplo": "Se estrenó también en 48 fotogramas por segundo. La claridad extra acercaba decorados y maquillaje hasta hacerlos parecer decorados y maquillaje.",
+  "error": "Confundirla con la cámara lenta. En la cámara lenta se graba a más velocidad y se proyecta a la normal.",
+  "relacionados": [
+   "grano",
+   "efectos-visuales",
+   "relacion-de-aspecto"
+  ],
+  "formas": [
+   "hfr",
+   "48 fotogramas",
+   "60 fotogramas",
+   "120 fotogramas",
+   "alta tasa de fotogramas"
+  ]
+ },
+ {
+  "id": "sonido-inmersivo",
+  "nombre": "Sonido inmersivo",
+  "ingles": "Immersive / object-based audio",
+  "categoria": "contemporaneo",
+  "nivel": "autoria",
+  "definicion": "Sistemas que sitúan y desplazan los sonidos como objetos en un espacio de tres dimensiones, incluido el techo de la sala.",
+  "funcion": "Amplía el fuera de campo y rodea al espectador. La experiencia varía mucho según la sala o el equipo.",
+  "pelicula": "Roma (Alfonso Cuarón, 2018)",
+  "ejemplo": "Vendedores, perros, aviones y olas se desplazan alrededor de una imagen que se mantiene serena. En la playa, el oído queda sumergido antes que la cámara.",
+  "error": "Comentarlo tras verla en un portátil sin indicarlo. Las condiciones de visionado forman parte de la crítica.",
+  "relacionados": [
+   "mezcla",
+   "sonido-fuera-de-campo",
+   "diseno-sonoro"
+  ],
+  "formas": [
+   "dolby atmos",
+   "atmos",
+   "sonido envolvente"
+  ]
+ },
+ {
+  "id": "animacion-estilizada",
+  "nombre": "Animación digital estilizada",
+  "ingles": "Stylised CG animation",
+  "categoria": "contemporaneo",
+  "nivel": "analisis",
+  "definicion": "Animación por ordenador que se aparta del realismo mediante tramas, líneas, cadencias reducidas o texturas de dibujo.",
+  "funcion": "Hace del estilo gráfico un instrumento narrativo. Puede asignar cadencias o técnicas distintas a cada personaje.",
+  "pelicula": "Spider-Man: Un nuevo universo (Bob Persichetti, Peter Ramsey y Rodney Rothman, 2018)",
+  "ejemplo": "Al principio, Miles se anima con menos poses por segundo que Peter en la misma escena. Su torpeza está en la cadencia, y se iguala cuando aprende a confiar en sí mismo.",
+  "error": "Describirla solo como «estética de cómic». Localiza qué rasgo gráfico cambia y en qué momento.",
+  "relacionados": [
+   "cgi",
+   "ritmo",
+   "paleta"
+  ],
+  "formas": [
+   "animacion en doses",
+   "animacion estilizada",
+   "animacion digital"
+  ]
+ },
+ {
+  "id": "video-vertical",
+  "nombre": "Vídeo vertical",
+  "ingles": "Vertical video",
+  "categoria": "contemporaneo",
+  "nivel": "analisis",
+  "definicion": "Imagen compuesta para una proporción más alta que ancha, como 9:16, propia del teléfono.",
+  "funcion": "Favorece el cuerpo entero, el rostro y la acumulación en altura. Reduce el contexto lateral y cambia el fuera de campo.",
+  "pelicula": "The Stunt Double (Damien Chazelle, 2020)",
+  "ejemplo": "El corto, rodado con iPhone, recorre géneros clásicos en encuadre vertical. Caídas, torres y escaleras aprovechan la altura que el formato panorámico suele desperdiciar.",
+  "error": "Despreciarlo como «mal encuadrado». La cuestión es si la composición responde a su proporción.",
+  "relacionados": [
+   "relacion-de-aspecto",
+   "cine-con-movil",
+   "encuadre"
+  ],
+  "formas": [
+   "formato vertical",
+   "pantalla vertical",
+   "9:16"
+  ]
+ },
+ {
+  "id": "imagen-generativa",
+  "nombre": "Imagen generativa (IA)",
+  "ingles": "Generative AI imagery",
+  "categoria": "contemporaneo",
+  "nivel": "autoria",
+  "definicion": "Imagen o sonido producidos por modelos entrenados con grandes conjuntos de obras, a partir de instrucciones o de material previo.",
+  "funcion": "Abre procedimientos nuevos y plantea preguntas sobre autoría, consentimiento, trabajo y origen de los datos.",
+  "pelicula": "Late Night with the Devil (Colin y Cameron Cairnes, 2023)",
+  "ejemplo": "Unas pocas cartelas generadas con IA en un falso programa de los setenta provocaron una discusión mayor que su tiempo en pantalla. La crítica tuvo que decidir si juzgaba el resultado, el proceso o ambos.",
+  "error": "Atribuir a la IA cualquier imagen extraña. Verifica el dato antes de escribirlo y separa argumento ético y estético.",
+  "relacionados": [
+   "cgi",
+   "autoria",
+   "efectos-visuales"
+  ],
+  "formas": [
+   "inteligencia artificial",
+   "ia generativa",
+   "imagen generada con ia"
+  ]
+ }
+]

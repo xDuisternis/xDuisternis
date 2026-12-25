@@ -1,0 +1,379 @@
+[
+ {
+  "id": "iluminacion-de-tres-puntos",
+  "nombre": "Iluminación de tres puntos",
+  "ingles": "Three-point lighting",
+  "categoria": "luz",
+  "nivel": "fundamentos",
+  "definicion": "Esquema básico formado por luz principal, relleno que suaviza las sombras y contraluz que separa la figura del fondo.",
+  "funcion": "Da volumen y legibilidad. Conocerlo permite detectar qué fuente se ha suprimido o exagerado y con qué efecto.",
+  "pelicula": "Casablanca (Michael Curtiz, 1942)",
+  "ejemplo": "Los primeros planos de Ilsa combinan una principal suave, relleno y contraluz que le ilumina el pelo y los ojos. El sistema de estudio fabrica el brillo del recuerdo que Rick no puede borrar.",
+  "error": "Describirla como una receta sin comentar la proporción entre luces. El contraste entre principal y relleno es lo que cambia el tono.",
+  "relacionados": [
+   "clave-alta",
+   "clave-baja",
+   "contraluz"
+  ],
+  "formas": [
+   "tres puntos",
+   "luz principal",
+   "luz de relleno",
+   "luz clave"
+  ]
+ },
+ {
+  "id": "clave-alta",
+  "nombre": "Clave alta",
+  "ingles": "High-key lighting",
+  "categoria": "luz",
+  "nivel": "fundamentos",
+  "definicion": "Iluminación con poco contraste entre luz principal y relleno, sombras suaves y predominio de tonos claros.",
+  "funcion": "Suele asociarse a comedia, musical o publicidad, porque favorece la visibilidad y la ligereza. Puede volverse inquietante si el contenido la contradice.",
+  "pelicula": "Midsommar (Ari Aster, 2019)",
+  "ejemplo": "El ritual sucede bajo un sol que casi no se pone, entre blancos y flores. El terror pierde la oscuridad que lo escondía: todo se ve y nadie puede alegar que no lo sabía.",
+  "error": "Creer que significa «mucha luz». Se refiere a la relación de contraste, no a la cantidad.",
+  "relacionados": [
+   "clave-baja",
+   "exposicion",
+   "tono"
+  ],
+  "formas": [
+   "high key"
+  ]
+ },
+ {
+  "id": "clave-baja",
+  "nombre": "Clave baja",
+  "ingles": "Low-key lighting",
+  "categoria": "luz",
+  "nivel": "fundamentos",
+  "definicion": "Iluminación de contraste alto en la que predominan las sombras y solo se destacan ciertas zonas.",
+  "funcion": "Oculta, selecciona y crea incertidumbre. Es característica del cine negro y del terror, aunque no exclusiva de ellos.",
+  "pelicula": "El padrino (Francis Ford Coppola, 1972)",
+  "ejemplo": "En el despacho de Vito Corleone, la luz cenital de Gordon Willis deja los ojos en sombra. El poder atiende peticiones sin permitir que se lea su intención.",
+  "error": "Escribir «imagen oscura» sin precisar qué se oculta. La sombra importa por lo que retiene.",
+  "relacionados": [
+   "clave-alta",
+   "claroscuro",
+   "luz-dura"
+  ],
+  "formas": [
+   "low key"
+  ]
+ },
+ {
+  "id": "claroscuro",
+  "nombre": "Claroscuro",
+  "ingles": "Chiaroscuro",
+  "categoria": "luz",
+  "nivel": "analisis",
+  "definicion": "Uso compositivo de un fuerte contraste entre luz y sombra para modelar volúmenes y dividir el espacio. El término procede de la pintura.",
+  "funcion": "Convierte la luz en dibujo y conflicto: separa zonas, parte rostros o crea formas autónomas.",
+  "pelicula": "La noche del cazador (Charles Laughton, 1955)",
+  "ejemplo": "El dormitorio donde muere Willa parece una capilla: un triángulo de luz recortado en la oscuridad. La forma religiosa rodea al falso predicador y muestra la fe convertida en trampa.",
+  "error": "Usarlo para cualquier imagen con sombras. Debe existir una composición basada en el contraste.",
+  "relacionados": [
+   "clave-baja",
+   "luz-dura",
+   "blanco-y-negro"
+  ],
+  "formas": [
+   "claroscuros"
+  ]
+ },
+ {
+  "id": "luz-dura",
+  "nombre": "Luz dura y luz suave",
+  "ingles": "Hard / soft light",
+  "categoria": "luz",
+  "nivel": "fundamentos",
+  "definicion": "Calidad de la luz según el borde de las sombras. Una fuente pequeña respecto al sujeto da sombras definidas; una grande o difundida, sombras graduales.",
+  "funcion": "La dura marca texturas y aristas; la suave envuelve y atenúa. Describen el tacto de la imagen, no su intensidad.",
+  "pelicula": "El tercer hombre (Carol Reed, 1949)",
+  "ejemplo": "Focos duros proyectan sombras gigantescas sobre los adoquines mojados de Viena. Un hombre pequeño puede generar una amenaza de varios pisos.",
+  "error": "Identificar dura con intensa y suave con débil. Se puede tener una luz suave muy potente.",
+  "relacionados": [
+   "clave-baja",
+   "claroscuro",
+   "luz-motivada"
+  ],
+  "formas": [
+   "luz dura",
+   "luz suave",
+   "luz difusa"
+  ]
+ },
+ {
+  "id": "contraluz",
+  "nombre": "Contraluz",
+  "ingles": "Backlight",
+  "categoria": "luz",
+  "nivel": "fundamentos",
+  "definicion": "Luz situada detrás del sujeto, dirigida hacia la cámara. Recorta el contorno y, sin relleno, reduce la figura a silueta.",
+  "funcion": "Separa del fondo, crea halo o anonimato y oculta el gesto. Puede glorificar o borrar.",
+  "pelicula": "E.T. el extraterrestre (Steven Spielberg, 1982)",
+  "ejemplo": "Los adultos que persiguen a E.T. aparecen durante buena parte de la película como siluetas con linternas. Sin rostro, el mundo adulto es una fuerza y no un grupo de personas.",
+  "error": "Comentar solo la belleza de la silueta. Explica qué información del rostro se pierde y a quién beneficia.",
+  "relacionados": [
+   "iluminacion-de-tres-puntos",
+   "luz-dura",
+   "exposicion"
+  ],
+  "formas": [
+   "silueta",
+   "siluetas",
+   "contraluces"
+  ]
+ },
+ {
+  "id": "luz-motivada",
+  "nombre": "Luz motivada",
+  "ingles": "Motivated lighting",
+  "categoria": "luz",
+  "nivel": "analisis",
+  "definicion": "Iluminación que parece proceder de una fuente justificada dentro de la escena —ventana, lámpara, fuego—, aunque se haya reforzado con equipos.",
+  "funcion": "Sostiene la credibilidad y permite dramatizar sin mostrar el artificio. La fuente elegida dirige también el espacio.",
+  "pelicula": "La joven de la perla (Peter Webber, 2003)",
+  "ejemplo": "El estudio de Vermeer se organiza en torno a una ventana lateral. La luz explica el oficio del pintor y acerca al espectador a la mirada que ordena la casa.",
+  "error": "Confundirla con luz natural. Puede ser completamente artificial mientras resulte coherente con una fuente.",
+  "relacionados": [
+   "luz-practica",
+   "luz-natural",
+   "espacio-escenico"
+  ],
+  "formas": [
+   "iluminacion motivada"
+  ]
+ },
+ {
+  "id": "luz-practica",
+  "nombre": "Luz práctica",
+  "ingles": "Practical light",
+  "categoria": "luz",
+  "nivel": "analisis",
+  "definicion": "Fuente luminosa que se ve en el encuadre y forma parte del decorado: lámparas, velas, pantallas, neones.",
+  "funcion": "Ancla la luz en el mundo de la historia y permite que los personajes la manipulen. Crea zonas de intimidad o de peligro.",
+  "pelicula": "Barry Lyndon (Stanley Kubrick, 1975)",
+  "ejemplo": "Varias escenas nocturnas se rodaron a la luz de velas con objetivos Zeiss f/0,7 desarrollados para la NASA. La escasa profundidad de campo obliga a los actores a una quietud que se confunde con la etiqueta social.",
+  "error": "Citar el dato de los objetivos y no pasar de ahí. La anécdota técnica vale si explica el efecto en los cuerpos.",
+  "relacionados": [
+   "luz-motivada",
+   "luz-natural",
+   "profundidad-de-campo"
+  ],
+  "formas": [
+   "luces practicas",
+   "fuente visible"
+  ]
+ },
+ {
+  "id": "luz-natural",
+  "nombre": "Luz natural y hora mágica",
+  "ingles": "Natural light / magic hour",
+  "categoria": "luz",
+  "nivel": "analisis",
+  "definicion": "Uso de la luz disponible del sol o del cielo. La llamada hora mágica es el breve periodo de luz suave cercano al amanecer o al ocaso.",
+  "funcion": "Somete la imagen al clima y al tiempo, y da a la escena un carácter irrepetible. Limita las horas de rodaje y el movimiento.",
+  "pelicula": "Días del cielo (Terrence Malick, 1978)",
+  "ejemplo": "Néstor Almendros rodó gran parte de los exteriores en los minutos posteriores a la puesta de sol. La belleza sin sombras duras hace que el paraíso parezca a punto de acabarse.",
+  "error": "Suponer que natural equivale a espontáneo. Exige planificación, control de exposición y decisiones de etalonaje.",
+  "relacionados": [
+   "luz-motivada",
+   "exposicion",
+   "temperatura-de-color"
+  ],
+  "formas": [
+   "luz natural",
+   "hora magica",
+   "luz disponible"
+  ]
+ },
+ {
+  "id": "exposicion",
+  "nombre": "Exposición",
+  "ingles": "Exposure",
+  "categoria": "luz",
+  "nivel": "analisis",
+  "definicion": "Cantidad de luz que registra el soporte. La sobreexposición lleva las altas luces al blanco; la subexposición, las sombras al negro.",
+  "funcion": "Decide qué parte de la información se conserva y cuál se pierde. Un exceso puede sugerir deslumbramiento, memoria o agresión.",
+  "pelicula": "Una historia verdadera (David Lynch, 1999)",
+  "ejemplo": "Los campos de Iowa se mantienen luminosos y abiertos, y las noches junto al fuego se reducen a rostros. Las confesiones más graves ocurren cuando casi todo lo demás ha dejado de verse.",
+  "error": "Considerarla solo correcta o incorrecta. Pregunta qué se ha decidido sacrificar.",
+  "relacionados": [
+   "clave-alta",
+   "clave-baja",
+   "contraluz"
+  ],
+  "formas": [
+   "sobreexposicion",
+   "subexposicion",
+   "sobreexpuesto",
+   "subexpuesto",
+   "quemado"
+  ]
+ },
+ {
+  "id": "temperatura-de-color",
+  "nombre": "Temperatura de color",
+  "ingles": "Color temperature",
+  "categoria": "luz",
+  "nivel": "analisis",
+  "definicion": "Medida en kelvin del tono de una fuente, del anaranjado de una vela o bombilla al azulado de un cielo nublado. El balance de blancos fija cuál se verá neutra.",
+  "funcion": "Permite oponer espacios u horas dentro de una misma imagen, y asociarlos a refugio, distancia o artificio.",
+  "pelicula": "Eyes Wide Shut (Stanley Kubrick, 1999)",
+  "ejemplo": "En el piso de los Harford, las lámparas anaranjadas chocan con un azul intenso que entra por las ventanas. Las dos temperaturas dividen el matrimonio entre lo hogareño y lo que lo amenaza desde fuera.",
+  "error": "Atribuir significados fijos («cálido es amor»). El contraste dentro de la película importa más que el tono aislado.",
+  "relacionados": [
+   "paleta",
+   "etalonaje",
+   "luz-practica"
+  ],
+  "formas": [
+   "luz calida",
+   "luz fria",
+   "tonos calidos",
+   "tonos frios"
+  ]
+ },
+ {
+  "id": "paleta",
+  "nombre": "Paleta cromática",
+  "ingles": "Color palette",
+  "categoria": "luz",
+  "nivel": "fundamentos",
+  "definicion": "Conjunto limitado de colores dominantes que unifica decorado, vestuario, luz y etalonaje.",
+  "funcion": "Da coherencia y hace significativa cualquier excepción. Sus cambios pueden seguir la evolución de un personaje o de un mundo.",
+  "pelicula": "Amélie (Jean-Pierre Jeunet, 2001)",
+  "ejemplo": "Verdes, rojos y amarillos saturados eliminan casi por completo los azules del París real. La ciudad se convierte en la versión que Amélie necesita para actuar.",
+  "error": "Enumerar colores sin relacionarlos. Busca qué queda excluido y cuándo aparece.",
+  "relacionados": [
+   "codigo-cromatico",
+   "saturacion",
+   "etalonaje",
+   "vestuario-y-atrezo"
+  ],
+  "formas": [
+   "paleta",
+   "gama cromatica",
+   "gama de color"
+  ]
+ },
+ {
+  "id": "codigo-cromatico",
+  "nombre": "Código cromático",
+  "ingles": "Colour coding",
+  "categoria": "luz",
+  "nivel": "analisis",
+  "definicion": "Asignación sistemática de colores a personajes, lugares, tiempos o ideas dentro de una película.",
+  "funcion": "Orienta y crea sentido por repetición. El código nace en la obra: no depende de un diccionario universal de colores.",
+  "pelicula": "Traffic (Steven Soderbergh, 2000)",
+  "ejemplo": "Las tramas se distinguen por el color: México es amarillento y áspero; la del juez, fría y azulada. El sistema orienta entre historias, y también merece discusión por el tópico visual que aplica a México.",
+  "error": "Recurrir a la psicología del color («rojo es pasión»). Primero demuestra dónde se repite y con qué se asocia.",
+  "relacionados": [
+   "paleta",
+   "motivo",
+   "etalonaje"
+  ],
+  "formas": [
+   "color simbolico",
+   "simbolismo del color",
+   "codigo de color"
+  ]
+ },
+ {
+  "id": "saturacion",
+  "nombre": "Saturación",
+  "ingles": "Saturation",
+  "categoria": "luz",
+  "nivel": "fundamentos",
+  "definicion": "Pureza o intensidad de un color respecto al gris de igual luminosidad.",
+  "funcion": "Una saturación alta intensifica y estiliza; una baja enfría, envejece o endurece. Su variación puede marcar cambios de mundo.",
+  "pelicula": "Suspiria (Dario Argento, 1977)",
+  "ejemplo": "Rojos, azules y verdes violentos inundan pasillos sin que ninguna lámpara los justifique. El color no describe el lugar: anuncia que las reglas realistas han dejado de proteger.",
+  "error": "Decir «colores vivos» sin aclarar si el efecto viene del decorado, de la luz o del tratamiento posterior.",
+  "relacionados": [
+   "paleta",
+   "etalonaje",
+   "luz-motivada"
+  ],
+  "formas": [
+   "saturado",
+   "saturada",
+   "saturados",
+   "saturadas",
+   "desaturado",
+   "desaturada",
+   "desaturacion"
+  ]
+ },
+ {
+  "id": "blanco-y-negro",
+  "nombre": "Blanco y negro",
+  "ingles": "Black and white",
+  "categoria": "luz",
+  "nivel": "fundamentos",
+  "definicion": "Imagen que reduce el color a una escala de grises. Hasta mediados del siglo XX fue la norma; después, sobre todo una elección.",
+  "funcion": "Destaca forma, textura y contraste, y puede situar la película en una tradición o a distancia del presente.",
+  "pelicula": "Toro salvaje (Martin Scorsese, 1980)",
+  "ejemplo": "El blanco y negro separa la película de otras cintas de boxeo de su época y vuelve la sangre una mancha oscura. Solo las películas caseras aparecen en color, como un recuerdo ajeno.",
+  "error": "Reducirlo a «homenaje al cine clásico» o a tristeza. Compara qué información elimina en cada escena.",
+  "relacionados": [
+   "claroscuro",
+   "grano",
+   "paleta"
+  ],
+  "formas": [
+   "monocromo",
+   "monocromatico"
+  ]
+ },
+ {
+  "id": "etalonaje",
+  "nombre": "Etalonaje",
+  "ingles": "Color grading",
+  "categoria": "luz",
+  "nivel": "fundamentos",
+  "definicion": "Ajuste final del color, el contraste y la luminosidad de los planos. Primero iguala el material y después establece un aspecto expresivo.",
+  "funcion": "Unifica la continuidad visual y define la atmósfera. Puede dirigir la mirada modificando solo una zona del cuadro.",
+  "pelicula": "O Brother! (Joel y Ethan Coen, 2000)",
+  "ejemplo": "Los verdes veraniegos de Misisipi se transformaron digitalmente en ocres y dorados secos. El paisaje adquiere el tono de una fotografía antigua y de una fábula contada muchas veces.",
+  "error": "Atribuir al etalonaje todo el color de la película. Decorado, vestuario, óptica y luz deciden mucho antes.",
+  "relacionados": [
+   "intermedio-digital",
+   "paleta",
+   "saturacion",
+   "temperatura-de-color"
+  ],
+  "formas": [
+   "color grading",
+   "correccion de color",
+   "gradacion de color",
+   "etalonado"
+  ]
+ },
+ {
+  "id": "grano",
+  "nombre": "Grano y textura",
+  "ingles": "Film grain / texture",
+  "categoria": "luz",
+  "nivel": "analisis",
+  "definicion": "Estructura visible de la imagen: partículas de la emulsión fotoquímica o ruido electrónico del sensor digital.",
+  "funcion": "Recuerda la materialidad del soporte y evoca épocas, urgencia o intimidad. También puede añadirse en posproducción.",
+  "pelicula": "Carol (Todd Haynes, 2015)",
+  "ejemplo": "Rodada en súper 16 mm, con ventanas empañadas y reflejos, la imagen conserva un grano perceptible. El deseo se percibe a través de una superficie que nunca es del todo transparente.",
+  "error": "Usarlo como garantía de autenticidad. Un grano añadido es tan artificioso como una imagen digital limpia.",
+  "relacionados": [
+   "blanco-y-negro",
+   "etalonaje",
+   "video-de-baja-definicion"
+  ],
+  "formas": [
+   "grano",
+   "textura",
+   "ruido digital",
+   "16 mm",
+   "super 8"
+  ]
+ }
+]

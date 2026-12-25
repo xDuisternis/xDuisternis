@@ -1,0 +1,479 @@
+[
+ {
+  "id": "montaje",
+  "nombre": "Montaje",
+  "ingles": "Editing",
+  "categoria": "montaje",
+  "nivel": "fundamentos",
+  "definicion": "Selección, orden y duración de los planos y de su relación con el sonido. No solo une fragmentos: crea vínculos de tiempo, espacio, causa e idea.",
+  "funcion": "Determina qué sabemos, cuándo y a qué velocidad. Entre dos planos puede aparecer un sentido que ninguno contiene por separado.",
+  "pelicula": "El acorazado Potemkin (Serguéi M. Eisenstein, 1925)",
+  "ejemplo": "En la escalera de Odesa, botas, rostros y escalones se repiten hasta dilatar la bajada más allá de su duración real. El tiempo de la masacre lo decide el montaje, no la escalera.",
+  "error": "Pensar que solo existe cuando se nota. Un montaje discreto también elige, omite y jerarquiza.",
+  "relacionados": [
+   "raccord",
+   "ritmo",
+   "elipsis",
+   "montaje-intelectual"
+  ],
+  "formas": [
+   "edicion",
+   "montador",
+   "montadora"
+  ]
+ },
+ {
+  "id": "raccord",
+  "nombre": "Raccord",
+  "ingles": "Continuity / match",
+  "categoria": "montaje",
+  "nivel": "fundamentos",
+  "definicion": "Correspondencia entre dos planos consecutivos en mirada, movimiento, posición, luz u objetos, que permite percibirlos como continuos.",
+  "funcion": "Hace fluida la acción y estable el espacio. Romperlo puede desorientar, comentar o recordar que hay una construcción.",
+  "pelicula": "Con la muerte en los talones (Alfred Hitchcock, 1959)",
+  "ejemplo": "En el ataque de la avioneta, las miradas de Thornhill enlazan carretera, campo y cielo. El raccord de mirada organiza una llanura vacía como un mapa de amenazas.",
+  "error": "Reducirlo a la caza de errores de atrezo. Un fallo de continuidad rara vez importa si la emoción y el espacio se sostienen.",
+  "relacionados": [
+   "montaje-en-continuidad",
+   "eje-de-180",
+   "corte-en-movimiento",
+   "salto-de-corte"
+  ],
+  "formas": [
+   "continuidad",
+   "racord",
+   "raccords"
+  ]
+ },
+ {
+  "id": "montaje-en-continuidad",
+  "nombre": "Montaje en continuidad",
+  "ingles": "Continuity editing",
+  "categoria": "montaje",
+  "nivel": "fundamentos",
+  "definicion": "Sistema de reglas (eje, raccords, plano de situación, plano y contraplano) que mantiene legibles el espacio y el tiempo de la escena. Se consolidó en el cine clásico de Hollywood.",
+  "funcion": "Subordina el corte a la acción y a la psicología para que la atención recaiga en el relato.",
+  "pelicula": "Casablanca (Michael Curtiz, 1942)",
+  "ejemplo": "En el café de Rick, planos de situación, miradas y contraplanos distribuyen decenas de personajes sin confusión. La claridad espacial permite seguir a la vez intriga, deseo y política.",
+  "error": "Llamarlo «montaje normal» o sin estilo. Es un estilo histórico con reglas concretas, que otras tradiciones cuestionan.",
+  "relacionados": [
+   "raccord",
+   "eje-de-180",
+   "plano-contraplano",
+   "continuidad-intensificada"
+  ],
+  "formas": [
+   "montaje invisible",
+   "montaje clasico",
+   "edicion en continuidad"
+  ]
+ },
+ {
+  "id": "eje-de-180",
+  "nombre": "Eje de 180 grados",
+  "ingles": "180-degree rule",
+  "categoria": "montaje",
+  "nivel": "fundamentos",
+  "definicion": "Línea imaginaria entre los personajes o a lo largo de la acción. Mantener la cámara a un lado conserva las direcciones de pantalla.",
+  "funcion": "Asegura que las miradas se crucen y que el espectador se oriente. Saltarlo altera las relaciones espaciales.",
+  "pelicula": "El resplandor (Stanley Kubrick, 1980)",
+  "ejemplo": "En el baño rojo, la cámara cruza el eje entre Jack y Grady e invierte sus posiciones. El salto acompaña el momento en que deja de estar claro quién sirve a quién.",
+  "error": "Marcar como error cualquier salto de eje. Primero comprueba si coincide con un giro de poder o de percepción.",
+  "relacionados": [
+   "raccord",
+   "plano-contraplano",
+   "montaje-en-continuidad"
+  ],
+  "formas": [
+   "salto de eje",
+   "ley del eje",
+   "eje de accion"
+  ]
+ },
+ {
+  "id": "plano-contraplano",
+  "nombre": "Plano y contraplano",
+  "ingles": "Shot/reverse shot",
+  "categoria": "montaje",
+  "nivel": "fundamentos",
+  "definicion": "Alternancia de encuadres opuestos, normalmente de dos personajes que se miran o conversan.",
+  "funcion": "Reparte la atención entre quien habla y quien escucha. La duración, la escala y la presencia del hombro ajeno indican quién domina.",
+  "pelicula": "Heat (Michael Mann, 1995)",
+  "ejemplo": "Policía y ladrón conversan en una cafetería en contraplanos por encima del hombro, de escala muy similar. El montaje los iguala, y la simetría dice lo que ambos tardan en admitir.",
+  "error": "Calificarlo de rutinario sin mirarlo. Fíjate en quién recibe el corte cuando calla.",
+  "relacionados": [
+   "eje-de-180",
+   "plano-de-reaccion",
+   "montaje-en-continuidad"
+  ],
+  "formas": [
+   "plano contraplano",
+   "contraplano",
+   "contraplanos",
+   "contracampo",
+   "campo contracampo"
+  ]
+ },
+ {
+  "id": "plano-de-situacion",
+  "nombre": "Plano de situación",
+  "ingles": "Establishing shot",
+  "categoria": "montaje",
+  "nivel": "fundamentos",
+  "definicion": "Plano, generalmente amplio, que presenta el lugar y la posición de los elementos al comienzo de una escena.",
+  "funcion": "Orienta al espectador. Retrasarlo u omitirlo genera incertidumbre y obliga a reconstruir el espacio.",
+  "pelicula": "Seven (David Fincher, 1995)",
+  "ejemplo": "La ciudad nunca recibe nombre ni una vista que la identifique; llegamos a los escenarios por interiores oscuros y lluvia. La falta de situación convierte el crimen en un mal sin dirección postal.",
+  "error": "Mencionarlo como simple trámite. A menudo lo interesante es dónde se coloca o por qué falta.",
+  "relacionados": [
+   "gran-plano-general",
+   "montaje-en-continuidad"
+  ],
+  "formas": [
+   "plano de establecimiento",
+   "planos de situacion"
+  ]
+ },
+ {
+  "id": "corte-en-movimiento",
+  "nombre": "Corte en movimiento",
+  "ingles": "Match on action",
+  "categoria": "montaje",
+  "nivel": "fundamentos",
+  "definicion": "Cambio de plano en mitad de un gesto que continúa en el siguiente. El movimiento oculta la transición.",
+  "funcion": "Da fluidez y energía, y unifica puntos de vista distintos en una sola acción.",
+  "pelicula": "Los siete samuráis (Akira Kurosawa, 1954)",
+  "ejemplo": "Kurosawa cambia de escala mientras los jinetes y los defensores cruzan la lluvia. El impulso del gesto pasa de un plano a otro y la batalla conserva dirección en medio del barro.",
+  "error": "Confundirlo con el corte por analogía. Aquí continúa la misma acción; allí se comparan dos cosas diferentes.",
+  "relacionados": [
+   "raccord",
+   "corte-por-analogia",
+   "ritmo"
+  ],
+  "formas": [
+   "raccord de movimiento",
+   "cortes en movimiento"
+  ]
+ },
+ {
+  "id": "corte-por-analogia",
+  "nombre": "Corte por analogía",
+  "ingles": "Match cut / graphic match",
+  "categoria": "montaje",
+  "nivel": "analisis",
+  "definicion": "Unión de dos planos de contenido distinto mediante una semejanza de forma, movimiento o posición en el cuadro.",
+  "funcion": "Propone una comparación o condensa un gran salto de tiempo. La semejanza visual funciona como argumento.",
+  "pelicula": "2001: Una odisea del espacio (Stanley Kubrick, 1968)",
+  "ejemplo": "El hueso lanzado por el homínido se convierte por corte en un ingenio espacial. Millones de años quedan reducidos a una afirmación: la técnica nace como arma.",
+  "error": "Admirar la semejanza sin formular la idea. Pregunta qué se dice del primer plano al sustituirlo por el segundo.",
+  "relacionados": [
+   "elipsis",
+   "montaje-intelectual",
+   "corte-en-movimiento"
+  ],
+  "formas": [
+   "match cut",
+   "raccord formal",
+   "raccord grafico"
+  ]
+ },
+ {
+  "id": "salto-de-corte",
+  "nombre": "Corte de salto",
+  "ingles": "Jump cut",
+  "categoria": "montaje",
+  "nivel": "analisis",
+  "definicion": "Corte entre dos planos del mismo sujeto con encuadre muy parecido, que hace visible un salto de tiempo o de posición.",
+  "funcion": "Interrumpe la ilusión de continuidad y da nerviosismo, ironía o abreviación. Hace consciente al espectador de la manipulación.",
+  "pelicula": "Al final de la escapada (Jean-Luc Godard, 1960)",
+  "ejemplo": "Mientras Patricia viaja en el coche, los cortes mantienen su nuca y cambian de golpe la calle. La frase de Michel sigue; la imagen tropieza y le resta seriedad.",
+  "error": "Llamar así a cualquier corte brusco. Se necesita el mismo sujeto y un encuadre semejante.",
+  "relacionados": [
+   "raccord",
+   "elipsis",
+   "ritmo"
+  ],
+  "formas": [
+   "jump cut",
+   "jump cuts",
+   "cortes de salto"
+  ]
+ },
+ {
+  "id": "elipsis",
+  "nombre": "Elipsis",
+  "ingles": "Ellipsis",
+  "categoria": "montaje",
+  "nivel": "fundamentos",
+  "definicion": "Omisión de un fragmento de tiempo de la historia. Puede ser breve y funcional o esconder un hecho decisivo.",
+  "funcion": "Acelera, selecciona y confía al espectador la reconstrucción. Lo omitido adquiere peso cuando la película hace notar el hueco.",
+  "pelicula": "Moonlight (Barry Jenkins, 2016)",
+  "ejemplo": "Entre las tres partes desaparecen años enteros; en uno de esos huecos sabemos que Juan ha muerto. La muerte del padre sustituto llega como dato, igual que muchas pérdidas llegan a un niño.",
+  "error": "Confundirla con el fuera de campo. La elipsis suprime tiempo; el fuera de campo oculta espacio.",
+  "relacionados": [
+   "fuera-de-campo",
+   "historia-y-relato",
+   "encadenado",
+   "corte-por-analogia"
+  ],
+  "formas": [
+   "eliptico",
+   "eliptica",
+   "salto temporal"
+  ]
+ },
+ {
+  "id": "montaje-paralelo",
+  "nombre": "Montaje paralelo",
+  "ingles": "Parallel editing",
+  "categoria": "montaje",
+  "nivel": "analisis",
+  "definicion": "Alternancia de líneas de acción que no necesitan ser simultáneas y que se ponen en relación por semejanza, contraste o idea.",
+  "funcion": "Construye una comparación. El vínculo entre las líneas lo aporta el montaje, no la trama.",
+  "pelicula": "El padrino (Francis Ford Coppola, 1972)",
+  "ejemplo": "Michael renuncia a Satanás en el bautizo mientras sus hombres ejecutan a los rivales. Las palabras del rito caen sobre los asesinatos y convierten la ceremonia en su contrario.",
+  "error": "Emplearlo como sinónimo de montaje alterno. Pregunta si las líneas van a encontrarse (alterno) o si se comparan (paralelo). Hay casos, como este, que hacen ambas cosas.",
+  "relacionados": [
+   "montaje-alterno",
+   "montaje-intelectual",
+   "puente-sonoro"
+  ],
+  "formas": [
+   "montaje en paralelo"
+  ]
+ },
+ {
+  "id": "montaje-alterno",
+  "nombre": "Montaje alterno",
+  "ingles": "Cross-cutting",
+  "categoria": "montaje",
+  "nivel": "analisis",
+  "definicion": "Alternancia entre acciones simultáneas en lugares distintos que suelen converger.",
+  "funcion": "Genera suspense al repartir información y aplazar el encuentro. Permite dilatar o comprimir el tiempo.",
+  "pelicula": "El silencio de los corderos (Jonathan Demme, 1991)",
+  "ejemplo": "El asalto policial a una casa se alterna con el timbre que suena en el sótano de Buffalo Bill. Creemos que son el mismo lugar hasta que se abren dos puertas distintas.",
+  "error": "Suponer que garantiza la simultaneidad. Demme aprovecha esa expectativa para engañarnos.",
+  "relacionados": [
+   "montaje-paralelo",
+   "suspense",
+   "ironia-dramatica"
+  ],
+  "formas": [
+   "cross cutting",
+   "montaje alternado",
+   "acciones simultaneas"
+  ]
+ },
+ {
+  "id": "efecto-kuleshov",
+  "nombre": "Efecto Kuleshov",
+  "ingles": "Kuleshov effect",
+  "categoria": "montaje",
+  "nivel": "analisis",
+  "definicion": "Fenómeno por el cual el espectador atribuye a un mismo rostro emociones distintas según el plano con el que se combine. Toma su nombre de los experimentos de Lev Kuleshov.",
+  "funcion": "Demuestra que la interpretación depende también del montaje. Es la base del esquema mirada, objeto y reacción.",
+  "pelicula": "La ventana indiscreta (Alfred Hitchcock, 1954)",
+  "ejemplo": "El rostro contenido de James Stewart parece divertido, inquieto o melancólico según la ventana que acabamos de ver. Buena parte de la actuación ocurre en el corte.",
+  "error": "Citarlo como prueba de que el actor no importa. Muestra que el sentido es relacional, no que el gesto sea indiferente.",
+  "relacionados": [
+   "plano-de-reaccion",
+   "plano-subjetivo",
+   "montaje"
+  ],
+  "formas": [
+   "kulechov"
+  ]
+ },
+ {
+  "id": "montaje-intelectual",
+  "nombre": "Montaje intelectual",
+  "ingles": "Intellectual montage",
+  "categoria": "montaje",
+  "nivel": "autoria",
+  "definicion": "Concepto de Eisenstein: choque de planos sin continuidad narrativa cuyo contraste produce una idea abstracta.",
+  "funcion": "Argumenta con imágenes. Exige que el espectador deduzca el concepto que une elementos dispares.",
+  "pelicula": "Octubre (Serguéi M. Eisenstein y Grigori Aleksándrov, 1928)",
+  "ejemplo": "Kerenski sube las escaleras del palacio y se le compara con un pavo real mecánico. Nadie en la escena ve el ave: es un juicio político hecho con un corte.",
+  "error": "Aplicarlo a toda secuencia de montaje rápido. La velocidad no lo define; lo define la idea que nace del choque.",
+  "relacionados": [
+   "montaje",
+   "corte-por-analogia",
+   "montaje-paralelo"
+  ],
+  "formas": [
+   "montaje de ideas",
+   "montaje dialectico",
+   "montaje de atracciones"
+  ]
+ },
+ {
+  "id": "encadenado",
+  "nombre": "Encadenado",
+  "ingles": "Dissolve",
+  "categoria": "montaje",
+  "nivel": "fundamentos",
+  "definicion": "Transición en la que una imagen desaparece mientras aparece la siguiente, con un breve tramo de superposición.",
+  "funcion": "Suaviza el paso del tiempo o de lugar y puede sugerir memoria o asociación. Durante la superposición ambas imágenes significan juntas.",
+  "pelicula": "Psicosis (Alfred Hitchcock, 1960)",
+  "ejemplo": "Al final, el rostro de Norman se funde con el cráneo de su madre y con el coche que sale del pantano. Tres imágenes resumen quién habla, quién ha muerto y qué se ocultaba.",
+  "error": "Decir que siempre indica paso del tiempo. En el cine clásico es frecuente, pero la superposición también puede ser metafórica.",
+  "relacionados": [
+   "fundido-a-negro",
+   "elipsis",
+   "corte-por-analogia"
+  ],
+  "formas": [
+   "fundido encadenado",
+   "encadenados",
+   "sobreimpresion",
+   "disolvencia"
+  ]
+ },
+ {
+  "id": "fundido-a-negro",
+  "nombre": "Fundido a negro",
+  "ingles": "Fade to black",
+  "categoria": "montaje",
+  "nivel": "fundamentos",
+  "definicion": "Oscurecimiento progresivo de la imagen hasta el negro. Suele ir seguido de una apertura o del final.",
+  "funcion": "Separa bloques con una pausa. Es una puntuación más fuerte que el corte o el encadenado.",
+  "pelicula": "Extraños en el paraíso (Jim Jarmusch, 1984)",
+  "ejemplo": "Cada escena es una toma única separada de la siguiente por un tramo en negro. El vacío entre viñetas tiene el mismo peso que la acción y marca el humor de la espera.",
+  "error": "Pasarlo por alto. Pregunta qué bloque termina y cuánto dura el negro.",
+  "relacionados": [
+   "encadenado",
+   "elipsis",
+   "ritmo"
+  ],
+  "formas": [
+   "fundidos a negro",
+   "fundido"
+  ]
+ },
+ {
+  "id": "secuencia-de-montaje",
+  "nombre": "Secuencia de montaje",
+  "ingles": "Montage sequence",
+  "categoria": "montaje",
+  "nivel": "fundamentos",
+  "definicion": "Serie de planos breves que condensa un proceso o un periodo largo, a menudo con música continua.",
+  "funcion": "Resume, acumula y muestra una transformación sin dramatizar cada paso.",
+  "pelicula": "Up (Pete Docter, 2009)",
+  "ejemplo": "La vida de Carl y Ellie se resume sin diálogos, con objetos y rituales que regresan alterados. La repetición de la corbata y de la colina hace medible el tiempo compartido.",
+  "error": "Confundir «montage» en inglés con «montaje» en español. El primero nombra este resumen; el segundo, toda la edición.",
+  "relacionados": [
+   "elipsis",
+   "musica-extradiegetica",
+   "motivo"
+  ],
+  "formas": [
+   "montage"
+  ]
+ },
+ {
+  "id": "duracion-media-de-plano",
+  "nombre": "Duración media de plano",
+  "ingles": "Average shot length (ASL)",
+  "categoria": "montaje",
+  "nivel": "analisis",
+  "definicion": "Cociente entre la duración de una película y su número de planos. Es una medida estadística útil para comparar obras, épocas y cineastas.",
+  "funcion": "Aporta un dato verificable sobre el estilo. No sustituye a la observación de cómo se reparten los planos.",
+  "pelicula": "Armonías de Werckmeister (Béla Tarr y Ágnes Hranitzky, 2000)",
+  "ejemplo": "Sus cerca de 145 minutos se componen de unos cuarenta planos. La cifra explica una experiencia: cada corte llega como un cambio de estado, no como una transición.",
+  "error": "Deducir de la media que la película es «lenta» o «rápida». Una media puede esconder planos larguísimos junto a ráfagas de montaje.",
+  "relacionados": [
+   "ritmo",
+   "toma-larga",
+   "continuidad-intensificada"
+  ],
+  "formas": [
+   "duracion media",
+   "asl"
+  ]
+ },
+ {
+  "id": "ritmo",
+  "nombre": "Ritmo",
+  "ingles": "Pacing / rhythm",
+  "categoria": "montaje",
+  "nivel": "analisis",
+  "definicion": "Organización perceptible del tiempo mediante la duración de los planos, el movimiento interno, el sonido, la densidad de información y el contraste entre escenas.",
+  "funcion": "Crea expectativas y las altera. Una película puede cortar muy deprisa y resultar monótona, o sostener planos largos con enorme tensión.",
+  "pelicula": "Whiplash (Damien Chazelle, 2014)",
+  "ejemplo": "En el concierto final, los cortes pasan de instrumentos a miradas y siguen los acentos de la batería. El montaje convierte una actuación en un duelo que cambia de dueño.",
+  "error": "Escribir «ritmo lento» como defecto o «ritmo ágil» como virtud. Di qué tensión se acumula o se pierde, y dónde.",
+  "relacionados": [
+   "duracion-media-de-plano",
+   "montaje",
+   "tiempo-muerto",
+   "tension-dramatica"
+  ],
+  "formas": [
+   "ritmico",
+   "ritmica",
+   "cadencia"
+  ]
+ },
+ {
+  "id": "plano-de-reaccion",
+  "nombre": "Plano de reacción",
+  "ingles": "Reaction shot",
+  "categoria": "montaje",
+  "nivel": "fundamentos",
+  "definicion": "Plano de un personaje que responde a algo que ha visto, oído o comprendido.",
+  "funcion": "Dirige la valoración de los hechos y distribuye la empatía. Elegir a quién se muestra es elegir desde dónde se siente la escena.",
+  "pelicula": "E.T. el extraterrestre (Steven Spielberg, 1982)",
+  "ejemplo": "Spielberg muestra a menudo el asombro de los niños antes que su causa. La cara se convierte en promesa, y la espera agranda lo que aún no vemos.",
+  "error": "Ignorarlo por parecer secundario. Con frecuencia el corte a quien escucha contiene el verdadero juicio de la escena.",
+  "relacionados": [
+   "efecto-kuleshov",
+   "plano-contraplano",
+   "primer-plano"
+  ],
+  "formas": [
+   "planos de reaccion",
+   "contraplano de reaccion"
+  ]
+ },
+ {
+  "id": "inserto",
+  "nombre": "Inserto",
+  "ingles": "Insert / cutaway",
+  "categoria": "montaje",
+  "nivel": "fundamentos",
+  "definicion": "Plano breve de un detalle o elemento que se intercala en la acción principal. Si muestra algo ajeno a la acción inmediata suele llamarse plano recurso.",
+  "funcion": "Aporta información precisa, crea un indicio o permite comprimir el tiempo.",
+  "pelicula": "El hombre que sabía demasiado (Alfred Hitchcock, 1956)",
+  "ejemplo": "En el Albert Hall, insertos de la partitura y de los platillos nos enseñan en qué nota se disparará. Sabemos leer una cuenta atrás que el público de la sala desconoce.",
+  "error": "Tratarlo como relleno. Pregunta qué sabe el espectador después del inserto que antes ignoraba.",
+  "relacionados": [
+   "primerisimo-primer-plano",
+   "plantar-y-recoger",
+   "suspense"
+  ],
+  "formas": [
+   "insertos",
+   "plano recurso"
+  ]
+ },
+ {
+  "id": "continuidad-intensificada",
+  "nombre": "Continuidad intensificada",
+  "ingles": "Intensified continuity",
+  "categoria": "montaje",
+  "nivel": "autoria",
+  "definicion": "Término de David Bordwell para el estilo dominante del cine comercial desde los años sesenta: cortes más rápidos, focales extremas, encuadres más cerrados y cámara muy móvil, sin abandonar las reglas de continuidad.",
+  "funcion": "Aumenta la energía de cada momento y concentra el drama en los rostros. A cambio, reduce el papel del cuerpo y del espacio.",
+  "pelicula": "El caso Bourne: El ultimátum (Paul Greengrass, 2007)",
+  "ejemplo": "En la estación de Waterloo, planos muy breves, teleobjetivos y cámara nerviosa siguen a varios vigilantes. El espacio se entiende gracias a miradas e instrucciones, aunque ningún plano lo muestre entero.",
+  "error": "Oponerla al cine clásico como una ruptura total. Es una intensificación de sus principios, no su negación.",
+  "relacionados": [
+   "montaje-en-continuidad",
+   "duracion-media-de-plano",
+   "camara-en-mano"
+  ],
+  "formas": [
+   "continuidad intensificada"
+  ]
+ }
+]

@@ -1,0 +1,577 @@
+[
+ {
+  "id": "historia-y-relato",
+  "nombre": "Historia y relato",
+  "ingles": "Story and plot (fabula / syuzhet)",
+  "categoria": "narrativa",
+  "nivel": "fundamentos",
+  "definicion": "La historia es la cadena de hechos en su orden causal y cronológico; el relato es la forma en que la película los selecciona, ordena y presenta.",
+  "funcion": "La distancia entre ambos produce curiosidad, sorpresa o reinterpretación. Permite analizar la construcción sin limitarse a resumir.",
+  "pelicula": "Memento (Christopher Nolan, 2000)",
+  "ejemplo": "Las escenas en color avanzan hacia atrás y se cruzan con otras en blanco y negro que van hacia delante. Llegamos a cada escena sin saber qué la precede, igual que Leonard.",
+  "error": "Resumir el argumento creyendo que se analiza el relato. Pregunta por qué la información llega en ese orden.",
+  "relacionados": [
+   "elipsis",
+   "flashback",
+   "focalizacion"
+  ],
+  "formas": [
+   "fabula",
+   "syuzhet",
+   "orden cronologico",
+   "trama"
+  ]
+ },
+ {
+  "id": "focalizacion",
+  "nombre": "Focalización",
+  "ingles": "Focalization",
+  "categoria": "narrativa",
+  "nivel": "analisis",
+  "definicion": "Relación entre lo que sabe el relato y lo que sabe un personaje. Puede limitarse a su saber, superarlo o quedarse por debajo.",
+  "funcion": "Distribuye la información y regula intriga, empatía y juicio. No depende de que la cámara ocupe sus ojos.",
+  "pelicula": "La semilla del diablo (Roman Polanski, 1968)",
+  "ejemplo": "Rosemary está presente en casi todas las escenas y sabemos poco más que ella. Dudamos de si hay conspiración o paranoia porque la película no nos concede una posición segura.",
+  "error": "Confundirla con el plano subjetivo. Se puede estar focalizado en alguien al que siempre vemos desde fuera.",
+  "relacionados": [
+   "plano-subjetivo",
+   "ironia-dramatica",
+   "narrador-no-fiable",
+   "punto-de-escucha"
+  ],
+  "formas": [
+   "focalizado",
+   "focalizada",
+   "punto de vista narrativo",
+   "filtro narrativo"
+  ]
+ },
+ {
+  "id": "narrador-no-fiable",
+  "nombre": "Narrador no fiable",
+  "ingles": "Unreliable narrator",
+  "categoria": "narrativa",
+  "nivel": "analisis",
+  "definicion": "Instancia narradora cuya versión resulta falsa, parcial o incompatible con otras pruebas de la película.",
+  "funcion": "Convierte la credibilidad en asunto y pide revisar lo visto. Funciona mejor cuando hay indicios previos.",
+  "pelicula": "Rashomon (Akira Kurosawa, 1950)",
+  "ejemplo": "Varios testigos relatan el mismo crimen y cada versión favorece a quien habla. La cámara muestra todas con la misma convicción, así que la imagen deja de ser garantía.",
+  "error": "Limitarse a celebrar el giro. Examina qué señales lo preparaban y qué cambia en una segunda visión.",
+  "relacionados": [
+   "voz-en-off",
+   "focalizacion",
+   "flashback"
+  ],
+  "formas": [
+   "narrador poco fiable",
+   "narracion no fiable"
+  ]
+ },
+ {
+  "id": "flashback",
+  "nombre": "Flashback",
+  "ingles": "Flashback",
+  "categoria": "narrativa",
+  "nivel": "fundamentos",
+  "definicion": "Interrupción del orden cronológico para mostrar un hecho anterior al presente del relato.",
+  "funcion": "Explica, contradice o pone en tensión el presente. Su sentido depende de quién recuerda y de cuándo se inserta.",
+  "pelicula": "Manchester frente al mar (Kenneth Lonergan, 2016)",
+  "ejemplo": "Los recuerdos de Lee irrumpen sin aviso visual mientras escucha la lectura del testamento. El pasado no se consulta: asalta en el momento en que se le pide volver a hacerse cargo de alguien.",
+  "error": "Tratarlo como aclaración inocente. Pregunta por qué se nos oculta hasta ese punto.",
+  "relacionados": [
+   "historia-y-relato",
+   "elipsis",
+   "encadenado"
+  ],
+  "formas": [
+   "flashbacks",
+   "analepsis",
+   "salto atras"
+  ]
+ },
+ {
+  "id": "in-medias-res",
+  "nombre": "In medias res",
+  "ingles": "In medias res",
+  "categoria": "narrativa",
+  "nivel": "fundamentos",
+  "definicion": "Comienzo del relato con la acción ya en marcha, que aplaza la explicación de los antecedentes.",
+  "funcion": "Genera preguntas y obliga a deducir relaciones. Sitúa al espectador en desventaja productiva.",
+  "pelicula": "Mad Max: Furia en la carretera (George Miller, 2015)",
+  "ejemplo": "Max es perseguido, capturado y marcado en los primeros minutos; las reglas de la Ciudadela se deducen por lo que hace la gente. El mundo se explica en marcha.",
+  "error": "Aplicarlo a cualquier inicio con acción. Debe haber antecedentes relevantes que se omiten y se recuperan.",
+  "relacionados": [
+   "historia-y-relato",
+   "incidente-desencadenante",
+   "elipsis"
+  ],
+  "formas": [
+   "comienzo in medias res"
+  ]
+ },
+ {
+  "id": "conflicto",
+  "nombre": "Conflicto dramático",
+  "ingles": "Dramatic conflict",
+  "categoria": "narrativa",
+  "nivel": "fundamentos",
+  "definicion": "Oposición entre lo que un personaje quiere o necesita y aquello que lo impide: otra persona, una institución, el entorno o él mismo.",
+  "funcion": "Genera acción y obliga a elegir. Las elecciones revelan carácter mejor que las declaraciones.",
+  "pelicula": "Nader y Simin, una separación (Asghar Farhadi, 2011)",
+  "ejemplo": "Cada personaje tiene una razón comprensible para mentir o callar. El conflicto no enfrenta a buenos y malos, sino obligaciones que no caben juntas.",
+  "error": "Identificarlo solo con peleas o discusiones. Una escena cortés puede contener un conflicto feroz.",
+  "relacionados": [
+   "incidente-desencadenante",
+   "arco-de-personaje",
+   "subtexto"
+  ],
+  "formas": [
+   "conflicto",
+   "conflictos",
+   "antagonista"
+  ]
+ },
+ {
+  "id": "incidente-desencadenante",
+  "nombre": "Incidente desencadenante",
+  "ingles": "Inciting incident",
+  "categoria": "narrativa",
+  "nivel": "fundamentos",
+  "definicion": "Hecho que altera la situación inicial y plantea la pregunta que el relato deberá resolver.",
+  "funcion": "Pone en marcha la acción y fija una expectativa. Permite medir si el desarrollo cumple, desvía o traiciona el planteamiento.",
+  "pelicula": "Ladrón de bicicletas (Vittorio De Sica, 1948)",
+  "ejemplo": "A Antonio le roban la bicicleta el primer día del trabajo que depende de ella. Un hecho minúsculo para la ciudad es suficiente para poner en juego toda una familia.",
+  "error": "Buscarlo en un minuto exacto como si fuera obligatorio. Importa su efecto, no su posición en el reloj.",
+  "relacionados": [
+   "tres-actos",
+   "punto-de-giro",
+   "conflicto"
+  ],
+  "formas": [
+   "detonante"
+  ]
+ },
+ {
+  "id": "tres-actos",
+  "nombre": "Estructura en tres actos",
+  "ingles": "Three-act structure",
+  "categoria": "narrativa",
+  "nivel": "fundamentos",
+  "definicion": "Modelo de organización en planteamiento, confrontación y resolución, muy difundido en el guion comercial.",
+  "funcion": "Ofrece una referencia para describir la progresión dramática. No es una norma de calidad ni la única estructura.",
+  "pelicula": "Chinatown (Roman Polanski, 1974)",
+  "ejemplo": "El caso de infidelidad que abre el relato es falso y conduce a una trama de agua y poder. Cada paso agranda el crimen, y la resolución niega al detective toda reparación.",
+  "error": "Penalizar una película por no encajar en el esquema. Pregunta qué forma propone en su lugar.",
+  "relacionados": [
+   "punto-de-giro",
+   "climax",
+   "incidente-desencadenante"
+  ],
+  "formas": [
+   "tres actos",
+   "primer acto",
+   "segundo acto",
+   "tercer acto",
+   "planteamiento nudo y desenlace"
+  ]
+ },
+ {
+  "id": "punto-de-giro",
+  "nombre": "Punto de giro",
+  "ingles": "Plot point / turning point",
+  "categoria": "narrativa",
+  "nivel": "fundamentos",
+  "definicion": "Acontecimiento o descubrimiento que cambia la dirección de la acción o el sentido de lo anterior.",
+  "funcion": "Renueva el conflicto y obliga a tomar otra decisión. Un buen giro reorganiza lo que ya sabíamos, no solo sorprende.",
+  "pelicula": "Parásitos (Bong Joon-ho, 2019)",
+  "ejemplo": "La antigua ama de llaves llama al timbre bajo la lluvia y revela un segundo sótano. La comedia de infiltrados se transforma: la lucha pasa a ser entre quienes están abajo.",
+  "error": "Valorarlo solo por ser imprevisible. Comprueba qué preguntas nuevas abre.",
+  "relacionados": [
+   "tres-actos",
+   "plantar-y-recoger",
+   "climax"
+  ],
+  "formas": [
+   "puntos de giro",
+   "giro de guion",
+   "giros",
+   "giro argumental"
+  ]
+ },
+ {
+  "id": "climax",
+  "nombre": "Clímax",
+  "ingles": "Climax",
+  "categoria": "narrativa",
+  "nivel": "fundamentos",
+  "definicion": "Momento de máxima confrontación en el que se decide el conflicto principal.",
+  "funcion": "Pone a prueba al personaje y concreta el sentido de la obra. Puede ser ruidoso o casi imperceptible.",
+  "pelicula": "Solo ante el peligro (Fred Zinnemann, 1952)",
+  "ejemplo": "Tras contar los minutos hasta la llegada del tren, el duelo es breve y Kane lo afronta en una calle vacía. Lo importante ya se ha decidido: nadie ha querido acompañarlo.",
+  "error": "Confundirlo con la escena más espectacular. Es la que resuelve la pregunta dramática.",
+  "relacionados": [
+   "punto-de-giro",
+   "tres-actos",
+   "final-abierto",
+   "tension-dramatica"
+  ],
+  "formas": [
+   "climax"
+  ]
+ },
+ {
+  "id": "arco-de-personaje",
+  "nombre": "Arco de personaje",
+  "ingles": "Character arc",
+  "categoria": "narrativa",
+  "nivel": "fundamentos",
+  "definicion": "Transformación, o negativa a transformarse, de un personaje a través de sus decisiones a lo largo del relato.",
+  "funcion": "Une acción y tema. Un arco plano o negativo puede ser tan significativo como una mejora.",
+  "pelicula": "El padrino (Francis Ford Coppola, 1972)",
+  "ejemplo": "Michael pasa de explicar los métodos de su familia como algo ajeno a mentir a Kay sobre un asesinato. La puerta que se cierra al final certifica el cambio.",
+  "error": "Exigir que todo personaje «aprenda algo». Hay relatos construidos sobre la imposibilidad de cambiar.",
+  "relacionados": [
+   "conflicto",
+   "tema",
+   "subtexto"
+  ],
+  "formas": [
+   "arco dramatico",
+   "evolucion del personaje",
+   "arco"
+  ]
+ },
+ {
+  "id": "suspense",
+  "nombre": "Suspense",
+  "ingles": "Suspense",
+  "categoria": "narrativa",
+  "nivel": "fundamentos",
+  "definicion": "Tensión que surge cuando el espectador conoce una amenaza o una posibilidad y espera su resultado.",
+  "funcion": "Convierte el tiempo en experiencia. A diferencia de la sorpresa, se basa en dar información, no en ocultarla.",
+  "pelicula": "La soga (Alfred Hitchcock, 1948)",
+  "ejemplo": "Sabemos desde el principio que el cadáver está en el arcón donde se sirve la cena. Cuando la asistenta recoge los platos, cada gesto doméstico amenaza con descubrirlo.",
+  "error": "Usarlo como sinónimo de susto o de misterio. Pregunta quién sabe qué, y desde cuándo.",
+  "relacionados": [
+   "ironia-dramatica",
+   "montaje-alterno",
+   "tension-dramatica",
+   "macguffin"
+  ],
+  "formas": [
+   "suspenso"
+  ]
+ },
+ {
+  "id": "ironia-dramatica",
+  "nombre": "Ironía dramática",
+  "ingles": "Dramatic irony",
+  "categoria": "narrativa",
+  "nivel": "analisis",
+  "definicion": "Situación en la que el espectador sabe más que uno o varios personajes sobre lo que está ocurriendo.",
+  "funcion": "Da doble sentido a palabras y actos. Puede servir al suspense, a la comedia o a la tragedia.",
+  "pelicula": "Con faldas y a lo loco (Billy Wilder, 1959)",
+  "ejemplo": "Sugar confiesa a «Josephine» qué clase de hombre busca, sin saber que habla con uno. Él usará la confidencia para inventarse un millonario, y nosotros esperamos a que el engaño se vuelva contra él.",
+  "error": "Llamar ironía a cualquier coincidencia. Se requiere una diferencia de saber.",
+  "relacionados": [
+   "suspense",
+   "focalizacion",
+   "conflicto"
+  ],
+  "formas": [
+   "ironia tragica"
+  ]
+ },
+ {
+  "id": "macguffin",
+  "nombre": "MacGuffin",
+  "ingles": "MacGuffin",
+  "categoria": "narrativa",
+  "nivel": "fundamentos",
+  "definicion": "Objeto o secreto que moviliza a los personajes, pero cuya naturaleza concreta apenas importa al espectador. Hitchcock popularizó el término.",
+  "funcion": "Justifica la persecución y deja que lo esencial suceda en las relaciones.",
+  "pelicula": "Encadenados (Alfred Hitchcock, 1946)",
+  "ejemplo": "El uranio escondido en las botellas de vino pone en marcha la misión. Lo que nos importa es si Devlin admitirá que ama a la mujer a la que ha enviado a esa casa.",
+  "error": "Aplicarlo a todo objeto valioso. Si su contenido altera el tema o la decisión final, ya no es un MacGuffin.",
+  "relacionados": [
+   "suspense",
+   "conflicto",
+   "plantar-y-recoger"
+  ],
+  "formas": [
+   "mcguffin"
+  ]
+ },
+ {
+  "id": "plantar-y-recoger",
+  "nombre": "Plantar y recoger",
+  "ingles": "Setup and payoff",
+  "categoria": "narrativa",
+  "nivel": "fundamentos",
+  "definicion": "Técnica que introduce un elemento de forma discreta para que más tarde resulte decisivo.",
+  "funcion": "Da cohesión y hace que un desenlace parezca inesperado e inevitable a la vez.",
+  "pelicula": "Tiburón (Steven Spielberg, 1975)",
+  "ejemplo": "Las bombonas de aire se presentan como un peligro cuando Brody las derriba en el barco. Al final, una de ellas en la boca del tiburón permite la última oportunidad.",
+  "error": "Confundirla con pistas evidentes. La siembra eficaz tiene ya una función en su primera aparición.",
+  "relacionados": [
+   "inserto",
+   "punto-de-giro",
+   "motivo"
+  ],
+  "formas": [
+   "siembra y cosecha",
+   "plantar",
+   "setup",
+   "payoff"
+  ]
+ },
+ {
+  "id": "motivo",
+  "nombre": "Motivo visual o narrativo",
+  "ingles": "Motif",
+  "categoria": "narrativa",
+  "nivel": "fundamentos",
+  "definicion": "Elemento concreto —objeto, gesto, forma, frase, sonido— que se repite con variaciones a lo largo de la película.",
+  "funcion": "Crea estructura y acumula sentido. Las diferencias entre apariciones son más reveladoras que la repetición.",
+  "pelicula": "Vértigo (Alfred Hitchcock, 1958)",
+  "ejemplo": "La espiral aparece en los créditos, en el moño de Madeleine y en la escalera del campanario. Cada regreso acerca la obsesión de Scottie a un movimiento sin salida.",
+  "error": "Hacer un inventario de apariciones. Muestra qué ha cambiado la última vez.",
+  "relacionados": [
+   "leitmotiv",
+   "codigo-cromatico",
+   "plantar-y-recoger",
+   "tema"
+  ],
+  "formas": [
+   "motivo visual",
+   "motivos",
+   "motivo recurrente",
+   "motivo"
+  ]
+ },
+ {
+  "id": "tema",
+  "nombre": "Tema",
+  "ingles": "Theme",
+  "categoria": "narrativa",
+  "nivel": "fundamentos",
+  "definicion": "Cuestión que la película explora mediante personajes, forma y relato. Se formula mejor como tensión o pregunta que como palabra suelta.",
+  "funcion": "Permite unir decisiones dispersas en una lectura. Es resultado del análisis, no su punto de partida.",
+  "pelicula": "Blade Runner (Ridley Scott, 1982)",
+  "ejemplo": "Decir que trata de «la humanidad» es poco. La película pregunta si la memoria y el miedo a morir bastan para ser humano, y lo encarna en Roy cuando salva a su perseguidor.",
+  "error": "Confundir tema con argumento, o reducirlo a un sustantivo: «la soledad», «el amor».",
+  "relacionados": [
+   "subtexto",
+   "motivo",
+   "significado-sintomatico"
+  ],
+  "formas": [
+   "temas",
+   "tematica",
+   "tematico"
+  ]
+ },
+ {
+  "id": "subtexto",
+  "nombre": "Subtexto",
+  "ingles": "Subtext",
+  "categoria": "narrativa",
+  "nivel": "analisis",
+  "definicion": "Sentido que no se declara y que se deduce de la distancia entre lo que se dice y lo que se hace, se muestra o se calla.",
+  "funcion": "Da densidad a las escenas y participación al espectador. Necesita pruebas visibles o audibles.",
+  "pelicula": "Lo que queda del día (James Ivory, 1993)",
+  "ejemplo": "Miss Kenton intenta quitarle a Stevens el libro que lee y descubre una novela sentimental. Hablan de vocabulario; los dedos que ella va separando dicen lo que ninguno admite.",
+  "error": "Llamar subtexto a lo que uno imagina. Si no puedes señalar el gesto, la pausa o el encuadre, es una proyección.",
+  "relacionados": [
+   "bloqueo",
+   "tema",
+   "significado-sintomatico",
+   "registro-interpretativo"
+  ],
+  "formas": [
+   "subtextos",
+   "sentido implicito"
+  ]
+ },
+ {
+  "id": "significado-sintomatico",
+  "nombre": "Significado sintomático",
+  "ingles": "Symptomatic meaning",
+  "categoria": "narrativa",
+  "nivel": "autoria",
+  "definicion": "Sentido que la película revela sin proponérselo sobre los valores, miedos o contradicciones de su época y su sociedad.",
+  "funcion": "Abre la lectura histórica e ideológica. Complementa los niveles referencial, explícito e implícito distinguidos por Bordwell.",
+  "pelicula": "La invasión de los ladrones de cuerpos (Don Siegel, 1956)",
+  "ejemplo": "Los vecinos sustituidos por copias sin emoción se han leído como miedo al comunismo y también como miedo al conformismo estadounidense. Que admita ambas lecturas es el síntoma.",
+  "error": "Presentar la lectura ideológica como mensaje secreto del director. El síntoma no requiere intención.",
+  "relacionados": [
+   "subtexto",
+   "tema",
+   "genero",
+   "autoria"
+  ],
+  "formas": [
+   "lectura sintomatica",
+   "lectura ideologica",
+   "ideologia",
+   "ideologico",
+   "ideologica"
+  ]
+ },
+ {
+  "id": "tension-dramatica",
+  "nombre": "Tensión dramática",
+  "ingles": "Dramatic tension",
+  "categoria": "narrativa",
+  "nivel": "fundamentos",
+  "definicion": "Expectativa sostenida por una pregunta sin responder, un deseo obstaculizado o una amenaza.",
+  "funcion": "Mantiene la atención y da forma al ritmo. Puede crecer mientras apenas sucede nada visible.",
+  "pelicula": "No es país para viejos (Joel y Ethan Coen, 2007)",
+  "ejemplo": "En la gasolinera, Chigurh pide al dueño que elija cara o cruz sin decirle qué se juega. La escena casi carece de música; el envoltorio que se despliega sobre el mostrador basta para medir el peligro.",
+  "error": "Afirmar que «hay tensión» sin localizar la pregunta que la produce.",
+  "relacionados": [
+   "suspense",
+   "ritmo",
+   "silencio",
+   "conflicto"
+  ],
+  "formas": [
+   "tension",
+   "tension narrativa"
+  ]
+ },
+ {
+  "id": "tiempo-muerto",
+  "nombre": "Tiempo muerto",
+  "ingles": "Dead time / temps mort",
+  "categoria": "narrativa",
+  "nivel": "autoria",
+  "definicion": "Tramo en el que la acción principal parece detenida y la cámara permanece en gestos, esperas o espacios sin función causal evidente.",
+  "funcion": "Da peso a la duración y al entorno, y desplaza el interés de lo que ocurre a cómo se vive.",
+  "pelicula": "La aventura (Michelangelo Antonioni, 1960)",
+  "ejemplo": "Una mujer desaparece en una isla y la búsqueda se diluye en paseos y silencios. El relato olvida a Anna al mismo tiempo que sus amigos, y ahí está el escándalo.",
+  "error": "Declarar que «no pasa nada». Describe qué ocurre con el tiempo, el espacio o la atención.",
+  "relacionados": [
+   "toma-larga",
+   "ritmo",
+   "aire"
+  ],
+  "formas": [
+   "tiempos muertos"
+  ]
+ },
+ {
+  "id": "final-abierto",
+  "nombre": "Final abierto",
+  "ingles": "Open ending",
+  "categoria": "narrativa",
+  "nivel": "fundamentos",
+  "definicion": "Conclusión que deja sin resolver una pregunta central o admite varias interpretaciones sostenibles.",
+  "funcion": "Prolonga la implicación del espectador y puede expresar que el problema carece de cierre.",
+  "pelicula": "Los cuatrocientos golpes (François Truffaut, 1959)",
+  "ejemplo": "Antoine llega al mar, se vuelve y la imagen se congela en su rostro. La huida ha terminado; el futuro, no, y su mirada nos traslada la pregunta.",
+  "error": "Llamar abierto a un final confuso, o presentar tu interpretación como la única solución.",
+  "relacionados": [
+   "climax",
+   "subtexto",
+   "primer-plano"
+  ],
+  "formas": [
+   "finales abiertos",
+   "desenlace abierto"
+  ]
+ },
+ {
+  "id": "genero",
+  "nombre": "Género",
+  "ingles": "Genre",
+  "categoria": "narrativa",
+  "nivel": "fundamentos",
+  "definicion": "Conjunto histórico de convenciones, iconografías y expectativas compartido por películas, industria y público.",
+  "funcion": "Ofrece un horizonte desde el que apreciar repeticiones y desvíos. Cambia con el tiempo y admite mezclas.",
+  "pelicula": "Sin perdón (Clint Eastwood, 1992)",
+  "ejemplo": "Eastwood toma al pistolero legendario y lo muestra torpe, enfermo y avergonzado. El duelo final cumple con el wéstern, pero ya no permite disfrutarlo sin pensar en las víctimas.",
+  "error": "Usar «de género» como sinónimo de menor, o celebrar que una película «rompe» códigos sin nombrarlos.",
+  "relacionados": [
+   "significado-sintomatico",
+   "intertextualidad",
+   "plano-americano"
+  ],
+  "formas": [
+   "generos",
+   "cine de genero",
+   "codigos del genero",
+   "convenciones de genero"
+  ]
+ },
+ {
+  "id": "tono",
+  "nombre": "Tono",
+  "ingles": "Tone",
+  "categoria": "narrativa",
+  "nivel": "analisis",
+  "definicion": "Actitud de la película hacia lo que cuenta: grave, irónica, compasiva, burlona. Resulta de combinar interpretación, música, encuadre y ritmo.",
+  "funcion": "Orienta cómo debemos tomar los hechos. Un cambio de tono puede ser una ruptura fértil o un fallo de control.",
+  "pelicula": "Fargo (Joel y Ethan Coen, 1996)",
+  "ejemplo": "La cortesía de los personajes y la nieve inmaculada conviven con crímenes torpes y brutales. Marge no resuelve la contradicción: la mide con sentido común.",
+  "error": "Decir que es «irregular» sin localizar el cambio ni los recursos que lo provocan.",
+  "relacionados": [
+   "registro-interpretativo",
+   "contrapunto-sonoro",
+   "clave-alta"
+  ],
+  "formas": [
+   "tonal",
+   "tonos",
+   "registro"
+  ]
+ },
+ {
+  "id": "autoria",
+  "nombre": "Autoría",
+  "ingles": "Auteurism",
+  "categoria": "narrativa",
+  "nivel": "autoria",
+  "definicion": "Perspectiva crítica que lee las películas a partir de las constantes formales y temáticas de un cineasta. La impulsaron los críticos de Cahiers du cinéma en los años cincuenta.",
+  "funcion": "Permite comparar obras y detectar variaciones. Debe equilibrarse con el trabajo colectivo, la industria y el contexto.",
+  "pelicula": "Sólo el cielo lo sabe (Douglas Sirk, 1955)",
+  "ejemplo": "Críticos posteriores vieron en los reflejos, ventanas y colores de Sirk una mirada distanciada sobre el melodrama que estaba rodando. La lectura de autor recuperó una obra tenida por puro producto de estudio.",
+  "error": "Atribuir todo al director o justificar una escena fallida porque «es muy suyo». Una constante no es una virtud automática.",
+  "relacionados": [
+   "genero",
+   "intertextualidad",
+   "significado-sintomatico"
+  ],
+  "formas": [
+   "cine de autor",
+   "teoria del autor",
+   "politica de los autores",
+   "autor"
+  ]
+ },
+ {
+  "id": "intertextualidad",
+  "nombre": "Intertextualidad",
+  "ingles": "Intertextuality",
+  "categoria": "narrativa",
+  "nivel": "autoria",
+  "definicion": "Relación de una película con otras obras mediante cita, alusión, parodia, versión o reescritura.",
+  "funcion": "Añade una capa de diálogo histórico. Interesa por la transformación, no por el reconocimiento.",
+  "pelicula": "Lejos del cielo (Todd Haynes, 2002)",
+  "ejemplo": "Haynes retoma colores, decorados y trama de los melodramas de Sirk para hablar abiertamente de homosexualidad y racismo. La cita señala lo que el modelo de los cincuenta no podía decir.",
+  "error": "Coleccionar referencias como prueba de cultura. Pregunta qué hace la película con lo que cita.",
+  "relacionados": [
+   "genero",
+   "autoria",
+   "musica-preexistente"
+  ],
+  "formas": [
+   "cita",
+   "citas",
+   "homenaje",
+   "referencia",
+   "referencias",
+   "remake"
+  ]
+ }
+]
