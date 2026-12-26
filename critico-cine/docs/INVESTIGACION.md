@@ -31,6 +31,10 @@ La reseña, el ensayo y el texto académico cambian en extensión, lector y peso
 | Conviene un intervalo del 10–20 % del tiempo que se quiere recordar ([Carnegie Mellon](https://www.cmu.edu/teaching/resources/instructionalstrategies/activelearningstrategies/spacedopractice/index.html)) | Primeros intervalos de días y dominio a partir de 14 |
 | Las rúbricas mejoran el rendimiento ([metaanálisis de 2023](https://link.springer.com/10.1007/s10648-023-09823-4)) | Diagnóstico en cuatro dimensiones, con una sola prioridad |
 
+## Decisiones de la versión 2
+
+Los juegos y las láminas se diseñaron a partir de las conclusiones anteriores, sin una consulta nueva sobre gamificación. Los retos piden recuperar o producir, no solo reconocer; las vidas y las estrellas son una convención del género, no una recomendación de las fuentes. Los límites del reto «Dirigir» y la zona buena de «¡Corten!» son criterios de la app: orientan la mirada, no fijan una norma.
+
 ## Ejemplos de películas
 
 Se contrastaron por búsqueda los datos de *El hijo de Saúl*, *La zona de interés*, *Armonías de Werckmeister*, *El resplandor*, *Toro salvaje*, *Spider-Man: Un nuevo universo*, *Late Night with the Devil* y *O Brother!*. El resto procede de conocimiento general y no se ha verificado uno a uno. Antes de citar un ejemplo en un texto publicado, compruébalo en la película.

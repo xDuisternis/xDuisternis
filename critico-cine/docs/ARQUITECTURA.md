@@ -9,7 +9,7 @@ flowchart TD
     datos --> dominio
 ```
 
-- **`:dominio`** no conoce Android. Contiene el modelo, los contratos de repositorio y toda la lógica: repaso espaciado, dominio por módulo, racha, sesión del día, corrección de casos, diagnóstico y exportación.
+- **`:dominio`** no conoce Android. Contiene el modelo, los contratos de repositorio y toda la lógica: repaso espaciado, dominio por módulo, racha, sesión del día, partidas, recompensas, corrección de casos, diagnóstico y exportación.
 - **`:datos`** implementa los contratos con Room y carga el contenido desde los assets.
 - **`:app`** dibuja. `Contenedor` (en `Aplicacion.kt`) une las piezas a mano; con este tamaño, un marco de inyección añadiría más de lo que ahorra.
 
@@ -30,11 +30,31 @@ flowchart LR
 | `ui/inicio` | Inicio, módulo y repaso |
 | `ui/biblioteca` | Lista y ficha |
 | `ui/laboratorio` | Lista, práctica y diagnóstico |
+| `ui/juegos` | Partida, retos, resultados y Lumi, la mascota |
+| `ui/Visor.kt` | Proyección de láminas |
+| `visual` | Motor de escena y las 145 láminas |
 | `ui/cuaderno` | Lista, editor, versiones y exportación |
+
+## Partidas
+
+`GeneradorPartidas` compone los retos y `Partida` es un valor inmutable: responder y avanzar devuelven otra partida. Así se prueban las reglas sin pantalla. El azar se inyecta, y la semilla se guarda para que girar el teléfono no cambie las preguntas.
+
+El resultado se registra una sola vez y en una transacción: guarda la partida, suma los puntos del día y ajusta la ficha de repaso de cada concepto. Acertar en un juego nunca alarga un plazo que no hubiera vencido.
+
+## Láminas
+
+Cada lámina es una función del tiempo: `pintar(lienzo, ancho, alto, instante)`. No hay vídeo ni imágenes en el APK.
+
+- `Geometria.kt` y `Escena.kt`: cámara en perspectiva con focal, foco y exposición; caras, sombras y luz sobre `android.graphics.Canvas`.
+- `Reparto.kt` y `Decorados.kt`: personajes con pose y gesto, y lugares.
+- `Laminas*.kt`: las tomas de cada término, su comentario y las respuestas falsas que admite en un juego. `pregunta` es la versión sin rótulos ni planos de contraste.
+- `Taller.kt`: viñetas para montar, tomas para cortar y platós que se dirigen.
+
+`Visor.kt` compone los fotogramas en mapas de bits fuera del hilo principal, a 24 por segundo, y baja la resolución si el teléfono no llega. Los sonidos se sintetizan en `Efectos.kt`.
 
 ## Esquema de datos
 
-Room, versión 1. El esquema exportado está en `datos/schemas`, necesario para probar migraciones futuras.
+Room, versión 2. El esquema exportado está en `datos/schemas`, necesario para probar las migraciones. La 1 → 2 añade la tabla `partida` y dos columnas a `actividad`.
 
 ```mermaid
 erDiagram
@@ -89,6 +109,20 @@ erDiagram
         int casos
         int lecciones
         int escrituras
+        int partidas
+        int puntos
+    }
+    partida {
+        long id PK
+        long dia
+        text modo
+        text moduloId "nulo fuera de la ruta"
+        int puntos
+        int aciertos
+        int total
+        int estrellas
+        int mejorCombo
+        bool completada
     }
     diagnostico {
         long id PK
@@ -115,10 +149,12 @@ El contenido (términos, casos y módulos) no está en la base de datos: viaja e
 | Desbloqueo | 60 % en todos los prerrequisitos. La Biblioteca y el Laboratorio están siempre abiertos |
 | Series de casos | Mezclan áreas; primero lo fallado y lo no visto |
 | Diagnóstico | Reglas y léxico, sin IA ni conexión. Exige 25 palabras |
+| Partida | 10 puntos por acierto a la primera más el combo; cinco vidas; lo fallado se repite una vez al final |
+| Estrellas | Tres sin fallos, dos con un 20 % o menos de retos fallados, una por terminar |
 | Autoguardado | 700 ms después de la última tecla, y al salir o pasar a segundo plano. Se ejecuta en el ámbito de la app, no en el de la pantalla |
 
 ## Pruebas
 
-- `:dominio`: repaso, progreso, diagnóstico, crítica y exportación.
-- `:datos`: persistencia en una base de datos en archivo, reabierta entre pasos, e integridad del contenido.
-- `:app`: recorridos completos sobre la actividad real con Robolectric, en Android 8, 14 y 16 y con letra al 150 %. Guardan capturas en `app/build/capturas`.
+- `:dominio`: repaso, progreso, partidas, recompensas, diagnóstico, crítica y exportación.
+- `:datos`: persistencia en una base de datos en archivo, reabierta entre pasos; migración desde la versión 1, e integridad del contenido.
+- `:app`: cada lámina se dibuja en todos sus planos; cada tipo de reto se resuelve tocando la pantalla; partidas completas, y recorridos completos sobre la actividad real con Robolectric, en Android 8, 14 y 16 y con letra al 150 %. Guardan capturas en `app/build/capturas`.

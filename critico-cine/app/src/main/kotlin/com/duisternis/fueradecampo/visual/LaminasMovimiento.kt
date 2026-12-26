@@ -81,7 +81,7 @@ internal val laminasMovimiento = listOf(
         }
     },
     lamina("toma-larga", "No hay corte que alivie. Marta espera, el reloj corre y nosotros con ella: la duración es el contenido.", "salto-de-corte plano-contraplano grua", 5f) {
-        toma(10f) { t -> encuadra(0f, 1.25f, 2.0f, 34f); salon(); reloj(0.35f, 2.15f, 2.5f, 0.28f, 5f + t * 0.05f); silla(-0.35f, 1.55f, 0f); actor(MARTA, -0.35f, 1.4f, 15f, Pose(manoD = v(-0.17, 0.8, 0.34), manoI = v(0.17, 0.8, 0.34), pieD = v(-0.13, 0.05, 0.46), pieI = v(0.13, 0.05, 0.46), cadera = v(0, 0.56, 0), giroCabeza = 30f * suave(t, 3f, 4f) - 30f * suave(t, 6f, 7f), cabeceo = 14f * suave(t, 7.5f, 8.5f)), Gesto.triste); texto(0.9f, 0.08f, "%.1f s".format(java.util.Locale("es"), t), ORO, 0.06f) }
+        toma(10f) { t -> encuadra(0f, 1.25f, 2.0f, 34f); salon(); reloj(0.35f, 2.15f, 2.5f, 0.28f, 5f + t * 0.05f); silla(-0.35f, 1.55f, 0f); actor(MARTA, -0.35f, 1.4f, 15f, Pose(manoD = v(-0.17, 0.8, 0.34), manoI = v(0.17, 0.8, 0.34), pieD = v(-0.13, 0.05, 0.46), pieI = v(0.13, 0.05, 0.46), cadera = v(0, 0.56, 0), giroCabeza = 30f * suave(t, 3f, 4f) - 30f * suave(t, 6f, 7f), cabeceo = 14f * suave(t, 7.5f, 8.5f)), Gesto.triste); texto(0.9f, 0.08f, "%.1f s".format(java.util.Locale.forLanguageTag("es"), t), ORO, 0.06f) }
     },
     lamina("plano-fijo", "La cámara no hace nada. Todo el movimiento ocurre dentro: por eso cada entrada y salida de cuadro cuenta.", "travelling panoramica camara-en-mano", 2.5f) {
         toma(8f) { t -> camara = Camara(v(0, 1.4, -5), v(0, 1.15, 0), 32f); calle(false); gente(t, 1.6f, 3); gente(t + 1, 0f, 2, 1.2f, -1f, 4f); actor(MARTA, 0.2f, 0.7f, 0f, gesto = Gesto.triste) }
