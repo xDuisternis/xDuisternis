@@ -10,8 +10,12 @@ data class ActividadDia(
     val casos: Int = 0,
     val lecciones: Int = 0,
     val escrituras: Int = 0,
+    val partidas: Int = 0,
+    /** Puntos ganados jugando; los demás se deducen del trabajo hecho. */
+    val puntosJuego: Int = 0,
 ) {
-    val activa: Boolean get() = repasos + casos + lecciones + escrituras > 0
+    val activa: Boolean get() = repasos + casos + lecciones + escrituras + partidas + puntosJuego > 0
+    val puntos: Int get() = repasos * 2 + casos * 8 + lecciones * 15 + escrituras * 15 + puntosJuego
 }
 
 data class Racha(val actual: Int, val mejor: Int, val activaHoy: Boolean)

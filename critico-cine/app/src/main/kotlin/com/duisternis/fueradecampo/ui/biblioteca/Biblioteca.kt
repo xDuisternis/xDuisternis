@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -29,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
@@ -50,8 +52,10 @@ import com.duisternis.fueradecampo.ui.EnlacesTerminos
 import com.duisternis.fueradecampo.ui.FilaFiltros
 import com.duisternis.fueradecampo.ui.FiltroChip
 import com.duisternis.fueradecampo.ui.GlifoCategoria
+import com.duisternis.fueradecampo.ui.LaminaComentada
 import com.duisternis.fueradecampo.ui.MarcaDominio
 import com.duisternis.fueradecampo.ui.Margen
+import com.duisternis.fueradecampo.ui.Miniatura
 import com.duisternis.fueradecampo.ui.Navegador
 import com.duisternis.fueradecampo.ui.RellenoLista
 import com.duisternis.fueradecampo.ui.Separador
@@ -59,7 +63,9 @@ import com.duisternis.fueradecampo.ui.TituloSeccion
 import com.duisternis.fueradecampo.ui.Vacio
 import com.duisternis.fueradecampo.ui.fecha
 import com.duisternis.fueradecampo.ui.plural
+import com.duisternis.fueradecampo.ui.tema.FormaBase
 import com.duisternis.fueradecampo.ui.tema.Paleta
+import com.duisternis.fueradecampo.visual.Laminas
 import kotlinx.coroutines.launch
 
 private val GuardadorFiltro = listSaver<FiltroBiblioteca, List<String>>(
@@ -130,7 +136,8 @@ private fun CabeceraCategoria(categoria: Categoria, cantidad: Int) {
 @Composable
 private fun FilaTermino(t: Termino, estado: EstadoDominio, ir: Navegador) {
     Column(Modifier.clickable(role = Role.Button) { ir.termino(t.id) }) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = Margen, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = Margen, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Laminas[t.id]?.let { Miniatura(it, Modifier.padding(end = 14.dp).size(92.dp, 52.dp).clip(FormaBase)) }
             Column(Modifier.weight(1f).padding(end = 16.dp)) {
                 Text(t.nombre, style = MaterialTheme.typography.titleMedium)
                 Text(t.pelicula, style = MaterialTheme.typography.labelMedium, color = Paleta.Secundario, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
@@ -162,6 +169,8 @@ fun PantallaTermino(id: String, datos: EstadoAprendizaje, contenedor: Contenedor
                     style = MaterialTheme.typography.labelMedium, color = Paleta.Secundario,
                 )
             }
+            Spacer(Modifier.height(20.dp))
+            Laminas[id]?.let { LaminaComentada(it) }
             Spacer(Modifier.height(28.dp))
             Column(verticalArrangement = Arrangement.spacedBy(26.dp)) {
                 Apartado("Definición técnica", t.definicion)

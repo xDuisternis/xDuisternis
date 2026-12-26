@@ -1,5 +1,15 @@
 package com.duisternis.fueradecampo.datos
 
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.Json
+import java.io.File
+import com.duisternis.fueradecampo.dominio.ResultadoPartida
+import com.duisternis.fueradecampo.dominio.PartidaJugada
+import com.duisternis.fueradecampo.dominio.Modo
+import com.duisternis.fueradecampo.dominio.ActividadDia
+import android.database.sqlite.SQLiteDatabase
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -131,5 +141,43 @@ class PersistenciaTest {
         val historial = repositorio.historial.first()
         assertEquals(listOf(2L, 1L), historial.map { it.fecha })
         assertEquals(informe.dimensiones.associate { it.dimension to it.puntos }, historial[0].puntuaciones)
+    }
+
+    @Test fun `una partida guarda su resultado y ajusta la memoria`() = runBlocking {
+        val r = ResultadoPartida(Modo.MODULO, "mirar", 87, 8, 10, 2, 5, true, setOf("silencio"), setOf("foley"))
+        progreso.registrarPartida(r, hoy)
+        progreso.registrarPartida(r.copy(completada = false, puntos = 10, estrellas = 0), hoy)
+        bd.close(); abrir()
+        assertEquals(listOf(PartidaJugada(hoy, Modo.MODULO, "mirar", 87, 8, 10, 2, 5, true)), progreso.partidas.first().filter { it.completada })
+        val dia = progreso.actividad.first().single()
+        assertEquals(1 to 97, dia.partidas to dia.puntosJuego)
+        assertTrue(progreso.fichas.first().getValue("foley").debil)
+        assertFalse(progreso.fichas.first().getValue("silencio").debil)
+    }
+
+    /** La versión 1 ya está instalada en teléfonos reales: actualizar no puede borrar nada. */
+    @Test fun `actualizar desde la version 1 conserva criticas y progreso`() = runBlocking {
+        bd.close(); contexto.deleteDatabase("prueba.db")
+        val esquema = Json.parseToJsonElement(File("schemas/com.duisternis.fueradecampo.datos.BaseDatos/1.json").readText()).jsonObject.getValue("database").jsonObject
+        val archivo = contexto.getDatabasePath("prueba.db").apply { parentFile!!.mkdirs() }
+        SQLiteDatabase.openOrCreateDatabase(archivo, null).use { v1 ->
+            esquema.getValue("entities").jsonArray.map { it.jsonObject }.forEach { e ->
+                val tabla = e.getValue("tableName").jsonPrimitive.content
+                v1.execSQL(e.getValue("createSql").jsonPrimitive.content.replace("\${TABLE_NAME}", tabla))
+                e["indices"]?.jsonArray?.forEach { v1.execSQL(it.jsonObject.getValue("createSql").jsonPrimitive.content.replace("\${TABLE_NAME}", tabla)) }
+            }
+            esquema.getValue("setupQueries").jsonArray.forEach { v1.execSQL(it.jsonPrimitive.content) }
+            v1.execSQL("INSERT INTO ficha_repaso VALUES('silencio', 2, 4, 2.5, 1, 20001, 19997)")
+            v1.execSQL("INSERT INTO actividad VALUES(19999, 5, 3, 1, 1)")
+            v1.execSQL("INSERT INTO critica VALUES(7,'RESENA','La ciénaga','2001','','','','','','','calor','','','','','','',NULL,0,1,2,'la cienaga calor')")
+            v1.version = 1
+        }
+        abrir()
+        assertEquals("calor", cuaderno.obtener(7)!!.tesis)
+        assertEquals(2, progreso.fichas.first().getValue("silencio").repeticiones)
+        assertEquals(ActividadDia(19_999, 5, 3, 1, 1), progreso.actividad.first().single())
+        assertEquals(0, progreso.partidas.first().size)
+        progreso.registrarPartida(ResultadoPartida(Modo.RAPIDA, null, 50, 5, 10, 1, 2, true, setOf("silencio"), emptySet()), hoy)
+        assertEquals(1, progreso.partidas.first().size)
     }
 }

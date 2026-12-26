@@ -2,20 +2,24 @@ package com.duisternis.fueradecampo.ui.inicio
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.duisternis.fueradecampo.Contenedor
 import com.duisternis.fueradecampo.EstadoAprendizaje
 import com.duisternis.fueradecampo.dominio.CalculadoraDominio
+import com.duisternis.fueradecampo.dominio.Modo
 import com.duisternis.fueradecampo.dominio.Plantilla
 import com.duisternis.fueradecampo.ui.Apartado
 import com.duisternis.fueradecampo.ui.Barra
@@ -23,12 +27,17 @@ import com.duisternis.fueradecampo.ui.BarraSuperior
 import com.duisternis.fueradecampo.ui.BotonPrincipal
 import com.duisternis.fueradecampo.ui.BotonSecundario
 import com.duisternis.fueradecampo.ui.EnlacesTerminos
+import com.duisternis.fueradecampo.ui.LaminaComentada
 import com.duisternis.fueradecampo.ui.Margen
 import com.duisternis.fueradecampo.ui.Navegador
 import com.duisternis.fueradecampo.ui.Panel
 import com.duisternis.fueradecampo.ui.TituloSeccion
+import com.duisternis.fueradecampo.ui.juegos.Estrellas
+import com.duisternis.fueradecampo.ui.juegos.Humor
+import com.duisternis.fueradecampo.ui.juegos.Lumi
 import com.duisternis.fueradecampo.ui.plural
 import com.duisternis.fueradecampo.ui.tema.Paleta
+import com.duisternis.fueradecampo.visual.Laminas
 import kotlinx.coroutines.launch
 
 @Composable
@@ -67,7 +76,10 @@ fun PantallaModulo(id: String, datos: EstadoAprendizaje, contenedor: Contenedor,
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(26.dp)) {
-                m.leccion.forEach { ParteLeccion(it.titulo, it.texto) }
+                m.leccion.forEachIndexed { i, parte ->
+                    ParteLeccion(parte.titulo, parte.texto)
+                    LaminasDeLeccion[m.id]?.getOrNull(i)?.let { id -> LaminaComentada(Laminas[id]!!, titulo = datos.contenido.terminoPorId.getValue(id).nombre) }
+                }
             }
             Spacer(Modifier.height(24.dp))
             if (progreso.leccionLeida) {
@@ -84,7 +96,19 @@ fun PantallaModulo(id: String, datos: EstadoAprendizaje, contenedor: Contenedor,
             Spacer(Modifier.height(32.dp))
             TituloSeccion("Práctica")
             Spacer(Modifier.height(12.dp))
-            BotonPrincipal("Resolver ${plural(m.casos.size, "caso", "casos")}", { ir.practica(m.casos) }, Modifier.fillMaxWidth())
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Lumi(Humor.NEUTRO, Modifier.size(76.dp))
+                Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                    Text("Partida del módulo", style = MaterialTheme.typography.titleMedium)
+                    Text("Diez retos: mirar, elegir, montar y dirigir.", style = MaterialTheme.typography.bodyMedium, color = Paleta.Secundario)
+                    val estrellas = datos.estrellas(m.id)
+                    if (estrellas > 0) Estrellas(estrellas, 18, Modifier.padding(top = 6.dp))
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            BotonPrincipal("Jugar", { ir.partida(Modo.MODULO, m.id) }, Modifier.fillMaxWidth())
+            Spacer(Modifier.height(10.dp))
+            BotonSecundario("Resolver ${plural(m.casos.size, "caso", "casos")}", { ir.practica(m.casos) }, Modifier.fillMaxWidth())
 
             Spacer(Modifier.height(32.dp))
             Panel {

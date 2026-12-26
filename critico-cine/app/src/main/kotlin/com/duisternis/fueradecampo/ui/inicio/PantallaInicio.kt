@@ -1,14 +1,17 @@
 package com.duisternis.fueradecampo.ui.inicio
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -29,12 +32,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import com.duisternis.fueradecampo.EstadoAprendizaje
 import com.duisternis.fueradecampo.dominio.CASOS_POR_SESION
+import com.duisternis.fueradecampo.dominio.Modo
 import com.duisternis.fueradecampo.dominio.PasoSesion
 import com.duisternis.fueradecampo.dominio.Plantilla
 import com.duisternis.fueradecampo.dominio.ProgresoModulo
@@ -42,9 +50,11 @@ import com.duisternis.fueradecampo.dominio.ProgresoNivel
 import com.duisternis.fueradecampo.dominio.TipoPaso
 import com.duisternis.fueradecampo.dominio.elegirSerie
 import com.duisternis.fueradecampo.ui.Barra
+import com.duisternis.fueradecampo.ui.BotonIcono
 import com.duisternis.fueradecampo.ui.BotonPrincipal
 import com.duisternis.fueradecampo.ui.CabeceraPestana
 import com.duisternis.fueradecampo.ui.EnlacesTerminos
+import com.duisternis.fueradecampo.ui.LocalAjustes
 import com.duisternis.fueradecampo.ui.Margen
 import com.duisternis.fueradecampo.ui.Navegador
 import com.duisternis.fueradecampo.ui.Panel
@@ -59,14 +69,16 @@ import com.duisternis.fueradecampo.ui.tema.Paleta
 @Composable
 fun PantallaInicio(datos: EstadoAprendizaje, ir: Navegador) {
     Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 32.dp)) {
-        CabeceraPestana("Fuera de campo")
+        CabeceraPestana("Fuera de campo") { BotonIcono(Iconos.Ajustes, "Trayectoria y ajustes", ir::trayectoria) }
         Text(
             fecha(datos.hoy, "EEEE, d 'de' MMMM").replaceFirstChar { it.uppercase() },
             Modifier.padding(horizontal = Margen), style = MaterialTheme.typography.bodyMedium, color = Paleta.Secundario,
         )
         Spacer(Modifier.height(20.dp))
         Racha(datos)
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(18.dp))
+        Marcador(datos, ir)
+        Spacer(Modifier.height(12.dp))
         Sesion(datos, ir)
         if (datos.debiles.isNotEmpty()) {
             Spacer(Modifier.height(36.dp))
@@ -111,6 +123,35 @@ private fun Racha(datos: EstadoAprendizaje) {
     }
 }
 
+/** Objetivo del día y rango, en una sola fila. */
+@Composable
+private fun Marcador(datos: EstadoAprendizaje, ir: Navegador) {
+    val meta = LocalAjustes.current.meta.puntos
+    val hoy = datos.actividadHoy.puntos
+    val t = datos.trayectoria
+    Panel(Modifier.padding(horizontal = Margen), ir::trayectoria) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(58.dp).clearAndSetSemantics { contentDescription = "Objetivo de hoy: $hoy de $meta puntos" }, Alignment.Center) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val g = 5.dp.toPx()
+                    val lado = Size(size.width - g, size.height - g)
+                    drawArc(Paleta.Borde, 0f, 360f, false, Offset(g / 2, g / 2), lado, style = Stroke(g))
+                    drawArc(Paleta.Acento, -90f, 360f * (hoy.toFloat() / meta).coerceAtMost(1f), false, Offset(g / 2, g / 2), lado, style = Stroke(g, cap = StrokeCap.Round))
+                }
+                if (hoy >= meta) Icon(Iconos.Hecho, null, Modifier.size(22.dp), tint = Paleta.Acento) else Text("$hoy", style = MaterialTheme.typography.labelLarge)
+            }
+            Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
+                Text(t.rango.titulo, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    if (hoy >= meta) "Objetivo de hoy cumplido. ${t.puntos} puntos en total" else "Hoy, $hoy de $meta puntos",
+                    style = MaterialTheme.typography.labelMedium, color = Paleta.Secundario,
+                )
+            }
+            Icon(Iconos.Avanzar, null, Modifier.size(20.dp), tint = Paleta.Secundario)
+        }
+    }
+}
+
 @Composable
 private fun Sesion(datos: EstadoAprendizaje, ir: Navegador) {
     val sesion = datos.sesion
@@ -126,6 +167,7 @@ private fun Sesion(datos: EstadoAprendizaje, ir: Navegador) {
                 )
                 ir.practica(serie.map { it.id })
             }
+            TipoPaso.PARTIDA -> ir.partida(Modo.RAPIDA)
             TipoPaso.ESCRITURA -> ir.nuevaCritica(Plantilla.RESENA)
         }
     }
@@ -167,8 +209,9 @@ private fun Debiles(datos: EstadoAprendizaje, ir: Navegador) {
         Text("Los has fallado y aún no los has recordado tres veces seguidas.", style = MaterialTheme.typography.bodyMedium, color = Paleta.Secundario)
         Spacer(Modifier.height(8.dp))
         EnlacesTerminos(datos.debiles.take(8).map { it.terminoId to datos.contenido.terminoPorId.getValue(it.terminoId).nombre }, datos::estado, ir::termino)
-        TextButton({ ir.repaso(debiles = true) }, contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
-            Text("Practicar conceptos débiles", style = MaterialTheme.typography.labelLarge)
+        Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            TextButton({ ir.partida(Modo.DEBILES) }, contentPadding = PaddingValues(0.dp)) { Text("Jugar con ellos", style = MaterialTheme.typography.labelLarge) }
+            TextButton({ ir.repaso(debiles = true) }, contentPadding = PaddingValues(0.dp)) { Text("Repasar fichas", style = MaterialTheme.typography.labelLarge) }
         }
     }
 }
@@ -183,7 +226,7 @@ private fun Ruta(datos: EstadoAprendizaje, ir: Navegador) {
             var abierto by rememberSaveable(nivel.nivel) { mutableStateOf(nivel.nivel == enCurso) }
             CabeceraNivel(nivel, abierto) { abierto = !abierto }
             AnimatedVisibility(abierto) {
-                Column { nivel.modulos.forEach { FilaModulo(it, ir) } }
+                Camino(nivel, datos, ir::modulo)
             }
         }
         Separador()
@@ -208,29 +251,5 @@ private fun CabeceraNivel(progreso: ProgresoNivel, abierto: Boolean, alternar: (
             }
         }
         Icon(Iconos.Desplegar, null, Modifier.padding(start = 12.dp, top = 4.dp).size(20.dp).rotate(if (abierto) 180f else 0f), tint = Paleta.Secundario)
-    }
-}
-
-@Composable
-private fun FilaModulo(progreso: ProgresoModulo, ir: Navegador) {
-    val m = progreso.modulo
-    Row(
-        Modifier.fillMaxWidth().clickable(role = Role.Button) { ir.modulo(m.id) }.heightIn(min = 64.dp).padding(start = Margen + 34.dp, end = Margen, top = 10.dp, bottom = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(m.titulo, style = MaterialTheme.typography.titleMedium, color = if (progreso.desbloqueado) Paleta.Texto else Paleta.Secundario)
-            Text(
-                if (progreso.desbloqueado) "${m.minutos} min, ${plural(m.terminos.size, "término", "términos")}, ${plural(m.casos.size, "caso", "casos")}"
-                else "Requiere ${progreso.faltan.joinToString(" y ") { "«${it.titulo}»" }}",
-                style = MaterialTheme.typography.labelMedium, color = Paleta.Secundario,
-            )
-        }
-        Spacer(Modifier.width(12.dp))
-        if (progreso.desbloqueado) {
-            Text("${progreso.porcentaje} %", style = MaterialTheme.typography.labelMedium, color = if (progreso.porcentaje > 0) Paleta.Acento else Paleta.Secundario)
-        } else {
-            Icon(Iconos.Bloqueado, "Bloqueado", Modifier.size(18.dp), tint = Paleta.Secundario)
-        }
     }
 }

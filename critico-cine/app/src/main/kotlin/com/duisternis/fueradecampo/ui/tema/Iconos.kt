@@ -29,10 +29,25 @@ object Iconos {
     val Exportar = trazo("M12,15v-11 M8,8l4,-4l4,4 M5,13v7h14v-7")
     val Diagnostico = trazo("M4,6h10 M4,11h7 M4,16h5 M14,16.5l2.5,2.5l4.5,-6")
 
+    val Reproducir = trazo("M8,5.5l10,6.5l-10,6.5z")
+    val Ojo = trazo("M3,12c2.4,-4.2 5.4,-6.2 9,-6.2s6.6,2 9,6.2c-2.4,4.2 -5.4,6.2 -9,6.2s-6.6,-2 -9,-6.2z M12,9.2a2.8,2.8 0 1 1 0,5.6a2.8,2.8 0 1 1 0,-5.6z")
+    val Vida = lleno("M12,20.2l-7.3,-7.4a4.6,4.6 0 0 1 6.5,-6.5l0.8,0.8l0.8,-0.8a4.6,4.6 0 0 1 6.5,6.5z")
+    val Estrella = lleno("M12,3.2l2.7,5.6l6.1,0.8l-4.5,4.3l1.1,6.1l-5.4,-3l-5.4,3l1.1,-6.1l-4.5,-4.3l6.1,-0.8z")
+    val Racha = lleno("M12.6,2.6c0.6,3.4 -1.2,4.9 -2.9,6.8c-1.8,2 -3.4,3.9 -3.4,6.3a5.8,5.8 0 0 0 11.6,0.2c0.1,-2.3 -0.8,-4 -1.7,-5.4c-0.3,1.2 -0.8,2 -1.7,2.6c0.4,-4.3 -0.4,-8.2 -1.9,-10.5z")
+    val Ajustes = trazo("M4,7h9 M17,7h3 M4,17h3 M11,17h9 M15,5a2,2 0 1 1 0,4a2,2 0 1 1 0,-4z M9,15a2,2 0 1 1 0,4a2,2 0 1 1 0,-4z")
+    val Jugar = trazo("M4,9h16v11h-16z M4,9l1,-4.6l15,-1.4l0.4,3.4l-15.6,2.6 M9.4,4l-1.6,4 M14.6,3.5l-1.6,4")
+    val Reloj = trazo("M12,6a7.5,7.5 0 1 1 0,15a7.5,7.5 0 1 1 0,-15z M12,9.5v4l2.6,1.8 M9.5,3h5")
+    val Copa = trazo("M7,4h10v5a5,5 0 0 1 -10,0z M7,5.5h-3c0,3 1,4.6 3.4,5 M17,5.5h3c0,3 -1,4.6 -3.4,5 M12,14v4 M8.5,20.5h7 M9.5,20.5c0,-1.6 1,-2.5 2.5,-2.5s2.5,0.9 2.5,2.5")
+    val Tijeras = trazo("M20,5l-11.4,9.4 M20,19l-11.4,-9.4 M6.5,5a2.6,2.6 0 1 1 0,5.2a2.6,2.6 0 1 1 0,-5.2z M6.5,13.8a2.6,2.6 0 1 1 0,5.2a2.6,2.6 0 1 1 0,-5.2z")
+
     private fun trazo(datos: String): ImageVector = ImageVector.Builder(
         defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f,
     ).addPath(
         pathData = addPathNodes(datos),
         stroke = SolidColor(Color.White), strokeLineWidth = 1.6f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round,
     ).build()
+
+    private fun lleno(datos: String): ImageVector = ImageVector.Builder(
+        defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f,
+    ).addPath(pathData = addPathNodes(datos), fill = SolidColor(Color.White)).build()
 }

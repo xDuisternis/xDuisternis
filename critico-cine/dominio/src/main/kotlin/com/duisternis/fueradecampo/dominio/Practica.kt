@@ -58,7 +58,7 @@ fun elegirSerie(
     return serie
 }
 
-enum class TipoPaso { REPASO, LECCION, CASOS, ESCRITURA }
+enum class TipoPaso { REPASO, LECCION, PARTIDA, CASOS, ESCRITURA }
 
 data class PasoSesion(val tipo: TipoPaso, val titulo: String, val detalle: String, val minutos: Int, val hecho: Boolean)
 
@@ -70,7 +70,7 @@ data class SesionDelDia(val pasos: List<PasoSesion>, val modulo: Modulo?) {
 
 const val CASOS_POR_SESION = 3
 
-/** La sesión del día: recordar, aprender, aplicar y escribir, en ese orden. */
+/** La sesión del día: recordar, aprender, jugar, aplicar y escribir, en ese orden. */
 fun planificarSesion(
     niveles: List<ProgresoNivel>,
     pendientes: Int,
@@ -98,6 +98,8 @@ fun planificarSesion(
                 ),
             )
         }
+        val jugada = actividadHoy.partidas > 0
+        add(PasoSesion(TipoPaso.PARTIDA, "Partida", if (jugada) "Hoy ya has jugado" else "Diez retos sobre lo aprendido", 4, jugada))
         val casos = actividadHoy.casos.coerceAtMost(CASOS_POR_SESION)
         add(PasoSesion(TipoPaso.CASOS, "Casos prácticos", "$casos de $CASOS_POR_SESION resueltos", (CASOS_POR_SESION - casos) * 2, casos >= CASOS_POR_SESION))
         add(

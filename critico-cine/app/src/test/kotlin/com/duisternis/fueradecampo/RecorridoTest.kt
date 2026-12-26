@@ -34,12 +34,13 @@ import org.robolectric.annotation.Config
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "es-rES-w400dp-h860dp-xhdpi")
 class RecorridoTest {
-    @get:Rule val regla = createAndroidComposeRule<ActividadPrincipal>()
+    @get:Rule(order = 0) val quietud = Quietud()
+    @get:Rule(order = 1) val regla = createAndroidComposeRule<ActividadPrincipal>()
 
     private val contenedor get() = (regla.activity.application as Aplicacion).contenedor
 
     private fun esperar(texto: String) = regla.waitUntil(20_000) { regla.onAllNodesWithText(texto, substring = true).fetchSemanticsNodes().isNotEmpty() }
-    private fun foto(nombre: String) { regla.waitForIdle(); regla.onRoot().captureRoboImage("build/capturas/$nombre.png") }
+    private fun foto(nombre: String) { regla.waitForIdle(); Thread.sleep(350); regla.waitForIdle(); regla.onRoot().captureRoboImage("build/capturas/$nombre.png") }
     private fun pulsar(texto: String) = regla.onAllNodesWithText(texto).onFirst().performClick()
     private fun abrirCaso(titulo: String) {
         regla.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(titulo))
@@ -100,7 +101,7 @@ class RecorridoTest {
     fun `resolver un caso de opcion da explicacion y enlaces`() {
         esperar("Sesión de hoy")
         pulsar("Laboratorio")
-        esperar("Serie de práctica")
+        esperar("Partida rápida")
         foto("10_laboratorio")
         val caso = contenedor.aprendizaje.value!!.contenido.casos.first { it.opciones.isNotEmpty() }
         abrirCaso(caso.titulo)
@@ -120,7 +121,7 @@ class RecorridoTest {
     fun `ordenar un argumento`() {
         esperar("Sesión de hoy")
         pulsar("Laboratorio")
-        esperar("Serie de práctica")
+        esperar("Partida rápida")
         val caso = contenedor.aprendizaje.value!!.contenido.casos.first { it.piezas.isNotEmpty() }
         abrirCaso(caso.titulo)
         esperar("Comprobar")
@@ -135,8 +136,8 @@ class RecorridoTest {
     fun `diagnosticar un borrador`() {
         esperar("Sesión de hoy")
         pulsar("Laboratorio")
-        esperar("Diagnóstico de borrador")
-        pulsar("Diagnóstico de borrador")
+        esperar("Partida rápida")
+        abrirCaso("Diagnóstico de borrador")
         esperar("Pega un párrafo de crítica")
         foto("16_diagnostico")
         regla.onNode(hasSetTextAction()).performTextInput(

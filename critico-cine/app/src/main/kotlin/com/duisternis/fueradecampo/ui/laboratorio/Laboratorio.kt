@@ -41,6 +41,7 @@ import com.duisternis.fueradecampo.ui.Separador
 import com.duisternis.fueradecampo.ui.TituloSeccion
 import com.duisternis.fueradecampo.ui.Vacio
 import com.duisternis.fueradecampo.ui.biblioteca.alternar
+import com.duisternis.fueradecampo.ui.juegos.SeccionJuegos
 import com.duisternis.fueradecampo.ui.plural
 import com.duisternis.fueradecampo.ui.tema.Iconos
 import com.duisternis.fueradecampo.ui.tema.Paleta
@@ -66,6 +67,8 @@ fun PantallaLaboratorio(datos: EstadoAprendizaje, ir: Navegador) {
 
     LazyColumn(contentPadding = RellenoLista) {
         item { CabeceraPestana("Laboratorio") }
+        item { SeccionJuegos(datos, ir) }
+        item { TituloSeccion("Casos prácticos", Modifier.padding(start = Margen, end = Margen, top = 34.dp, bottom = 14.dp)) }
         item {
             Panel(Modifier.padding(horizontal = Margen)) {
                 Text("Serie de práctica", style = MaterialTheme.typography.headlineSmall)

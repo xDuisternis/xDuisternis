@@ -16,17 +16,18 @@ import org.robolectric.annotation.Config
 /** Arranque y navegación en la versión mínima, en la de destino y en un móvil estrecho con letra grande. */
 @RunWith(AndroidJUnit4::class)
 class CompatibilidadTest {
-    @get:Rule val regla = createAndroidComposeRule<ActividadPrincipal>()
+    @get:Rule(order = 0) val quietud = Quietud()
+    @get:Rule(order = 1) val regla = createAndroidComposeRule<ActividadPrincipal>()
 
     private fun esperar(texto: String) = regla.waitUntil(20_000) { regla.onAllNodesWithText(texto, substring = true).fetchSemanticsNodes().isNotEmpty() }
 
     private fun recorrer(sufijo: String) {
-        val paradas = listOf("Inicio" to "Sesión de hoy", "Biblioteca" to "145 términos", "Laboratorio" to "Serie de práctica", "Cuaderno" to "Tu primera crítica")
+        val paradas = listOf("Inicio" to "Sesión de hoy", "Biblioteca" to "145 términos", "Laboratorio" to "Partida rápida", "Cuaderno" to "Tu primera crítica")
         esperar("Sesión de hoy")
         paradas.forEach { (pestana, señal) ->
             regla.onAllNodesWithText(pestana).onFirst().performClick()
             esperar(señal)
-            regla.waitForIdle()
+            regla.waitForIdle(); Thread.sleep(400); regla.waitForIdle()
             regla.onRoot().captureRoboImage("build/capturas/compat_${sufijo}_$pestana.png")
         }
         regla.onNodeWithText("Elegir plantilla").performClick()

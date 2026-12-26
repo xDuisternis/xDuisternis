@@ -1,0 +1,1908 @@
+{
+ "pistas": {
+  "efectos-visuales": "Imágenes creadas o combinadas después del rodaje",
+  "cgi": "Lo que se modela y anima en un ordenador",
+  "efectos-practicos": "Trucos físicos que ocurren ante la cámara",
+  "croma": "Un fondo verde que se cambia por otra imagen",
+  "produccion-virtual": "Rodar ante un muro LED que responde a la cámara",
+  "captura-de-interpretacion": "El gesto de un intérprete pasa a un personaje animado",
+  "rejuvenecimiento-digital": "Quitarle años a un rostro con ordenador",
+  "valle-inquietante": "El rechazo ante lo casi humano",
+  "intermedio-digital": "La etapa en que la película se digitaliza y se termina",
+  "costura-digital": "Un corte escondido entre dos tomas",
+  "camara-virtual": "Un punto de vista sin peso ni límites físicos",
+  "dron": "Vista aérea desde un pequeño aparato sin piloto a bordo",
+  "cine-de-pantalla": "Todo sucede en ventanas, chats y videollamadas",
+  "metraje-encontrado": "Ficción que finge ser una cinta hallada",
+  "cine-hibrido": "Mezcla de documental y ficción",
+  "cine-con-movil": "Rodar con un teléfono como cámara principal",
+  "video-de-baja-definicion": "Poca resolución usada con intención",
+  "alta-frecuencia": "Muchas más imágenes por segundo que 24",
+  "sonido-inmersivo": "Sonidos que se mueven por toda la sala, techo incluido",
+  "animacion-estilizada": "Ordenador que quiere parecer dibujo",
+  "video-vertical": "Imagen más alta que ancha",
+  "imagen-generativa": "Imagen producida por un modelo a partir de una frase",
+  "encuadre": "Decidir qué entra en el rectángulo y qué queda fuera",
+  "escala-de-plano": "Cuánto cuadro ocupa la figura",
+  "gran-plano-general": "La figura es diminuta y manda el paisaje",
+  "plano-americano": "Corta por encima de las rodillas",
+  "primer-plano": "El rostro llena la imagen",
+  "primerisimo-primer-plano": "Solo los ojos o la boca",
+  "picado": "La cámara mira hacia abajo",
+  "contrapicado": "La cámara mira hacia arriba",
+  "plano-cenital": "La cámara cae a plomo sobre la escena",
+  "plano-holandes": "El horizonte aparece torcido",
+  "distancia-focal": "Los milímetros que deciden ángulo de visión y ampliación",
+  "gran-angular": "Abre el campo y exagera las distancias",
+  "teleobjetivo": "Cierra el campo y aplana las distancias",
+  "profundidad-de-campo": "La zona que se ve nítida",
+  "foco-selectivo": "Solo una cosa está nítida, a propósito",
+  "relacion-de-aspecto": "La proporción entre ancho y alto de la imagen",
+  "formato-variable": "La imagen cambia de proporción durante la película",
+  "fuera-de-campo": "Lo que existe en la escena y no se ve",
+  "plano-subjetivo": "Vemos con los ojos de un personaje",
+  "sobreencuadre": "Un marco dentro del marco",
+  "aire": "El hueco que se deja delante de una mirada",
+  "iluminacion-de-tres-puntos": "Clave, relleno y contra",
+  "clave-alta": "Imagen luminosa y casi sin sombras",
+  "clave-baja": "Domina la oscuridad y la luz se raciona",
+  "claroscuro": "Contraste fuerte que modela la figura",
+  "luz-dura": "Sombras de borde nítido",
+  "contraluz": "La fuente está detrás de la figura",
+  "luz-motivada": "La que parece venir de una fuente lógica de la escena",
+  "luz-practica": "La fuente se ve en cuadro y alumbra",
+  "luz-natural": "La que ya estaba allí: sol, cielo",
+  "exposicion": "Cuánta luz llega al sensor o a la película",
+  "temperatura-de-color": "De lo cálido a lo frío, en grados Kelvin",
+  "paleta": "La gama limitada de tonos de una película",
+  "codigo-cromatico": "Un color que siempre significa algo",
+  "saturacion": "La intensidad de los colores",
+  "blanco-y-negro": "Imagen hecha solo de grises",
+  "etalonaje": "El acabado del color en posproducción",
+  "grano": "La textura viva del fotoquímico",
+  "montaje": "Elegir, ordenar y dar duración a los planos",
+  "raccord": "Que dos planos seguidos encajen",
+  "montaje-en-continuidad": "El sistema clásico que hace invisibles los cortes",
+  "eje-de-180": "La línea que la cámara no debería cruzar sin motivo",
+  "plano-contraplano": "Uno habla, el otro escucha, y viceversa",
+  "plano-de-situacion": "Presenta el lugar antes de entrar en la escena",
+  "corte-en-movimiento": "Cambiar de plano a mitad de un gesto",
+  "corte-por-analogia": "Dos cosas distintas con la misma forma",
+  "salto-de-corte": "Mismo encuadre y, de pronto, falta un trozo de tiempo",
+  "elipsis": "El tiempo que la película se salta",
+  "montaje-paralelo": "Alternar acciones unidas por una idea, no por la hora",
+  "montaje-alterno": "Alternar acciones simultáneas que van a encontrarse",
+  "efecto-kuleshov": "La misma cara cambia según lo que tenga al lado",
+  "montaje-intelectual": "Dos imágenes chocan y nace un concepto",
+  "encadenado": "Una imagen se va mientras llega la otra",
+  "fundido-a-negro": "La imagen se apaga poco a poco",
+  "secuencia-de-montaje": "Meses resumidos en planos breves",
+  "duracion-media-de-plano": "Minutos divididos entre número de planos",
+  "ritmo": "El pulso que percibimos a lo largo de la película",
+  "plano-de-reaccion": "La cara de quien recibe la noticia",
+  "inserto": "Un detalle que se cuela en la acción",
+  "continuidad-intensificada": "El estilo clásico, más rápido, cerrado y móvil",
+  "puesta-en-escena": "Todo lo que se dispone ante la cámara",
+  "bloqueo": "Dónde se colocan y por dónde se mueven los actores",
+  "panoramica": "La cámara gira sin moverse del sitio",
+  "travelling": "La cámara se desplaza por el espacio",
+  "travelling-compensado": "El fondo huye y la figura no cambia de tamaño",
+  "zoom": "Cambia la focal; la cámara no se mueve",
+  "camara-en-mano": "Temblor y reencuadres de quien sostiene el aparato",
+  "steadicam": "Seguir a alguien flotando, sin raíles",
+  "grua": "Un brazo que sube y baja la cámara",
+  "plano-secuencia": "Una escena entera resuelta en una sola toma",
+  "toma-larga": "Un plano que dura mucho más que los demás",
+  "plano-fijo": "Nada se mueve en la cámara",
+  "movimiento-motivado": "La cámara se mueve porque algo la empuja",
+  "composicion-en-profundidad": "Acciones a la vez cerca, en medio y al fondo",
+  "espacio-escenico": "Los lugares, reales o construidos, de la acción",
+  "vestuario-y-atrezo": "Ropa y objetos que cuentan quién es alguien",
+  "registro-interpretativo": "Del gesto contenido al gesto desatado",
+  "tableau": "Frontal, amplio y quieto como un cuadro",
+  "historia-y-relato": "Los hechos y la manera de contarlos",
+  "focalizacion": "Cuánto sabemos en comparación con el personaje",
+  "narrador-no-fiable": "Quien cuenta no merece todo el crédito",
+  "flashback": "Volver a un hecho anterior",
+  "in-medias-res": "Empezar con la acción ya lanzada",
+  "conflicto": "Querer algo y encontrarse con un obstáculo",
+  "incidente-desencadenante": "El hecho que pone todo en marcha",
+  "tres-actos": "Planteamiento, confrontación y resolución",
+  "punto-de-giro": "La historia cambia de rumbo",
+  "climax": "El momento en que todo se decide",
+  "arco-de-personaje": "Cómo cambia, o no, alguien",
+  "suspense": "Sabemos del peligro y esperamos",
+  "ironia-dramatica": "El público sabe más que el personaje",
+  "macguffin": "El objeto que todos persiguen y nada importa",
+  "plantar-y-recoger": "Lo que pasó desapercibido resulta decisivo",
+  "motivo": "Algo concreto que vuelve una y otra vez",
+  "tema": "La pregunta de fondo",
+  "subtexto": "Lo que se entiende sin que nadie lo diga",
+  "significado-sintomatico": "Lo que la película dice de su época sin querer",
+  "tension-dramatica": "Una pregunta abierta que nos sostiene",
+  "tiempo-muerto": "Parece que no pasa nada, y la cámara se queda",
+  "final-abierto": "La última pregunta queda sin responder",
+  "genero": "Un pacto de convenciones con el público",
+  "tono": "La actitud con la que se cuenta",
+  "autoria": "Leer una obra por las constantes de quien la firma",
+  "intertextualidad": "Una película que habla con otras",
+  "sonido-diegetico": "Los personajes también pueden oírlo",
+  "musica-extradiegetica": "Solo la oye el público",
+  "sonido-fuera-de-campo": "Está en la escena, pero su fuente no se ve",
+  "sonido-acusmatico": "Una voz sin cuerpo visible",
+  "valor-anadido": "El sonido cambia lo que creemos ver",
+  "sincresis": "Golpe e imagen se sueldan al coincidir",
+  "contrapunto-sonoro": "La música dice lo contrario que la escena",
+  "musica-anempatica": "Sigue tan alegre, indiferente a la desgracia",
+  "leitmotiv": "Una melodía ligada a un personaje",
+  "puente-sonoro": "El sonido cruza el corte antes o después que la imagen",
+  "silencio": "Se nota porque antes había ruido",
+  "foley": "Pasos y roces recreados en estudio",
+  "sonido-ambiente": "El rumor de fondo de un lugar",
+  "voz-en-off": "Alguien cuenta sin aparecer en la imagen",
+  "diseno-sonoro": "El plan completo de todo lo que se oye",
+  "punto-de-escucha": "Desde qué oído escuchamos",
+  "musica-preexistente": "Una canción con vida antes de la película",
+  "sonido-directo": "Lo que se graba durante el rodaje",
+  "mezcla": "Equilibrar todas las pistas"
+ },
+ "afirmaciones": [
+  {
+   "id": "afirmacion-01",
+   "texto": "Un contrapicado siempre hace poderoso al personaje.",
+   "verdadera": false,
+   "explicacion": "Es una tendencia, no una ley. Desde abajo también se puede ridiculizar a alguien o mostrar cómo lo ve un niño: decide la escena.",
+   "terminos": [
+    "contrapicado"
+   ]
+  },
+  {
+   "id": "afirmacion-02",
+   "texto": "En una panorámica la cámara no cambia de lugar.",
+   "verdadera": true,
+   "explicacion": "Gira sobre su propio eje. Si se desplaza, hablamos de travelling.",
+   "terminos": [
+    "panoramica",
+    "travelling"
+   ]
+  },
+  {
+   "id": "afirmacion-03",
+   "texto": "Un zoom y un travelling de avance producen la misma imagen.",
+   "verdadera": false,
+   "explicacion": "El travelling cambia la perspectiva, porque la cámara se mueve. El zoom amplía la imagen sin alterar la relación entre fondo y figura.",
+   "terminos": [
+    "zoom",
+    "travelling"
+   ]
+  },
+  {
+   "id": "afirmacion-04",
+   "texto": "La música que suena en la radio de un personaje es diegética.",
+   "verdadera": true,
+   "explicacion": "Su fuente está en el mundo de la historia, así que los personajes pueden oírla.",
+   "terminos": [
+    "sonido-diegetico"
+   ]
+  },
+  {
+   "id": "afirmacion-05",
+   "texto": "Si los personajes no pueden oír la música, es extradiegética.",
+   "verdadera": true,
+   "explicacion": "La oímos nosotros, no ellos. Algunas películas juegan a pasar de un lado al otro.",
+   "terminos": [
+    "musica-extradiegetica"
+   ]
+  },
+  {
+   "id": "afirmacion-06",
+   "texto": "Un plano secuencia y una toma larga son lo mismo.",
+   "verdadera": false,
+   "explicacion": "La toma larga solo dura mucho. El plano secuencia resuelve además una escena completa en una sola toma.",
+   "terminos": [
+    "plano-secuencia",
+    "toma-larga"
+   ]
+  },
+  {
+   "id": "afirmacion-07",
+   "texto": "En el suspense, el público suele saber algo que inquieta de antemano.",
+   "verdadera": true,
+   "explicacion": "Conocemos la amenaza y esperamos. Si estalla sin aviso, es sorpresa.",
+   "terminos": [
+    "suspense"
+   ]
+  },
+  {
+   "id": "afirmacion-08",
+   "texto": "El «macguffin» es lo más importante del argumento para el público.",
+   "verdadera": false,
+   "explicacion": "Importa a los personajes. Al público le basta con saber que lo persiguen.",
+   "terminos": [
+    "macguffin"
+   ]
+  },
+  {
+   "id": "afirmacion-09",
+   "texto": "Cruzar el eje de 180° es siempre un error.",
+   "verdadera": false,
+   "explicacion": "Puede desorientar a propósito. Es un fallo cuando confunde sin querer.",
+   "terminos": [
+    "eje-de-180"
+   ]
+  },
+  {
+   "id": "afirmacion-10",
+   "texto": "Una focal larga hace que el fondo parezca más cercano a la figura.",
+   "verdadera": true,
+   "explicacion": "Al fotografiar desde lejos, las distancias se comprimen. La focal larga recorta esa vista lejana.",
+   "terminos": [
+    "teleobjetivo",
+    "distancia-focal"
+   ]
+  },
+  {
+   "id": "afirmacion-11",
+   "texto": "Con un gran angular las distancias parecen encogerse.",
+   "verdadera": false,
+   "explicacion": "Al contrario: se exageran. Lo cercano crece y lo lejano se aleja.",
+   "terminos": [
+    "gran-angular"
+   ]
+  },
+  {
+   "id": "afirmacion-12",
+   "texto": "El montaje alterno une acciones que suceden a la vez.",
+   "verdadera": true,
+   "explicacion": "Y suelen converger: la persecución, el rescate. El paralelo no necesita que sean simultáneas.",
+   "terminos": [
+    "montaje-alterno",
+    "montaje-paralelo"
+   ]
+  },
+  {
+   "id": "afirmacion-13",
+   "texto": "El efecto Kuleshov demuestra que el actor expresaba tres emociones.",
+   "verdadera": false,
+   "explicacion": "El rostro era el mismo. La emoción la ponía quien miraba, según el plano vecino.",
+   "terminos": [
+    "efecto-kuleshov"
+   ]
+  },
+  {
+   "id": "afirmacion-14",
+   "texto": "Una imagen en clave baja está mal expuesta.",
+   "verdadera": false,
+   "explicacion": "Es una decisión: predominan las sombras y la luz se reparte con cuentagotas.",
+   "terminos": [
+    "clave-baja",
+    "exposicion"
+   ]
+  },
+  {
+   "id": "afirmacion-15",
+   "texto": "La luz dura dibuja sombras de borde nítido.",
+   "verdadera": true,
+   "explicacion": "La fuente es pequeña o está lejos en relación con la figura. Si crece o se difunde, el borde se ablanda.",
+   "terminos": [
+    "luz-dura"
+   ]
+  },
+  {
+   "id": "afirmacion-16",
+   "texto": "Una lámpara encendida dentro del cuadro es una luz práctica.",
+   "verdadera": true,
+   "explicacion": "Forma parte del decorado y además ilumina, sola o con ayuda.",
+   "terminos": [
+    "luz-practica"
+   ]
+  },
+  {
+   "id": "afirmacion-17",
+   "texto": "El etalonaje se hace antes de rodar.",
+   "verdadera": false,
+   "explicacion": "Se hace en posproducción, con la película ya montada o a punto de estarlo.",
+   "terminos": [
+    "etalonaje"
+   ]
+  },
+  {
+   "id": "afirmacion-18",
+   "texto": "Un plano subjetivo muestra lo que ve un personaje.",
+   "verdadera": true,
+   "explicacion": "Ocupamos su punto de vista. Suele apoyarse en un plano previo de quien mira.",
+   "terminos": [
+    "plano-subjetivo"
+   ]
+  },
+  {
+   "id": "afirmacion-19",
+   "texto": "Una voz en off puede mentir.",
+   "verdadera": true,
+   "explicacion": "Quien narra puede equivocarse o engañar: es el narrador no fiable.",
+   "terminos": [
+    "voz-en-off",
+    "narrador-no-fiable"
+   ]
+  },
+  {
+   "id": "afirmacion-20",
+   "texto": "Un final abierto es un final sin pensar.",
+   "verdadera": false,
+   "explicacion": "Deja sin resolver una pregunta central, pero ofrece lecturas que se pueden defender con la película en la mano.",
+   "terminos": [
+    "final-abierto"
+   ]
+  },
+  {
+   "id": "afirmacion-21",
+   "texto": "El tema de una película se resume mejor en una sola palabra.",
+   "verdadera": false,
+   "explicacion": "«La culpa» es un asunto. Un tema plantea una tensión: ¿se puede vivir sin confesarla?",
+   "terminos": [
+    "tema"
+   ]
+  },
+  {
+   "id": "afirmacion-22",
+   "texto": "Un motivo es un elemento concreto que se repite.",
+   "verdadera": true,
+   "explicacion": "Un objeto, un gesto, un sonido. Su sentido crece con cada variación.",
+   "terminos": [
+    "motivo"
+   ]
+  },
+  {
+   "id": "afirmacion-23",
+   "texto": "La elipsis siempre dura años.",
+   "verdadera": false,
+   "explicacion": "Puede saltarse tres segundos de escalera o tres décadas de vida.",
+   "terminos": [
+    "elipsis"
+   ]
+  },
+  {
+   "id": "afirmacion-24",
+   "texto": "El salto de corte se nota a propósito en muchas películas.",
+   "verdadera": true,
+   "explicacion": "Rompe la continuidad y hace visible el paso del tiempo o el nervio de la escena.",
+   "terminos": [
+    "salto-de-corte"
+   ]
+  },
+  {
+   "id": "afirmacion-25",
+   "texto": "El foley se graba durante el rodaje.",
+   "verdadera": false,
+   "explicacion": "Se interpreta después, en un estudio, mirando la imagen.",
+   "terminos": [
+    "foley",
+    "sonido-directo"
+   ]
+  },
+  {
+   "id": "afirmacion-26",
+   "texto": "En una película bien mezclada todo suena igual de fuerte.",
+   "verdadera": false,
+   "explicacion": "Mezclar es jerarquizar: algo pasa a primer término y algo se retira.",
+   "terminos": [
+    "mezcla"
+   ]
+  },
+  {
+   "id": "afirmacion-27",
+   "texto": "El silencio en cine suele percibirse por contraste.",
+   "verdadera": true,
+   "explicacion": "Se nota porque algo dejó de sonar. Casi nunca es absoluto.",
+   "terminos": [
+    "silencio"
+   ]
+  },
+  {
+   "id": "afirmacion-28",
+   "texto": "La música anempática acompaña la emoción de la escena.",
+   "verdadera": false,
+   "explicacion": "Sigue su curso con indiferencia. Precisamente por eso puede doler más.",
+   "terminos": [
+    "musica-anempatica"
+   ]
+  },
+  {
+   "id": "afirmacion-29",
+   "texto": "El plano americano se popularizó en el wéstern.",
+   "verdadera": true,
+   "explicacion": "Permitía ver el rostro y también el cinturón con el arma.",
+   "terminos": [
+    "plano-americano"
+   ]
+  },
+  {
+   "id": "afirmacion-30",
+   "texto": "CGI y efectos visuales significan exactamente lo mismo.",
+   "verdadera": false,
+   "explicacion": "El CGI es una parte. Los efectos visuales incluyen también composición, retoque o fondos combinados.",
+   "terminos": [
+    "cgi",
+    "efectos-visuales"
+   ]
+  },
+  {
+   "id": "afirmacion-31",
+   "texto": "En producción virtual, el muro de pantallas también ilumina a los actores.",
+   "verdadera": true,
+   "explicacion": "Es una de sus ventajas frente al croma, que obliga a imitar esa luz.",
+   "terminos": [
+    "produccion-virtual",
+    "croma"
+   ]
+  },
+  {
+   "id": "afirmacion-32",
+   "texto": "El valle inquietante aparece ante figuras claramente artificiales.",
+   "verdadera": false,
+   "explicacion": "Un robot de juguete no suele molestar. El rechazo llega con lo casi humano.",
+   "terminos": [
+    "valle-inquietante"
+   ]
+  },
+  {
+   "id": "afirmacion-33",
+   "texto": "El metraje encontrado puede ser ficción.",
+   "verdadera": true,
+   "explicacion": "El nombre se usa para la ficción que finge ser una grabación hallada y para el cine hecho con archivo ajeno.",
+   "terminos": [
+    "metraje-encontrado"
+   ]
+  },
+  {
+   "id": "afirmacion-34",
+   "texto": "El fuera de campo es lo que se cortó en el montaje.",
+   "verdadera": false,
+   "explicacion": "Es el espacio que existe en la escena aunque no se vea: lo activan miradas, sombras y sonidos.",
+   "terminos": [
+    "fuera-de-campo"
+   ]
+  },
+  {
+   "id": "afirmacion-35",
+   "texto": "Una película de género es menos personal por definición.",
+   "verdadera": false,
+   "explicacion": "Las convenciones son un punto de partida. Hay miradas muy personales dentro del terror, el wéstern o el musical.",
+   "terminos": [
+    "genero",
+    "autoria"
+   ]
+  },
+  {
+   "id": "afirmacion-36",
+   "texto": "Resumir el argumento ya es analizar.",
+   "verdadera": false,
+   "explicacion": "El resumen cuenta qué pasa. El análisis explica cómo está hecho y qué efecto produce.",
+   "terminos": [
+    "historia-y-relato"
+   ]
+  },
+  {
+   "id": "afirmacion-37",
+   "texto": "La profundidad de campo depende, entre otras cosas, de la apertura del diafragma.",
+   "verdadera": true,
+   "explicacion": "Al abrirlo se reduce la zona nítida. También influyen la focal, la distancia de enfoque y el tamaño del sensor.",
+   "terminos": [
+    "profundidad-de-campo"
+   ]
+  },
+  {
+   "id": "afirmacion-38",
+   "texto": "Con mucha profundidad de campo, el público no puede elegir qué mirar.",
+   "verdadera": false,
+   "explicacion": "Más bien al revés: hay más cosas nítidas y la mirada recorre el cuadro.",
+   "terminos": [
+    "composicion-en-profundidad",
+    "profundidad-de-campo"
+   ]
+  },
+  {
+   "id": "afirmacion-39",
+   "texto": "El raccord puede ser de mirada, de movimiento, de luz o de objetos.",
+   "verdadera": true,
+   "explicacion": "Es cualquier correspondencia que haga que dos planos se perciban como continuos.",
+   "terminos": [
+    "raccord"
+   ]
+  },
+  {
+   "id": "afirmacion-40",
+   "texto": "Un plano fijo es, por fuerza, un plano aburrido.",
+   "verdadera": false,
+   "explicacion": "Todo lo que se mueva dentro cobra peso. Hay tensión, comedia y danza en planos que no se mueven.",
+   "terminos": [
+    "plano-fijo"
+   ]
+  },
+  {
+   "id": "afirmacion-41",
+   "texto": "El puente sonoro deja oír una escena antes de verla.",
+   "verdadera": true,
+   "explicacion": "También puede hacer lo contrario: prolongar el sonido de la anterior sobre la nueva.",
+   "terminos": [
+    "puente-sonoro"
+   ]
+  },
+  {
+   "id": "afirmacion-42",
+   "texto": "El conflicto de una película exige siempre un villano.",
+   "verdadera": false,
+   "explicacion": "El obstáculo puede ser una institución, el entorno o la propia persona.",
+   "terminos": [
+    "conflicto"
+   ]
+  },
+  {
+   "id": "afirmacion-43",
+   "texto": "La estructura en tres actos es obligatoria en un buen guion.",
+   "verdadera": false,
+   "explicacion": "Es un modelo muy extendido. Muchas películas excelentes se organizan de otra manera.",
+   "terminos": [
+    "tres-actos"
+   ]
+  },
+  {
+   "id": "afirmacion-44",
+   "texto": "La duración media de plano sirve para comparar películas.",
+   "verdadera": true,
+   "explicacion": "Es una medida: orienta, pero no dice por sí sola si algo resulta lento o rápido.",
+   "terminos": [
+    "duracion-media-de-plano",
+    "ritmo"
+   ]
+  },
+  {
+   "id": "afirmacion-45",
+   "texto": "El blanco y negro solo se usa por falta de presupuesto.",
+   "verdadera": false,
+   "explicacion": "Hoy es sobre todo una elección: dirige la atención al contraste, la textura y la forma.",
+   "terminos": [
+    "blanco-y-negro"
+   ]
+  },
+  {
+   "id": "afirmacion-46",
+   "texto": "La misma escena puede cambiar de sentido solo con cambiar el sonido.",
+   "verdadera": true,
+   "explicacion": "Chion lo llama valor añadido: creemos ver lo que en realidad oímos.",
+   "terminos": [
+    "valor-anadido"
+   ]
+  },
+  {
+   "id": "afirmacion-47",
+   "texto": "Un vestuario realista no aporta significado.",
+   "verdadera": false,
+   "explicacion": "Toda prenda habla de época, clase, oficio o ánimo, también cuando parece no llamar la atención.",
+   "terminos": [
+    "vestuario-y-atrezo"
+   ]
+  },
+  {
+   "id": "afirmacion-48",
+   "texto": "Un plano holandés inclina la cámara hacia un lado.",
+   "verdadera": true,
+   "explicacion": "El horizonte y las verticales se tuercen, y el espacio parece inestable.",
+   "terminos": [
+    "plano-holandes"
+   ]
+  },
+  {
+   "id": "afirmacion-49",
+   "texto": "El encadenado separa dos escenas con un corte brusco.",
+   "verdadera": false,
+   "explicacion": "Las dos imágenes conviven un instante mientras una sustituye a la otra.",
+   "terminos": [
+    "encadenado"
+   ]
+  },
+  {
+   "id": "afirmacion-50",
+   "texto": "Una saturación baja quiere decir que la imagen es oscura.",
+   "verdadera": false,
+   "explicacion": "Quiere decir que los colores son poco intensos. Una imagen puede ser clara y casi gris.",
+   "terminos": [
+    "saturacion"
+   ]
+  },
+  {
+   "id": "afirmacion-51",
+   "texto": "La temperatura de color se mide en grados Kelvin.",
+   "verdadera": true,
+   "explicacion": "Curiosamente, los valores altos se ven azulados y los bajos, anaranjados.",
+   "terminos": [
+    "temperatura-de-color"
+   ]
+  },
+  {
+   "id": "afirmacion-52",
+   "texto": "El leitmotiv necesita que el personaje esté en pantalla.",
+   "verdadera": false,
+   "explicacion": "Su fuerza está en evocarlo cuando no está.",
+   "terminos": [
+    "leitmotiv"
+   ]
+  },
+  {
+   "id": "afirmacion-53",
+   "texto": "Una crítica debe evitar cualquier juicio.",
+   "verdadera": false,
+   "explicacion": "Debe juzgar, pero con criterios explícitos y pruebas de la película.",
+   "terminos": [
+    "tono"
+   ]
+  },
+  {
+   "id": "afirmacion-54",
+   "texto": "El sobreencuadre usa elementos del decorado para enmarcar.",
+   "verdadera": true,
+   "explicacion": "Puertas, ventanas o espejos forman un segundo marco dentro del cuadro.",
+   "terminos": [
+    "sobreencuadre"
+   ]
+  }
+ ],
+ "frases": [
+  {
+   "id": "frase-01",
+   "texto": "La cámara {0} sobre su eje; en el travelling, en cambio, se {1}.",
+   "respuestas": [
+    "gira",
+    "desplaza"
+   ],
+   "sobrantes": [
+    "amplía",
+    "corta"
+   ],
+   "explicacion": "Girar y desplazarse son cosas distintas: solo al desplazarse cambia la perspectiva.",
+   "terminos": [
+    "panoramica",
+    "travelling"
+   ]
+  },
+  {
+   "id": "frase-02",
+   "texto": "El plano dura noventa segundos sin cortes. Esa {0} nos obliga a {1} la espera del personaje.",
+   "respuestas": [
+    "duración",
+    "compartir"
+   ],
+   "sobrantes": [
+    "elipsis",
+    "resumir"
+   ],
+   "explicacion": "El efecto se explica a partir de un dato observable: cuánto dura el plano.",
+   "terminos": [
+    "toma-larga"
+   ]
+  },
+  {
+   "id": "frase-03",
+   "texto": "La escena se ilumina en clave {0}: predominan las {1} y apenas se adivina el rostro.",
+   "respuestas": [
+    "baja",
+    "sombras"
+   ],
+   "sobrantes": [
+    "alta",
+    "focales"
+   ],
+   "explicacion": "Clave baja no es subexposición: es un reparto deliberado de la oscuridad.",
+   "terminos": [
+    "clave-baja"
+   ]
+  },
+  {
+   "id": "frase-04",
+   "texto": "Oímos la canción en la radio del bar: es música {0}. Cuando sigue sonando en la autopista, pasa a ser {1}.",
+   "respuestas": [
+    "diegética",
+    "extradiegética"
+   ],
+   "sobrantes": [
+    "anempática",
+    "sincrónica"
+   ],
+   "explicacion": "La frontera se cruza cuando la fuente deja de estar en el mundo de los personajes.",
+   "terminos": [
+    "sonido-diegetico",
+    "musica-extradiegetica"
+   ]
+  },
+  {
+   "id": "frase-05",
+   "texto": "El montaje {0} une la huida y la búsqueda, que ocurren {1}.",
+   "respuestas": [
+    "alterno",
+    "a la vez"
+   ],
+   "sobrantes": [
+    "interno",
+    "años después"
+   ],
+   "explicacion": "Simultaneidad y convergencia: las dos señales del montaje alterno.",
+   "terminos": [
+    "montaje-alterno"
+   ]
+  },
+  {
+   "id": "frase-06",
+   "texto": "El director corta justo cuando ella empieza a girarse. El {0} continúa en el plano siguiente y {1} el corte.",
+   "respuestas": [
+    "movimiento",
+    "disimula"
+   ],
+   "sobrantes": [
+    "decorado",
+    "subraya"
+   ],
+   "explicacion": "Es un corte en movimiento: el ojo sigue el gesto.",
+   "terminos": [
+    "corte-en-movimiento"
+   ]
+  },
+  {
+   "id": "frase-07",
+   "texto": "Sabemos que hay alguien en la casa y ella no: la escena se construye sobre la {0} y genera {1}.",
+   "respuestas": [
+    "ironía dramática",
+    "suspense"
+   ],
+   "sobrantes": [
+    "elipsis",
+    "sorpresa"
+   ],
+   "explicacion": "Saber más que el personaje es la condición; la espera es el efecto.",
+   "terminos": [
+    "ironia-dramatica",
+    "suspense"
+   ]
+  },
+  {
+   "id": "frase-08",
+   "texto": "La puerta entreabierta forma un {0} que encierra a la mujer y nos coloca en la posición de quien {1}.",
+   "respuestas": [
+    "sobreencuadre",
+    "espía"
+   ],
+   "sobrantes": [
+    "contrapicado",
+    "narra"
+   ],
+   "explicacion": "Primero lo que se ve; después, la posición que nos asigna.",
+   "terminos": [
+    "sobreencuadre"
+   ]
+  },
+  {
+   "id": "frase-09",
+   "texto": "El gran {0} deforma el pasillo y exagera la {1} entre las dos figuras.",
+   "respuestas": [
+    "angular",
+    "distancia"
+   ],
+   "sobrantes": [
+    "plano",
+    "saturación"
+   ],
+   "explicacion": "La focal corta abre el campo y estira la profundidad.",
+   "terminos": [
+    "gran-angular"
+   ]
+  },
+  {
+   "id": "frase-10",
+   "texto": "La película repite el plano de la ventana cerrada. Ese {0} prepara el {1}: el encierro que nadie nombra.",
+   "respuestas": [
+    "motivo",
+    "tema"
+   ],
+   "sobrantes": [
+    "género",
+    "reparto"
+   ],
+   "explicacion": "El motivo es concreto y visible; el tema es la cuestión que ayuda a pensar.",
+   "terminos": [
+    "motivo",
+    "tema"
+   ]
+  },
+  {
+   "id": "frase-11",
+   "texto": "Mi tesis: la película convierte la rutina en {0}. Lo {1} con tres escenas en las que el reloj ocupa el centro del cuadro.",
+   "respuestas": [
+    "amenaza",
+    "demuestro"
+   ],
+   "sobrantes": [
+    "entretenida",
+    "recomiendo"
+   ],
+   "explicacion": "Una tesis se discute y se prueba. «Entretenida» no se puede demostrar.",
+   "terminos": [
+    "tema"
+   ]
+  },
+  {
+   "id": "frase-12",
+   "texto": "El ruido del tren se {0} al corte: es un {1} que nos saca del dormitorio antes que la imagen.",
+   "respuestas": [
+    "adelanta",
+    "puente sonoro"
+   ],
+   "sobrantes": [
+    "opone",
+    "plano detalle"
+   ],
+   "explicacion": "El sonido llega primero y tira de la escena siguiente.",
+   "terminos": [
+    "puente-sonoro"
+   ]
+  },
+  {
+   "id": "frase-13",
+   "texto": "Al quitar la música en el momento del choque, el {0} pesa más que cualquier {1}.",
+   "respuestas": [
+    "silencio",
+    "efecto"
+   ],
+   "sobrantes": [
+    "encuadre",
+    "diálogo"
+   ],
+   "explicacion": "El silencio se percibe por contraste con lo que sonaba.",
+   "terminos": [
+    "silencio"
+   ]
+  },
+  {
+   "id": "frase-14",
+   "texto": "Todo es gris salvo el abrigo {0}: un código {1} que la película enseña a leer por repetición.",
+   "respuestas": [
+    "rojo",
+    "cromático"
+   ],
+   "sobrantes": [
+    "largo",
+    "sonoro"
+   ],
+   "explicacion": "Un color significa dentro del sistema que construye cada película.",
+   "terminos": [
+    "codigo-cromatico"
+   ]
+  },
+  {
+   "id": "frase-15",
+   "texto": "El plano holandés {0} las verticales; la escena parece {1} antes de que ocurra nada.",
+   "respuestas": [
+    "inclina",
+    "inestable"
+   ],
+   "sobrantes": [
+    "borra",
+    "luminosa"
+   ],
+   "explicacion": "Descripción y efecto, en ese orden.",
+   "terminos": [
+    "plano-holandes"
+   ]
+  },
+  {
+   "id": "frase-16",
+   "texto": "La secuencia {0} seis meses en un minuto; el final, en cambio, {1} diez segundos hasta parecer eterno.",
+   "respuestas": [
+    "resume",
+    "dilata"
+   ],
+   "sobrantes": [
+    "describe",
+    "enfoca"
+   ],
+   "explicacion": "El relato puede comprimir o estirar el tiempo de la historia.",
+   "terminos": [
+    "secuencia-de-montaje",
+    "elipsis"
+   ]
+  },
+  {
+   "id": "frase-17",
+   "texto": "El personaje dice que perdona, pero no {0} la mano. El {1} contradice la frase.",
+   "respuestas": [
+    "suelta",
+    "gesto"
+   ],
+   "sobrantes": [
+    "mira",
+    "título"
+   ],
+   "explicacion": "El subtexto se apoya en algo que se ve o se oye.",
+   "terminos": [
+    "subtexto"
+   ]
+  },
+  {
+   "id": "frase-18",
+   "texto": "Con el foco {0}, solo la carta está nítida: la cámara {1} por nosotros.",
+   "respuestas": [
+    "selectivo",
+    "elige"
+   ],
+   "sobrantes": [
+    "profundo",
+    "duda"
+   ],
+   "explicacion": "Reducir la zona nítida equivale a señalar.",
+   "terminos": [
+    "foco-selectivo"
+   ]
+  },
+  {
+   "id": "frase-19",
+   "texto": "La cámara en mano {0} con quien corre. No es realista en sí misma: es una {1} de cercanía.",
+   "respuestas": [
+    "tiembla",
+    "convención"
+   ],
+   "sobrantes": [
+    "vuela",
+    "prueba"
+   ],
+   "explicacion": "Asociamos ese temblor al documental por costumbre, no por naturaleza.",
+   "terminos": [
+    "camara-en-mano"
+   ]
+  },
+  {
+   "id": "frase-20",
+   "texto": "La película acierta en su primera hora; después, {0} tres finales seguidos y {1} la tensión que había construido.",
+   "respuestas": [
+    "encadena",
+    "diluye"
+   ],
+   "sobrantes": [
+    "admira",
+    "ilumina"
+   ],
+   "explicacion": "Un buen juicio localiza dónde y por qué falla algo.",
+   "terminos": [
+    "climax",
+    "tension-dramatica"
+   ]
+  },
+  {
+   "id": "frase-21",
+   "texto": "El niño ve la escena desde el suelo: el {0} no expresa poder, sino su {1}.",
+   "respuestas": [
+    "contrapicado",
+    "estatura"
+   ],
+   "sobrantes": [
+    "fundido",
+    "nostalgia"
+   ],
+   "explicacion": "El mismo recurso cambia de sentido según quién mira.",
+   "terminos": [
+    "contrapicado",
+    "plano-subjetivo"
+   ]
+  },
+  {
+   "id": "frase-22",
+   "texto": "Las dos hermanas nunca comparten {0}. Solo en la última escena la cámara las {1} juntas.",
+   "respuestas": [
+    "cuadro",
+    "encuadra"
+   ],
+   "sobrantes": [
+    "sonido",
+    "olvida"
+   ],
+   "explicacion": "Observar qué evita una película es también una prueba.",
+   "terminos": [
+    "encuadre",
+    "plano-contraplano"
+   ]
+  },
+  {
+   "id": "frase-23",
+   "texto": "El muro de pantallas {0} el rostro con el color del atardecer; un {1} habría obligado a imitar esa luz.",
+   "respuestas": [
+    "ilumina",
+    "croma"
+   ],
+   "sobrantes": [
+    "oculta",
+    "dron"
+   ],
+   "explicacion": "La producción virtual aporta luz interactiva.",
+   "terminos": [
+    "produccion-virtual",
+    "croma"
+   ]
+  },
+  {
+   "id": "frase-24",
+   "texto": "El reparto actúa en registros {0}: ella contiene y él {1}. La escena convierte ese choque en comedia.",
+   "respuestas": [
+    "opuestos",
+    "exagera"
+   ],
+   "sobrantes": [
+    "idénticos",
+    "calla"
+   ],
+   "explicacion": "No se trata de actuar bien o mal, sino de qué produce la diferencia.",
+   "terminos": [
+    "registro-interpretativo"
+   ]
+  }
+ ],
+ "fragmentos": [
+  {
+   "id": "fragmento-01",
+   "fragmentos": [
+    "La película dura dos horas",
+    "y tiene 1.200 planos,",
+    "así que cada plano dura",
+    "unos seis segundos de media",
+    "y por eso es aburrida."
+   ],
+   "fallo": 4,
+   "explicacion": "Los datos son correctos: 7.200 segundos entre 1.200 planos dan 6. El salto está en la conclusión: una media no mide el aburrimiento.",
+   "terminos": [
+    "duracion-media-de-plano"
+   ]
+  },
+  {
+   "id": "fragmento-02",
+   "fragmentos": [
+    "En la escena del bar,",
+    "la cámara gira sobre su eje",
+    "en un largo travelling",
+    "que descubre a los clientes",
+    "uno por uno."
+   ],
+   "fallo": 2,
+   "explicacion": "Si gira sobre su eje sin desplazarse, es una panorámica. En el travelling la cámara se mueve por el espacio.",
+   "terminos": [
+    "panoramica",
+    "travelling"
+   ]
+  },
+  {
+   "id": "fragmento-03",
+   "fragmentos": [
+    "El protagonista está triste",
+    "porque el director",
+    "rueda en blanco y negro",
+    "y el blanco y negro",
+    "siempre significa tristeza."
+   ],
+   "fallo": 4,
+   "explicacion": "Ningún recurso tiene un significado fijo. Hay comedias luminosas en blanco y negro: hay que mirar qué hace en esta película.",
+   "terminos": [
+    "blanco-y-negro"
+   ]
+  },
+  {
+   "id": "fragmento-04",
+   "fragmentos": [
+    "La actriz contiene el gesto,",
+    "apenas mueve las manos",
+    "y baja la voz al final.",
+    "Es una gran interpretación",
+    "porque ganó tres premios."
+   ],
+   "fallo": 4,
+   "explicacion": "Los premios no son una prueba de lo que se ve. Lo anterior sí lo era: gesto, manos, voz.",
+   "terminos": [
+    "registro-interpretativo"
+   ]
+  },
+  {
+   "id": "fragmento-05",
+   "fragmentos": [
+    "Vemos la bomba bajo la mesa",
+    "antes de que ellos se sienten.",
+    "Durante la charla,",
+    "el director nos sorprende",
+    "sin avisar en ningún momento."
+   ],
+   "fallo": 3,
+   "explicacion": "Si nos han enseñado la bomba, no hay sorpresa: hay suspense. Se ha descrito bien y nombrado mal.",
+   "terminos": [
+    "suspense"
+   ]
+  },
+  {
+   "id": "fragmento-06",
+   "fragmentos": [
+    "El plano está rodado",
+    "con un teleobjetivo,",
+    "que ensancha el campo",
+    "y comprime la calle",
+    "detrás del personaje."
+   ],
+   "fallo": 2,
+   "explicacion": "El teleobjetivo estrecha el campo de visión. Lo que sí hace es comprimir las distancias.",
+   "terminos": [
+    "teleobjetivo"
+   ]
+  },
+  {
+   "id": "fragmento-07",
+   "fragmentos": [
+    "La música de la radio",
+    "deja de oírse",
+    "cuando él apaga el aparato:",
+    "por tanto, era",
+    "música extradiegética."
+   ],
+   "fallo": 4,
+   "explicacion": "Si el personaje puede apagarla, está en su mundo: es diegética.",
+   "terminos": [
+    "sonido-diegetico",
+    "musica-extradiegetica"
+   ]
+  },
+  {
+   "id": "fragmento-08",
+   "fragmentos": [
+    "Se alternan dos acciones:",
+    "ella huye en coche",
+    "mientras él la busca a pie.",
+    "Como ocurren a la vez,",
+    "es montaje paralelo."
+   ],
+   "fallo": 4,
+   "explicacion": "Dos acciones simultáneas que convergen forman un montaje alterno. En el paralelo, la relación es de idea y la simultaneidad no importa.",
+   "terminos": [
+    "montaje-alterno",
+    "montaje-paralelo"
+   ]
+  },
+  {
+   "id": "fragmento-09",
+   "fragmentos": [
+    "El fotograma final",
+    "queda congelado en su cara.",
+    "La cámara no decide por nosotros:",
+    "es, sin duda alguna,",
+    "la única lectura posible."
+   ],
+   "fallo": 4,
+   "explicacion": "Si no decide por nosotros, no puede haber una única lectura. El texto se contradice.",
+   "terminos": [
+    "final-abierto"
+   ]
+  },
+  {
+   "id": "fragmento-10",
+   "fragmentos": [
+    "Nadie que entienda de cine",
+    "puede negar que el corte",
+    "del hueso a la nave",
+    "une dos épocas",
+    "por su forma y movimiento."
+   ],
+   "fallo": 0,
+   "explicacion": "La observación del corte es buena. Empezar descalificando a quien discrepe no aporta ninguna prueba.",
+   "terminos": [
+    "corte-por-analogia"
+   ]
+  },
+  {
+   "id": "fragmento-11",
+   "fragmentos": [
+    "La cámara se acerca",
+    "mientras la focal se abre;",
+    "el fondo se aleja",
+    "y el rostro no cambia de tamaño:",
+    "un simple zoom."
+   ],
+   "fallo": 4,
+   "explicacion": "Se combinan desplazamiento y cambio de focal: es un travelling compensado.",
+   "terminos": [
+    "travelling-compensado",
+    "zoom"
+   ]
+  },
+  {
+   "id": "fragmento-12",
+   "fragmentos": [
+    "La película es lenta.",
+    "El primer plano dura cuatro minutos,",
+    "y en la sala bostezó",
+    "todo el mundo,",
+    "así que fracasa."
+   ],
+   "fallo": 4,
+   "explicacion": "Que alguien bostece no demuestra un fracaso. Habría que explicar qué busca esa duración y si lo consigue.",
+   "terminos": [
+    "toma-larga",
+    "ritmo"
+   ]
+  },
+  {
+   "id": "fragmento-13",
+   "fragmentos": [
+    "El vestuario pasa del gris",
+    "al amarillo en el tercio final.",
+    "El cambio acompaña",
+    "la decisión de marcharse",
+    "y prueba que el director es daltónico."
+   ],
+   "fallo": 4,
+   "explicacion": "De una elección formal no se deduce nada sobre la salud de quien dirige. La lectura sensata estaba en la frase anterior.",
+   "terminos": [
+    "vestuario-y-atrezo",
+    "codigo-cromatico"
+   ]
+  },
+  {
+   "id": "fragmento-14",
+   "fragmentos": [
+    "Es un remake fiel:",
+    "repite los mismos planos,",
+    "el mismo orden",
+    "y los mismos diálogos.",
+    "Luego es igual de bueno."
+   ],
+   "fallo": 4,
+   "explicacion": "Repetir planos no garantiza el mismo resultado: cambian intérpretes, época y contexto.",
+   "terminos": [
+    "intertextualidad"
+   ]
+  },
+  {
+   "id": "fragmento-15",
+   "fragmentos": [
+    "Los pasos que oímos",
+    "se recrearon en un estudio",
+    "mirando la imagen.",
+    "A eso se le llama",
+    "sonido directo."
+   ],
+   "fallo": 4,
+   "explicacion": "Eso es foley. El sonido directo se graba durante el rodaje.",
+   "terminos": [
+    "foley",
+    "sonido-directo"
+   ]
+  },
+  {
+   "id": "fragmento-16",
+   "fragmentos": [
+    "El narrador asegura",
+    "que nunca salió de casa.",
+    "Vemos barro en sus zapatos.",
+    "La película se ha equivocado:",
+    "es un narrador no fiable."
+   ],
+   "fallo": 3,
+   "explicacion": "No es un error, sino una pista. La contradicción entre relato e imagen está ahí para que desconfiemos.",
+   "terminos": [
+    "narrador-no-fiable"
+   ]
+  },
+  {
+   "id": "fragmento-17",
+   "fragmentos": [
+    "Los tres amigos esperan",
+    "delante del portal.",
+    "Una elipsis nos muestra",
+    "cada segundo de la espera,",
+    "sin omitir nada."
+   ],
+   "fallo": 2,
+   "explicacion": "La elipsis consiste justo en omitir. Si vemos cada segundo, hay duración completa.",
+   "terminos": [
+    "elipsis"
+   ]
+  },
+  {
+   "id": "fragmento-18",
+   "fragmentos": [
+    "La directora coloca",
+    "a la madre en primer término",
+    "y al hijo al fondo,",
+    "ambos nítidos.",
+    "Es un caso de foco selectivo."
+   ],
+   "fallo": 4,
+   "explicacion": "Si los dos están nítidos, hay gran profundidad de campo y composición en profundidad.",
+   "terminos": [
+    "composicion-en-profundidad",
+    "foco-selectivo"
+   ]
+  },
+  {
+   "id": "fragmento-19",
+   "fragmentos": [
+    "El rostro casi humano",
+    "del personaje digital",
+    "nos produce rechazo:",
+    "es el efecto Kuleshov,",
+    "estudiado desde los años setenta."
+   ],
+   "fallo": 3,
+   "explicacion": "Es el valle inquietante, de Masahiro Mori. El efecto Kuleshov trata de cómo un plano cambia el sentido de otro.",
+   "terminos": [
+    "valle-inquietante"
+   ]
+  },
+  {
+   "id": "fragmento-20",
+   "fragmentos": [
+    "La escena está iluminada",
+    "en clave alta:",
+    "dominan las sombras",
+    "y solo se distingue",
+    "media cara."
+   ],
+   "fallo": 1,
+   "explicacion": "Con predominio de sombras es clave baja. La clave alta es luminosa y de poco contraste.",
+   "terminos": [
+    "clave-alta",
+    "clave-baja"
+   ]
+  },
+  {
+   "id": "fragmento-21",
+   "fragmentos": [
+    "La película denuncia la guerra",
+    "porque todas las películas",
+    "de su autor lo hacen.",
+    "En esta, además,",
+    "el frente nunca se ve."
+   ],
+   "fallo": 1,
+   "explicacion": "La carrera de alguien da contexto, no prueba. El dato útil es el último: el frente siempre queda fuera de campo.",
+   "terminos": [
+    "autoria",
+    "fuera-de-campo"
+   ]
+  },
+  {
+   "id": "fragmento-22",
+   "fragmentos": [
+    "El gallo mecánico",
+    "aparece entre dos planos del orador.",
+    "No está en la misma sala:",
+    "el choque sugiere vanidad.",
+    "Es un fallo de raccord."
+   ],
+   "fallo": 4,
+   "explicacion": "No pretende continuidad. Es montaje intelectual: del choque nace una idea.",
+   "terminos": [
+    "montaje-intelectual",
+    "raccord"
+   ]
+  }
+ ],
+ "montajes": [
+  {
+   "id": "montaje-llamada",
+   "consigna": "Monta una llamada que lo cambia todo. ¿En qué orden se entiende mejor?",
+   "pasos": [
+    "Una cocina tranquila: el lugar y la rutina",
+    "El teléfono suena sobre la mesa",
+    "Leo descuelga y escucha",
+    "Su cara cambia: ha comprendido"
+   ],
+   "explicacion": "Lugar, detalle, acción y reacción. El inserto del teléfono interrumpe la rutina, y la escena se cierra en la cara porque ahí está la noticia.",
+   "terminos": [
+    "plano-de-situacion",
+    "inserto",
+    "plano-de-reaccion",
+    "incidente-desencadenante"
+   ]
+  },
+  {
+   "id": "montaje-subjetivo",
+   "consigna": "Haz que el público mire con los ojos de Nico.",
+   "pasos": [
+    "Nico oye algo y levanta la vista",
+    "Ve la puerta entreabierta, con luz al otro lado",
+    "Vuelve a su cara: tiene miedo",
+    "Avanza hacia la puerta"
+   ],
+   "explicacion": "Quién mira, qué ve, qué siente, qué hace. Sin el primer plano de quien mira, la puerta sería solo una puerta.",
+   "terminos": [
+    "plano-subjetivo",
+    "plano-de-reaccion"
+   ]
+  },
+  {
+   "id": "montaje-suspense",
+   "consigna": "Construye suspense, no sorpresa.",
+   "pasos": [
+    "Bruno deja la bomba bajo la mesa",
+    "Ana y Leo se sientan y charlan",
+    "El reloj se acerca a la hora",
+    "Nico entra y pide que lo lleven a casa"
+   ],
+   "explicacion": "Primero la información; después, la espera. Si la bomba se enseñara al final, tendríamos un susto en lugar de una escena.",
+   "terminos": [
+    "suspense",
+    "ironia-dramatica"
+   ]
+  },
+  {
+   "id": "montaje-acercamiento",
+   "consigna": "Entra en la escena poco a poco, como en el cine clásico.",
+   "pasos": [
+    "La calle de noche, con dos figuras lejanas",
+    "Las dos figuras, de cuerpo entero",
+    "Ella, en plano medio, habla",
+    "Sus ojos, muy cerca"
+   ],
+   "explicacion": "De lo amplio a lo cercano: el espacio queda claro antes de que cuente el gesto. Muchas películas invierten este orden para desorientar.",
+   "terminos": [
+    "escala-de-plano",
+    "montaje-en-continuidad",
+    "plano-de-situacion"
+   ]
+  },
+  {
+   "id": "montaje-persecucion",
+   "consigna": "Monta una persecución que se acelera.",
+   "pasos": [
+    "Ana corre, de lejos y con aire",
+    "Bruno la sigue, en plano medio",
+    "Los pies de Ana, muy cerca",
+    "Los dos en el mismo cuadro: la alcanza"
+   ],
+   "explicacion": "Los tamaños se cierran, los planos se acortan y las dos líneas acaban compartiendo cuadro.",
+   "terminos": [
+    "montaje-alterno",
+    "ritmo"
+   ]
+  },
+  {
+   "id": "montaje-elipsis",
+   "consigna": "Cuenta una noche entera con cuatro planos.",
+   "pasos": [
+    "Marta pone la mesa para dos, aún de día",
+    "El reloj marca las nueve y la silla sigue vacía",
+    "Es de noche y solo queda la lámpara",
+    "Marta recoge el plato intacto"
+   ],
+   "explicacion": "Nadie dice que esperaba a alguien. Lo cuentan los saltos de tiempo y un plato que no se toca.",
+   "terminos": [
+    "elipsis",
+    "subtexto"
+   ]
+  },
+  {
+   "id": "montaje-planta",
+   "consigna": "Prepara y resuelve: que el final parezca inevitable.",
+   "pasos": [
+    "Un paraguas rojo olvidado junto a la puerta",
+    "Ana se despide sin reparar en él",
+    "Empieza a llover sobre la calle",
+    "Nico llega corriendo con el paraguas rojo"
+   ],
+   "explicacion": "Plantar y recoger: el objeto se muestra cuando no importa para que después resulte natural.",
+   "terminos": [
+    "plantar-y-recoger",
+    "motivo"
+   ]
+  },
+  {
+   "id": "montaje-flashback",
+   "consigna": "Coloca un recuerdo de modo que se entienda que lo es.",
+   "pasos": [
+    "Marta mira una taza antigua",
+    "La imagen se vuelve dorada y borrosa",
+    "Una niña y su madre desayunan hace años",
+    "Marta, hoy, sigue con la taza en la mano"
+   ],
+   "explicacion": "El objeto dispara el recuerdo, el tratamiento de la imagen lo señala y la vuelta al presente le da sentido.",
+   "terminos": [
+    "flashback",
+    "encadenado"
+   ]
+  }
+ ],
+ "cortes": [
+  {
+   "id": "corte-sentarse",
+   "consigna": "Corta mientras Leo se está sentando, para que el gesto esconda el cambio de plano.",
+   "duracion": 4.0,
+   "desde": 1.5,
+   "hasta": 2.35,
+   "justo": "El ojo iba siguiendo el movimiento: nadie notará el corte.",
+   "pronto": "Demasiado pronto: aún no hay gesto que lo disimule.",
+   "tarde": "Demasiado tarde: ya está quieto y el corte se ve.",
+   "terminos": [
+    "corte-en-movimiento",
+    "montaje-en-continuidad"
+   ]
+  },
+  {
+   "id": "corte-mirada",
+   "consigna": "Corta justo cuando Elena mira fuera de cuadro. El plano siguiente enseñará lo que ha visto.",
+   "duracion": 4.5,
+   "desde": 1.9,
+   "hasta": 2.9,
+   "justo": "Su mirada pide un contraplano, y se lo das.",
+   "pronto": "Aún no ha mirado: el siguiente plano parecerá venir de ninguna parte.",
+   "tarde": "Ha dejado de mirar: la pregunta ya se ha enfriado.",
+   "terminos": [
+    "plano-subjetivo",
+    "raccord"
+   ]
+  },
+  {
+   "id": "corte-portazo",
+   "consigna": "Corta en el golpe de la puerta, para que el sonido y el corte se suelden.",
+   "duracion": 4.0,
+   "desde": 2.0,
+   "hasta": 2.55,
+   "justo": "Golpe y corte coinciden: el portazo empuja la escena siguiente.",
+   "pronto": "Has cortado antes del golpe: se pierde el impulso.",
+   "tarde": "El golpe ya pasó y el corte llega sin fuerza.",
+   "terminos": [
+    "sincresis",
+    "ritmo"
+   ]
+  },
+  {
+   "id": "corte-lagrima",
+   "consigna": "Deja que la emoción llegue y corta antes de que se explique.",
+   "duracion": 6.5,
+   "desde": 3.6,
+   "hasta": 5.0,
+   "justo": "La lágrima ha caído y el resto lo pone el público.",
+   "pronto": "Demasiado pronto: todavía no ha ocurrido nada en la cara.",
+   "tarde": "Demasiado tarde: el plano insiste en lo que ya entendimos.",
+   "terminos": [
+    "plano-de-reaccion",
+    "ritmo"
+   ]
+  },
+  {
+   "id": "corte-salida",
+   "consigna": "Corta cuando Ana acaba de salir de cuadro, para retomarla en otro sitio.",
+   "duracion": 4.5,
+   "desde": 2.55,
+   "hasta": 3.45,
+   "justo": "Cuadro vacío un instante, y seguimos viaje: la elipsis respira.",
+   "pronto": "Aún está en cuadro: aparecerá en otro lugar como por arte de magia.",
+   "tarde": "Demasiado cuadro vacío: el público cree que algo va a entrar.",
+   "terminos": [
+    "elipsis",
+    "montaje-en-continuidad"
+   ]
+  },
+  {
+   "id": "corte-forma",
+   "consigna": "Corta cuando la pelota quede en el centro: el plano siguiente es una luna.",
+   "duracion": 4.0,
+   "desde": 1.7,
+   "hasta": 2.3,
+   "justo": "Las dos formas coinciden en el mismo punto del cuadro. Ahí nace la analogía.",
+   "pronto": "La pelota aún no ha llegado: las formas no coinciden.",
+   "tarde": "La pelota ya se ha ido: la analogía se pierde.",
+   "terminos": [
+    "corte-por-analogia"
+   ]
+  }
+ ],
+ "planos": [
+  {
+   "id": "plano-indefenso",
+   "consigna": "Nico se ha perdido. Haz que parezca pequeño y desamparado.",
+   "inicio": {
+    "escala": 0.45,
+    "altura": 0.4,
+    "luz": 0.6
+   },
+   "objetivos": [
+    {
+     "mando": "escala",
+     "min": 0.55,
+     "max": 0.9,
+     "porque": "Rodeado de espacio, se le ve solo.",
+     "fallo": "Con tan poco espacio alrededor no se siente la soledad: aléjate."
+    },
+    {
+     "mando": "altura",
+     "min": 0.55,
+     "max": 0.95,
+     "porque": "Desde arriba, el suelo lo aplasta.",
+     "fallo": "La cámara no lo empequeñece: súbela."
+    }
+   ],
+   "terminos": [
+    "picado",
+    "escala-de-plano"
+   ]
+  },
+  {
+   "id": "plano-amenaza",
+   "consigna": "Bruno entra en la habitación. Que imponga antes de hablar.",
+   "inicio": {
+    "escala": 0.6,
+    "altura": 0.5,
+    "luz": 0.8
+   },
+   "objetivos": [
+    {
+     "mando": "altura",
+     "min": 0,
+     "max": 0.34,
+     "porque": "Desde abajo parece más grande de lo que es.",
+     "fallo": "A esa altura es uno más: baja la cámara."
+    },
+    {
+     "mando": "luz",
+     "min": 0,
+     "max": 0.36,
+     "porque": "La sombra oculta sus intenciones.",
+     "fallo": "Se le ve demasiado: quita luz."
+    },
+    {
+     "mando": "escala",
+     "min": 0.28,
+     "max": 0.55,
+     "porque": "Llena el cuadro sin dejar de verse el cuerpo.",
+     "fallo": "Ajusta el tamaño para que ocupe el cuadro sin perder el cuerpo."
+    }
+   ],
+   "terminos": [
+    "contrapicado",
+    "clave-baja"
+   ]
+  },
+  {
+   "id": "plano-secreto",
+   "consigna": "Ana acaba de darse cuenta de algo. Solo importa su cara.",
+   "inicio": {
+    "escala": 0.6,
+    "altura": 0.45,
+    "foco": 0.1
+   },
+   "objetivos": [
+    {
+     "mando": "escala",
+     "min": 0.08,
+     "max": 0.32,
+     "porque": "El rostro es el único acontecimiento.",
+     "fallo": "Todavía hay demasiado lugar: acércate."
+    },
+    {
+     "mando": "foco",
+     "min": 0.55,
+     "max": 1,
+     "porque": "El fondo desaparece y nada distrae.",
+     "fallo": "El fondo compite con ella: desenfócalo."
+    }
+   ],
+   "terminos": [
+    "primer-plano",
+    "foco-selectivo"
+   ]
+  },
+  {
+   "id": "plano-vertigo",
+   "consigna": "A Elena se le tuerce el mundo. Que se note antes de que ella lo diga.",
+   "inicio": {
+    "escala": 0.5,
+    "altura": 0.45,
+    "giro": 0.5
+   },
+   "objetivos": [
+    {
+     "mando": "giro",
+     "min": 0,
+     "max": 0.32,
+     "porque": "Las verticales caen y la escena pierde pie.",
+     "fallo": "La cámara está demasiado nivelada: inclínala con decisión a la izquierda."
+    },
+    {
+     "mando": "escala",
+     "min": 0.2,
+     "max": 0.5,
+     "porque": "Lo bastante cerca para leer el gesto.",
+     "fallo": "Busca un tamaño en el que se vean gesto y espacio."
+    }
+   ],
+   "terminos": [
+    "plano-holandes"
+   ]
+  },
+  {
+   "id": "plano-espera",
+   "consigna": "Marta espera a la derecha a alguien que debe llegar por la izquierda. Deja que el cuadro lo diga.",
+   "inicio": {
+    "escala": 0.4,
+    "aire": 0.5,
+    "luz": 0.5
+   },
+   "objetivos": [
+    {
+     "mando": "aire",
+     "min": 0.62,
+     "max": 1,
+     "porque": "El hueco de la izquierda ya está esperando.",
+     "fallo": "Centrada no espera a nadie: llévala a la derecha."
+    },
+    {
+     "mando": "escala",
+     "min": 0.4,
+     "max": 0.72,
+     "porque": "Hay sitio para una ausencia.",
+     "fallo": "Hace falta espacio para que el vacío se vea."
+    }
+   ],
+   "terminos": [
+    "aire",
+    "fuera-de-campo"
+   ]
+  },
+  {
+   "id": "plano-comedia",
+   "consigna": "Ana va a contar un chiste. Luz de comedia clásica y cámara que no molesta.",
+   "inicio": {
+    "escala": 0.25,
+    "altura": 0.2,
+    "luz": 0.2
+   },
+   "objetivos": [
+    {
+     "mando": "luz",
+     "min": 0.68,
+     "max": 1,
+     "porque": "Clave alta: nada que esconder.",
+     "fallo": "Con esas sombras parece un crimen: ilumina."
+    },
+    {
+     "mando": "altura",
+     "min": 0.36,
+     "max": 0.52,
+     "porque": "A la altura de los ojos, de igual a igual.",
+     "fallo": "La cámara opina demasiado: ponla a la altura de los ojos."
+    },
+    {
+     "mando": "escala",
+     "min": 0.32,
+     "max": 0.6,
+     "porque": "Se ven la cara y las manos, que también hacen gracia.",
+     "fallo": "Un plano medio o americano deja actuar al cuerpo."
+    }
+   ],
+   "terminos": [
+    "clave-alta",
+    "plano-americano"
+   ]
+  },
+  {
+   "id": "plano-paisaje",
+   "consigna": "Leo deja su pueblo. Que el mundo se le quede grande.",
+   "inicio": {
+    "escala": 0.4,
+    "altura": 0.45,
+    "foco": 0.8
+   },
+   "objetivos": [
+    {
+     "mando": "escala",
+     "min": 0.82,
+     "max": 1,
+     "porque": "La persona se mide con el paisaje.",
+     "fallo": "Aún es el protagonista del cuadro: aléjate mucho más."
+    },
+    {
+     "mando": "foco",
+     "min": 0,
+     "max": 0.3,
+     "porque": "Todo nítido: el horizonte también cuenta.",
+     "fallo": "Si el fondo se borra, desaparece el viaje."
+    }
+   ],
+   "terminos": [
+    "gran-plano-general",
+    "profundidad-de-campo"
+   ]
+  },
+  {
+   "id": "plano-ojos",
+   "consigna": "Duelo al sol. Solo la mirada de Bruno.",
+   "inicio": {
+    "escala": 0.5,
+    "altura": 0.45,
+    "luz": 0.5
+   },
+   "objetivos": [
+    {
+     "mando": "escala",
+     "min": 0,
+     "max": 0.12,
+     "porque": "Ni frente ni barbilla: ojos.",
+     "fallo": "Más cerca. Más."
+    },
+    {
+     "mando": "altura",
+     "min": 0.36,
+     "max": 0.52,
+     "porque": "Frente a frente, sin ventaja.",
+     "fallo": "Un duelo se mira a los ojos: nivela la cámara."
+    }
+   ],
+   "terminos": [
+    "primerisimo-primer-plano"
+   ]
+  },
+  {
+   "id": "plano-culpa",
+   "consigna": "Leo ha mentido. Media cara en sombra, sin moverse del sitio.",
+   "inicio": {
+    "escala": 0.6,
+    "luz": 0.9,
+    "giro": 0.7
+   },
+   "objetivos": [
+    {
+     "mando": "luz",
+     "min": 0,
+     "max": 0.33,
+     "porque": "La sombra parte el rostro en dos.",
+     "fallo": "Demasiada claridad para una mentira."
+    },
+    {
+     "mando": "escala",
+     "min": 0.12,
+     "max": 0.4,
+     "porque": "Cerca, para no dejarle escapatoria.",
+     "fallo": "Acércate hasta leerle la cara."
+    },
+    {
+     "mando": "giro",
+     "min": 0.42,
+     "max": 0.58,
+     "porque": "La inquietud está en él, no en la cámara.",
+     "fallo": "Aquí la inclinación sobra: nivela."
+    }
+   ],
+   "terminos": [
+    "claroscuro",
+    "primer-plano"
+   ]
+  },
+  {
+   "id": "plano-mapa",
+   "consigna": "Convierte la habitación en un tablero: que se vea la forma, no el gesto.",
+   "inicio": {
+    "escala": 0.5,
+    "altura": 0.45,
+    "luz": 0.5
+   },
+   "objetivos": [
+    {
+     "mando": "altura",
+     "min": 0.88,
+     "max": 1,
+     "porque": "Casi a plomo, la escena es un dibujo.",
+     "fallo": "Sube más: todavía se ven caras."
+    },
+    {
+     "mando": "escala",
+     "min": 0.6,
+     "max": 0.9,
+     "porque": "Cabe el conjunto.",
+     "fallo": "Abre el plano para que quepa todo."
+    }
+   ],
+   "terminos": [
+    "plano-cenital"
+   ]
+  }
+ ]
+}

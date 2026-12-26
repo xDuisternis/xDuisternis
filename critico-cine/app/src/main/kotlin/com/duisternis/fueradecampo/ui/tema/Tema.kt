@@ -30,6 +30,8 @@ object Paleta {
     val Texto = Color(0xFFF5F5F7)
     val Secundario = Color(0xFF9E9EA7)
     val Acento = Color(0xFFD4AF37)
+    /** Solo para señalar un fallo en los juegos. */
+    val Fallo = Color(0xFFE0745F)
 }
 
 val FormaBase = RoundedCornerShape(4.dp)

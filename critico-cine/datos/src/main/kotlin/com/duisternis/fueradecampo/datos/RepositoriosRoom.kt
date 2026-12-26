@@ -11,11 +11,14 @@ import com.duisternis.fueradecampo.dominio.Dimension
 import com.duisternis.fueradecampo.dominio.FichaRepaso
 import com.duisternis.fueradecampo.dominio.InformeDiagnostico
 import com.duisternis.fueradecampo.dominio.Intento
+import com.duisternis.fueradecampo.dominio.Modo
+import com.duisternis.fueradecampo.dominio.PartidaJugada
 import com.duisternis.fueradecampo.dominio.PlanificadorRepaso
 import com.duisternis.fueradecampo.dominio.Plantilla
 import com.duisternis.fueradecampo.dominio.ProgresoRepositorio
 import com.duisternis.fueradecampo.dominio.RegistroDiagnostico
 import com.duisternis.fueradecampo.dominio.ResultadoCaso
+import com.duisternis.fueradecampo.dominio.ResultadoPartida
 import com.duisternis.fueradecampo.dominio.VersionCritica
 import com.duisternis.fueradecampo.dominio.coincide
 import com.duisternis.fueradecampo.dominio.limpiarEtiqueta
@@ -31,7 +34,11 @@ class ProgresoRoom(private val bd: BaseDatos) : ProgresoRepositorio {
     }
     override val lecciones: Flow<Set<String>> = dao.lecciones().map { it.toSet() }
     override val actividad: Flow<List<ActividadDia>> = dao.actividad().map { l ->
-        l.map { ActividadDia(it.dia, it.repasos, it.casos, it.lecciones, it.escrituras) }
+        l.map { ActividadDia(it.dia, it.repasos, it.casos, it.lecciones, it.escrituras, it.partidas, it.puntos) }
+    }
+    override val partidas: Flow<List<PartidaJugada>> = dao.partidas().map { l ->
+        // Un modo retirado en una versión futura no debe impedir leer el historial.
+        l.mapNotNull { p -> Modo.entries.firstOrNull { it.name == p.modo }?.let { PartidaJugada(p.dia, it, p.moduloId, p.puntos, p.aciertos, p.total, p.estrellas, p.mejorCombo, p.completada) } }
     }
 
     override suspend fun registrarVista(terminoId: String, hoy: Long) = bd.withTransaction {
@@ -69,6 +76,14 @@ class ProgresoRoom(private val bd: BaseDatos) : ProgresoRepositorio {
 
     override suspend fun registrarEscritura(hoy: Long) = bd.withTransaction {
         if ((dao.actividadDe(hoy)?.escrituras ?: 0) == 0) anotar(hoy) { it.copy(escrituras = 1) }
+    }
+
+    override suspend fun registrarPartida(resultado: ResultadoPartida, hoy: Long) = bd.withTransaction {
+        val r = resultado
+        dao.insertar(PartidaEntidad(dia = hoy, modo = r.modo.name, moduloId = r.moduloId, puntos = r.puntos, aciertos = r.aciertos, total = r.total, estrellas = r.estrellas, mejorCombo = r.mejorCombo, completada = r.completada))
+        r.terminosBien.forEach { aplicar(it, Calificacion.BIEN, hoy) }
+        r.terminosMal.forEach { aplicar(it, Calificacion.OTRA_VEZ, hoy) }
+        anotar(hoy) { it.copy(partidas = it.partidas + if (r.completada) 1 else 0, puntos = it.puntos + r.puntos) }
     }
 
     private suspend fun aplicar(terminoId: String, calificacion: Calificacion, hoy: Long) {

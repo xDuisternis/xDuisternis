@@ -37,12 +37,15 @@ import com.duisternis.fueradecampo.ui.Barra
 import com.duisternis.fueradecampo.ui.BarraSuperior
 import com.duisternis.fueradecampo.ui.BotonPrincipal
 import com.duisternis.fueradecampo.ui.BotonSecundario
+import com.duisternis.fueradecampo.ui.LaminaComentada
 import com.duisternis.fueradecampo.ui.Margen
 import com.duisternis.fueradecampo.ui.Navegador
 import com.duisternis.fueradecampo.ui.Vacio
+import com.duisternis.fueradecampo.ui.VistaLamina
 import com.duisternis.fueradecampo.ui.plural
 import com.duisternis.fueradecampo.ui.tema.FormaBase
 import com.duisternis.fueradecampo.ui.tema.Paleta
+import com.duisternis.fueradecampo.visual.Laminas
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -143,6 +146,7 @@ private fun Contenido(tarjeta: Tarjeta, revelada: Boolean) {
         if (tarjeta.pedirNombre) {
             Text("¿Qué término es?", style = MaterialTheme.typography.labelMedium, color = Paleta.Secundario)
             if (!revelada) {
+                Laminas[t.id]?.takeIf { it.identificable }?.let { VistaLamina(it.pregunta, Modifier.fillMaxWidth(), rotulos = false, descripcion = "Lámina del término") }
                 Apartado("Función expresiva", ocultarNombre(t, t.funcion))
                 Apartado("Ejemplo: ${t.pelicula}", ocultarNombre(t, t.ejemplo))
             }
@@ -150,6 +154,7 @@ private fun Contenido(tarjeta: Tarjeta, revelada: Boolean) {
             Text("Defínelo y di qué efecto produce", style = MaterialTheme.typography.labelMedium, color = Paleta.Secundario)
         }
         if (!tarjeta.pedirNombre || revelada) Text(t.nombre, style = MaterialTheme.typography.displaySmall)
+        if (revelada) Laminas[t.id]?.let { LaminaComentada(it) }
         if (!revelada) {
             Text("Respóndelo en voz alta antes de mirar: el esfuerzo de recordar es lo que fija el concepto.", style = MaterialTheme.typography.bodyMedium, color = Paleta.Secundario)
         } else {

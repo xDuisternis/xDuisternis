@@ -3,6 +3,7 @@ package com.duisternis.fueradecampo.ui
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -49,6 +49,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.duisternis.fueradecampo.Contenedor
+import com.duisternis.fueradecampo.dominio.Modo
 import com.duisternis.fueradecampo.dominio.Plantilla
 import com.duisternis.fueradecampo.ui.biblioteca.PantallaBiblioteca
 import com.duisternis.fueradecampo.ui.biblioteca.PantallaTermino
@@ -60,7 +61,10 @@ import com.duisternis.fueradecampo.ui.cuaderno.PantallaVersiones
 import com.duisternis.fueradecampo.ui.inicio.PantallaInicio
 import com.duisternis.fueradecampo.ui.inicio.PantallaModulo
 import com.duisternis.fueradecampo.ui.inicio.PantallaRepaso
+import com.duisternis.fueradecampo.ui.inicio.PantallaTrayectoria
 import com.duisternis.fueradecampo.ui.inicio.RepasoViewModel
+import com.duisternis.fueradecampo.ui.juegos.PantallaPartida
+import com.duisternis.fueradecampo.ui.juegos.PartidaViewModel
 import com.duisternis.fueradecampo.ui.laboratorio.DiagnosticoViewModel
 import com.duisternis.fueradecampo.ui.laboratorio.PantallaDiagnostico
 import com.duisternis.fueradecampo.ui.laboratorio.PantallaLaboratorio
@@ -88,6 +92,8 @@ class Navegador(private val nav: NavHostController) {
     fun nuevaCritica(plantilla: Plantilla) = nav.navigate("critica/0?plantilla=${plantilla.name}")
     fun versiones(id: Long) = nav.navigate("versiones/$id")
     fun exportar(id: Long) = nav.navigate("exportar/$id")
+    fun partida(modo: Modo, moduloId: String? = null) = nav.navigate("partida/${modo.name}?modulo=${moduloId.orEmpty()}") { launchSingleTop = true }
+    fun trayectoria() = nav.navigate("trayectoria") { launchSingleTop = true }
     fun biblioteca() = pestana(Pestana.BIBLIOTECA.ruta)
     fun cuaderno() = pestana(Pestana.CUADERNO.ruta)
 
@@ -112,7 +118,8 @@ fun AppFueraDeCampo(contenedor: Contenedor) {
     val entrada by nav.currentBackStackEntryAsState()
     LaunchedEffect(entrada) { Pestana.entries.firstOrNull { it.ruta == entrada?.destination?.route }?.let { actual = it } }
 
-    Column(Modifier.fillMaxSize().background(Paleta.Fondo)) {
+    val ajustes by contenedor.preferencias.ajustes.collectAsStateWithLifecycle()
+    CompositionLocalProvider(LocalAjustes provides ajustes, LocalEfectos provides contenedor.efectos) { Column(Modifier.fillMaxSize().background(Paleta.Fondo)) {
         Box(Modifier.weight(1f).fillMaxWidth().imePadding()) {
             if (!cargado) {
                 Cargando()
@@ -123,6 +130,10 @@ fun AppFueraDeCampo(contenedor: Contenedor) {
                     composable("repaso?debiles={debiles}", listOf(navArgument("debiles") { type = NavType.BoolType; defaultValue = false })) {
                         PantallaRepaso(viewModel { RepasoViewModel(contenedor, createSavedStateHandle()) }, navegador)
                     }
+                    composable("partida/{modo}?modulo={modulo}", listOf(navArgument("modulo") { defaultValue = "" })) {
+                        PantallaPartida(viewModel { PartidaViewModel(contenedor, createSavedStateHandle()) }, estado.value!!, contenedor, navegador)
+                    }
+                    composable("trayectoria") { PantallaTrayectoria(estado.value!!, contenedor, navegador) }
                     composable(Pestana.BIBLIOTECA.ruta) { PantallaBiblioteca(estado.value!!, navegador) }
                     composable("termino/{id}") { PantallaTermino(it.arguments?.getString("id").orEmpty(), estado.value!!, contenedor, navegador) }
                     composable(Pestana.LABORATORIO.ruta) { PantallaLaboratorio(estado.value!!, navegador) }
@@ -145,8 +156,10 @@ fun AppFueraDeCampo(contenedor: Contenedor) {
             }
         }
         // Con el teclado abierto la barra cedería al texto la mitad del espacio útil: se retira hasta que se cierra.
-        if (!WindowInsets.isImeVisible) BarraInferior(actual) { if (it == actual) navegador.raiz(it.ruta) else navegador.pestana(it.ruta) }
-    }
+        // Durante una partida, un toque perdido en la barra costaría los puntos: también se retira.
+        val jugando = entrada?.destination?.route?.startsWith("partida/") == true
+        if (!WindowInsets.isImeVisible && !jugando) BarraInferior(actual) { if (it == actual) navegador.raiz(it.ruta) else navegador.pestana(it.ruta) }
+    } }
 }
 
 @Composable

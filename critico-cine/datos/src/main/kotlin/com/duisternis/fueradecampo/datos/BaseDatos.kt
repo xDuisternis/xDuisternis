@@ -12,6 +12,8 @@ import androidx.room.RoomDatabase
 import androidx.room.Transaction
 import androidx.room.Update
 import androidx.room.Upsert
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 data class CriticaConEtiquetas(
@@ -35,6 +37,9 @@ interface ProgresoDao {
     @Query("SELECT * FROM actividad ORDER BY dia") fun actividad(): Flow<List<ActividadEntidad>>
     @Query("SELECT * FROM actividad WHERE dia = :dia") suspend fun actividadDe(dia: Long): ActividadEntidad?
     @Upsert suspend fun guardar(actividad: ActividadEntidad)
+
+    @Query("SELECT * FROM partida ORDER BY id") fun partidas(): Flow<List<PartidaEntidad>>
+    @Insert suspend fun insertar(partida: PartidaEntidad)
 }
 
 @Dao
@@ -70,9 +75,9 @@ interface DiagnosticoDao {
 @Database(
     entities = [
         FichaEntidad::class, IntentoEntidad::class, LeccionEntidad::class, ActividadEntidad::class,
-        CriticaEntidad::class, EtiquetaEntidad::class, VersionEntidad::class, DiagnosticoEntidad::class,
+        CriticaEntidad::class, EtiquetaEntidad::class, VersionEntidad::class, DiagnosticoEntidad::class, PartidaEntidad::class,
     ],
-    version = 1,
+    version = 2,
 )
 abstract class BaseDatos : RoomDatabase() {
     abstract fun progreso(): ProgresoDao
@@ -81,6 +86,18 @@ abstract class BaseDatos : RoomDatabase() {
 
     companion object {
         fun abrir(contexto: Context, nombre: String = "fuera_de_campo.db"): BaseDatos =
-            Room.databaseBuilder(contexto.applicationContext, BaseDatos::class.java, nombre).build()
+            Room.databaseBuilder(contexto.applicationContext, BaseDatos::class.java, nombre).addMigrations(DE_1_A_2).build()
+
+        /** Llegan los juegos: tabla de partidas y dos contadores diarios. No toca ningún dato anterior. */
+        val DE_1_A_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `actividad` ADD COLUMN `partidas` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `actividad` ADD COLUMN `puntos` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `partida` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `dia` INTEGER NOT NULL, `modo` TEXT NOT NULL, `moduloId` TEXT, `puntos` INTEGER NOT NULL, `aciertos` INTEGER NOT NULL, `total` INTEGER NOT NULL, `estrellas` INTEGER NOT NULL, `mejorCombo` INTEGER NOT NULL, `completada` INTEGER NOT NULL)",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_partida_moduloId` ON `partida` (`moduloId`)")
+            }
+        }
     }
 }

@@ -33,6 +33,17 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import com.duisternis.fueradecampo.ui.prepararTipografia
+import com.duisternis.fueradecampo.ui.Efectos
+import com.duisternis.fueradecampo.dominio.calcularLogros
+import com.duisternis.fueradecampo.dominio.Trayectoria
+import com.duisternis.fueradecampo.dominio.PartidaJugada
+import com.duisternis.fueradecampo.dominio.Modo
+import com.duisternis.fueradecampo.dominio.Logro
+import com.duisternis.fueradecampo.dominio.Juegos
+import com.duisternis.fueradecampo.dominio.Estadisticas
 
 /** Fotografía coherente del aprendizaje: la comparten Inicio, Biblioteca y Laboratorio. */
 class EstadoAprendizaje(
@@ -41,6 +52,8 @@ class EstadoAprendizaje(
     val intentos: Map<String, List<Intento>>,
     val lecciones: Set<String>,
     val actividad: List<ActividadDia>,
+    val partidas: List<PartidaJugada>,
+    val criticasTerminadas: Int,
     val hoy: Long,
 ) {
     val niveles: List<ProgresoNivel> = CalculadoraDominio(contenido).niveles(fichas, intentos, lecciones)
@@ -49,6 +62,22 @@ class EstadoAprendizaje(
     val debiles: List<FichaRepaso> = PlanificadorRepaso.debiles(fichas.values)
     val sesion: SesionDelDia = planificarSesion(niveles, pendientes.size, actividad.firstOrNull { it.dia == hoy } ?: ActividadDia(hoy))
 
+    val actividadHoy: ActividadDia = actividad.firstOrNull { it.dia == hoy } ?: ActividadDia(hoy)
+    val trayectoria = Trayectoria(actividad.sumOf { it.puntos })
+    val logros: List<Logro> = calcularLogros(
+        partidas.filter { it.completada }.let { p ->
+            Estadisticas(
+                partidas = p.size, perfectas = p.count { it.estrellas == 3 && it.modo != Modo.CONTRARRELOJ }, mejorCombo = p.maxOfOrNull { it.mejorCombo } ?: 0,
+                recordReloj = record(Modo.CONTRARRELOJ), lecciones = lecciones.size, casos = intentos.values.count { l -> l.any { it.acierto } },
+                dominados = fichas.values.count { it.estado == EstadoDominio.DOMINADO }, mejorRacha = racha.mejor, terminadas = criticasTerminadas,
+                puntos = trayectoria.puntos, modosJugados = p.map { it.modo }.toSet().size,
+            )
+        },
+    )
+
+    fun record(modo: Modo): Int = partidas.filter { it.modo == modo }.maxOfOrNull { it.aciertos } ?: 0
+    fun estrellas(moduloId: String): Int = partidas.filter { it.moduloId == moduloId }.maxOfOrNull { it.estrellas } ?: 0
+
     fun estado(terminoId: String): EstadoDominio = fichas[terminoId]?.estado ?: EstadoDominio.SIN_VER
 }
 
@@ -56,6 +85,7 @@ class EstadoAprendizaje(
 class Contenedor(contexto: Context) {
     private val bd = BaseDatos.abrir(contexto)
     private val fuente = ContenidoLocal(contexto.assets)
+    val preferencias = Preferencias(contexto)
 
     /** Vive tanto como el proceso: permite terminar de guardar un borrador aunque se cierre su pantalla. */
     val ambito = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -63,6 +93,9 @@ class Contenedor(contexto: Context) {
     val progreso: ProgresoRepositorio = ProgresoRoom(bd)
     val cuaderno: CuadernoRepositorio = CuadernoRoom(bd)
     val diagnosticos: DiagnosticoRepositorio = DiagnosticoRoom(bd)
+
+    val efectos = Efectos(contexto, preferencias, ambito)
+    suspend fun juegos(): Juegos = fuente.juegos()
 
     val hoy = MutableStateFlow(LocalDate.now().toEpochDay())
     fun ahora(): Long = System.currentTimeMillis()
@@ -74,9 +107,10 @@ class Contenedor(contexto: Context) {
         motor ?: DiagnosticadorBorrador(fuente.cargar().terminos).also { motor = it }
 
     val aprendizaje: StateFlow<EstadoAprendizaje?> = combine(
-        combine(contenido, hoy, ::Pair), progreso.fichas, progreso.intentos, progreso.lecciones, progreso.actividad,
-    ) { (contenido, hoy), fichas, intentos, lecciones, actividad ->
-        EstadoAprendizaje(contenido, fichas, intentos, lecciones, actividad, hoy)
+        combine(contenido, hoy, ::Pair), progreso.fichas, combine(progreso.intentos, progreso.lecciones, ::Pair), combine(progreso.actividad, progreso.partidas, ::Pair),
+        cuaderno.buscar("").map { l -> l.count { it.terminada } }.distinctUntilChanged(),
+    ) { (contenido, hoy), fichas, (intentos, lecciones), (actividad, partidas), terminadas ->
+        EstadoAprendizaje(contenido, fichas, intentos, lecciones, actividad, partidas, terminadas, hoy)
     }.stateIn(ambito, SharingStarted.Eagerly, null)
 }
 
@@ -86,6 +120,7 @@ class Aplicacion : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        prepararTipografia(this)
         contenedor = Contenedor(this)
     }
 }

@@ -9,6 +9,7 @@ import com.duisternis.fueradecampo.dominio.normalizar
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -82,5 +83,29 @@ class ContenidoTest {
         )!!
         assertTrue(informe.terminos.toString(), informe.terminos.containsAll(listOf("plano-secuencia", "sonido-fuera-de-campo", "plano-contraplano")))
         assertTrue(informe.dimensiones.toString(), informe.dimensiones.all { it.puntos >= 65 })
+    }
+
+    private val juegos = runBlocking { ContenidoLocal { File("src/main/assets/$it").readText() }.juegos() }
+
+    @Test fun `los juegos enlazan terminos reales y no repiten identificadores`() {
+        assertEquals(contenido.terminoPorId.keys, juegos.pistas.keys)
+        val retos = juegos.afirmaciones.map { it.id to it.terminos } + juegos.frases.map { it.id to it.terminos } + juegos.fragmentos.map { it.id to it.terminos } +
+            juegos.montajes.map { it.id to it.terminos } + juegos.cortes.map { it.id to it.terminos } + juegos.planos.map { it.id to it.terminos }
+        assertEquals(retos.size, retos.map { it.first }.toSet().size)
+        retos.forEach { (id, terminos) -> assertTrue(id, terminos.isNotEmpty() && terminos.all { it in contenido.terminoPorId }) }
+    }
+
+    @Test fun `cada reto escrito tiene solucion y no empieza resuelto`() {
+        juegos.frases.forEach { f -> assertEquals(f.id, f.respuestas.size + 1, f.trozos.size); assertEquals(f.id, 0, f.respuestas.intersect(f.sobrantes.toSet()).size) }
+        juegos.fragmentos.forEach { assertTrue(it.id, it.fallo in it.fragmentos.indices && it.fragmentos.size >= 4) }
+        juegos.montajes.forEach { assertEquals(it.id, 4, it.pasos.size) }
+        juegos.cortes.forEach { assertTrue(it.id, 0 < it.desde && it.desde + 0.5f <= it.hasta && it.hasta < it.duracion) }
+        juegos.planos.forEach { p ->
+            assertTrue(p.id, p.inicio.keys.containsAll(p.objetivos.map { it.mando }))
+            assertFalse(p.id, p.evaluar(p.inicio).all { it.second })
+            p.objetivos.forEach { assertTrue("${p.id} ${it.mando}", it.min in 0f..1f && it.max in 0f..1f && it.max - it.min >= 0.1f) }
+        }
+        val verdaderas = juegos.afirmaciones.count { it.verdadera }.toDouble() / juegos.afirmaciones.size
+        assertTrue("$verdaderas", verdaderas in 0.35..0.65)
     }
 }

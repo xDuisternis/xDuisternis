@@ -32,8 +32,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -53,6 +53,7 @@ import com.duisternis.fueradecampo.ui.BotonIcono
 import com.duisternis.fueradecampo.ui.BotonPrincipal
 import com.duisternis.fueradecampo.ui.BotonSecundario
 import com.duisternis.fueradecampo.ui.EnlacesTerminos
+import com.duisternis.fueradecampo.ui.LaminaComentada
 import com.duisternis.fueradecampo.ui.Margen
 import com.duisternis.fueradecampo.ui.Navegador
 import com.duisternis.fueradecampo.ui.TituloSeccion
@@ -60,6 +61,7 @@ import com.duisternis.fueradecampo.ui.Vacio
 import com.duisternis.fueradecampo.ui.tema.FormaBase
 import com.duisternis.fueradecampo.ui.tema.Iconos
 import com.duisternis.fueradecampo.ui.tema.Paleta
+import com.duisternis.fueradecampo.visual.Laminas
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -158,6 +160,10 @@ fun PantallaPractica(vm: PracticaViewModel, datos: EstadoAprendizaje, ir: Navega
             if (e.resultado != null) {
                 Spacer(Modifier.height(28.dp))
                 Apartado("Explicación", e.caso.explicacion)
+                e.caso.terminos.firstOrNull { it in Laminas.todas }?.let { id ->
+                    Spacer(Modifier.height(26.dp))
+                    LaminaComentada(Laminas[id]!!, titulo = datos.contenido.terminoPorId.getValue(id).nombre)
+                }
                 Spacer(Modifier.height(26.dp))
                 TituloSeccion("En la Biblioteca")
                 Spacer(Modifier.height(8.dp))

@@ -20,8 +20,8 @@ android {
         applicationId = "com.duisternis.fueradecampo"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "2.0.0"
     }
 
     androidResources { localeFilters += "es" }
@@ -50,16 +50,18 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
 
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
             all {
                 it.maxHeapSize = "3g"
+                it.maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 3)
                 it.systemProperty("robolectric.graphicsMode", "NATIVE")
                 it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
                 it.systemProperty("roborazzi.test.record", "true")
+                (project.findProperty("laminas") as String?)?.let { grupo -> it.systemProperty("laminas", grupo) }
             }
         }
     }

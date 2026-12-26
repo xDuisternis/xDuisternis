@@ -1,5 +1,6 @@
 package com.duisternis.fueradecampo.datos
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -35,6 +36,22 @@ data class ActividadEntidad(
     val casos: Int = 0,
     val lecciones: Int = 0,
     val escrituras: Int = 0,
+    @ColumnInfo(defaultValue = "0") val partidas: Int = 0,
+    @ColumnInfo(defaultValue = "0") val puntos: Int = 0,
+)
+
+@Entity(tableName = "partida", indices = [Index("moduloId")])
+data class PartidaEntidad(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val dia: Long,
+    val modo: String,
+    val moduloId: String?,
+    val puntos: Int,
+    val aciertos: Int,
+    val total: Int,
+    val estrellas: Int,
+    val mejorCombo: Int,
+    val completada: Boolean,
 )
 
 @Entity(tableName = "critica", indices = [Index("actualizada")])

@@ -74,11 +74,11 @@ class ProgresoTest {
     @Test fun `la sesion del dia avanza y termina`() {
         val niveles = calculadora.niveles(emptyMap(), emptyMap(), emptySet())
         val inicio = planificarSesion(niveles, 0, ActividadDia(hoy))
-        assertEquals(listOf(TipoPaso.LECCION, TipoPaso.CASOS, TipoPaso.ESCRITURA), inicio.pasos.map { it.tipo })
+        assertEquals(listOf(TipoPaso.LECCION, TipoPaso.PARTIDA, TipoPaso.CASOS, TipoPaso.ESCRITURA), inicio.pasos.map { it.tipo })
         assertEquals("m1", inicio.modulo?.id)
 
         val conRepaso = planificarSesion(niveles, 7, ActividadDia(hoy, lecciones = 1, casos = 3))
         assertEquals(TipoPaso.REPASO, conRepaso.siguiente?.tipo)
-        assertTrue(planificarSesion(niveles, 0, ActividadDia(hoy, 7, 3, 1, 1)).completa)
+        assertTrue(planificarSesion(niveles, 0, ActividadDia(hoy, 7, 3, 1, 1, 1)).completa)
     }
 }

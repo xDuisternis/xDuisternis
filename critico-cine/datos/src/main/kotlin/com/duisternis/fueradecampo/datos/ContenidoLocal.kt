@@ -5,6 +5,7 @@ import com.duisternis.fueradecampo.dominio.Caso
 import com.duisternis.fueradecampo.dominio.Categoria
 import com.duisternis.fueradecampo.dominio.Contenido
 import com.duisternis.fueradecampo.dominio.ContenidoRepositorio
+import com.duisternis.fueradecampo.dominio.Juegos
 import com.duisternis.fueradecampo.dominio.Modulo
 import com.duisternis.fueradecampo.dominio.Termino
 import kotlinx.coroutines.Dispatchers
@@ -19,6 +20,7 @@ class ContenidoLocal(private val leer: (String) -> String) : ContenidoRepositori
 
     private val candado = Mutex()
     private var contenido: Contenido? = null
+    private var juegos: Juegos? = null
 
     override suspend fun cargar(): Contenido = candado.withLock {
         contenido ?: withContext(Dispatchers.IO) {
@@ -28,6 +30,10 @@ class ContenidoLocal(private val leer: (String) -> String) : ContenidoRepositori
                 modulos = json.decodeFromString<List<Modulo>>(leer("contenido/modulos.json")),
             )
         }.also { contenido = it }
+    }
+
+    override suspend fun juegos(): Juegos = candado.withLock {
+        juegos ?: withContext(Dispatchers.IO) { json.decodeFromString<Juegos>(leer("contenido/juegos.json")) }.also { juegos = it }
     }
 
     private companion object {

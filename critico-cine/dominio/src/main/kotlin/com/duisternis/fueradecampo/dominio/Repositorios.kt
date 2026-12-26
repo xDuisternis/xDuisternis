@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface ContenidoRepositorio {
     suspend fun cargar(): Contenido
+    suspend fun juegos(): Juegos
 }
 
 interface ProgresoRepositorio {
@@ -11,6 +12,7 @@ interface ProgresoRepositorio {
     val intentos: Flow<Map<String, List<Intento>>>
     val lecciones: Flow<Set<String>>
     val actividad: Flow<List<ActividadDia>>
+    val partidas: Flow<List<PartidaJugada>>
 
     /** Primera apertura de una ficha: pasa de «Sin ver» a «En práctica» y entra en la cola de repaso. */
     suspend fun registrarVista(terminoId: String, hoy: Long)
@@ -20,6 +22,8 @@ interface ProgresoRepositorio {
     suspend fun registrarCaso(caso: Caso, resultado: ResultadoCaso, hoy: Long)
     suspend fun registrarLeccion(moduloId: String, hoy: Long)
     suspend fun registrarEscritura(hoy: Long)
+    /** Guarda la partida y lleva a la memoria lo que se ha acertado y fallado. */
+    suspend fun registrarPartida(resultado: ResultadoPartida, hoy: Long)
 }
 
 interface CuadernoRepositorio {
