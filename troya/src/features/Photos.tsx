@@ -24,7 +24,7 @@ export function PhotoGate({ children }: { children: ReactNode }) {
   useEffect(() => { if (Platform.OS === 'web' || !hidePhotosInScreenshots) return; // Una etiqueta por pantalla: al cerrar el comparador, la lista de fotos que queda debajo sigue protegida.
     const tag = uid(); void preventScreenCaptureAsync(tag).catch(() => undefined); return () => { void allowScreenCaptureAsync(tag).catch(() => undefined); }; }, [hidePhotosInScreenshots]);
   if (ok || !lockPhotos) return <>{children}</>;
-  return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: S.lg, paddingVertical: 60 }}><IconLock size={34} color={C.bronze} /><T c={C.muted} center>Tus fotos están protegidas.</T><Button title="Desbloquear" kind="secondary" onPress={ask} /></View>;
+  return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: S.lg, paddingVertical: 60 }}><IconLock size={34} color={C.ember} /><T c={C.muted} center>Tus fotos están protegidas.</T><Button title="Desbloquear" kind="secondary" onPress={ask} /></View>;
 }
 export const Photo = ({ file, style, label }: { file: string; style: object; label: string }) => <Image source={{ uri: photoUri(file) }} accessibilityLabel={label} resizeMode="cover" style={[{ backgroundColor: C.raised }, style]} />;
 

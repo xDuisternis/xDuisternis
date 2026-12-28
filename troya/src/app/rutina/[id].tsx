@@ -9,12 +9,13 @@ import { SET_KIND_LABEL, type Exercise, type Machine, type PlanSet, type SetKind
 import { ExercisePicker } from '../../features/ExercisePicker';
 import { useStart } from '../../features/HeroSession';
 import { musclesText } from '../../features/ExerciseGuide';
+import { exerciseLevels } from '../../features/muscles';
 import { useUndo } from '../../features/Undo';
 import { useData, useQuery, useUnits } from '../../hooks/data';
 import { IconDown, IconEdit, IconPlay, IconPlus, IconSwap, IconTrash, IconUp } from '../../ui/icons';
-import { Button, Chip, Field, IconBtn, Loading, NumField, Screen, Section, Sheet, Stepper, T, useDialog, Wrap } from '../../ui/kit';
-import { PoseThumb } from '../../ui/PoseView';
-import { C, R, S } from '../../ui/theme';
+import { box, Button, Chip, Field, IconBtn, Loading, NumField, Screen, Section, Sheet, Stepper, T, useDialog, Wrap } from '../../ui/kit';
+import { MuscleThumb } from '../../ui/BodyMap';
+import { C, S } from '../../ui/theme';
 
 export default function RoutineScreen() {
   const { id } = useLocalSearchParams<{ id: string }>(), { db, bump } = useData(), u = useUnits(), { confirm } = useDialog(), { start, busy } = useStart(), { offer } = useUndo();
@@ -29,9 +30,9 @@ export default function RoutineScreen() {
       <T v="label">{plural(r.exercises.length, 'ejercicio')} · {plural(countSets(r), 'serie')} · {duration(estimateMinutes(r))} aprox.</T>
       <View style={{ gap: S.sm, marginTop: -S.sm }}>
         {r.exercises.map((e, i) => { const x = exs.get(e.exerciseId)!, m = machines.find((q) => q.id === e.machineId); return (
-          <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: C.surface, borderRadius: R.lg, overflow: 'hidden' }}>
+          <View key={e.id} style={[box, { flexDirection: 'row', alignItems: 'center', overflow: 'hidden' }]}>
             <Pressable onPress={() => setEd(e.id)} accessibilityRole="button" accessibilityLabel={`Editar ${x.name}`} style={({ pressed }) => ({ flex: 1, flexDirection: 'row', gap: S.md, padding: S.md, alignItems: 'center', backgroundColor: pressed ? C.raised : 'transparent' })}>
-              <PoseThumb pose={x.pose} />
+              <MuscleThumb levels={exerciseLevels(x)} focus={x.primary[0]} size={58} />
               <View style={{ flex: 1, gap: 2 }}><T v="strong">{x.name}</T><T v="small" c={C.text}>{planText(e.sets, u.kg)}</T><T v="small">{m ? `${m.name} · ` : ''}descanso {e.restSeconds} s</T></View>
             </Pressable>
             <View><IconBtn icon={IconUp} label={`Subir ${x.name}`} size={18} color={i ? C.muted : C.line} onPress={async () => { if (i) { await moveRoutineExercise(db, r.id, e.id, -1); bump(); } }} /><IconBtn icon={IconDown} label={`Bajar ${x.name}`} size={18} color={i < r.exercises.length - 1 ? C.muted : C.line} onPress={async () => { if (i < r.exercises.length - 1) { await moveRoutineExercise(db, r.id, e.id, 1); bump(); } }} /></View>
@@ -86,7 +87,7 @@ function EditExercise({ re, ex, machines, onClose, onSave, onSwap, onRemove }: {
       </View>
       <View style={{ gap: S.sm }}><T v="label">Equipo</T>{machines.length > 0 && <Wrap><Chip label="Sin especificar" on={!mc && !mn} onPress={() => { setMc(null); setMn(''); }} />{machines.map((m) => <Chip key={m.id} label={m.name} on={mc === m.id && !mn} onPress={() => { setMc(m.id); setMn(''); }} />)}</Wrap>}<Field label="Otro equipo" value={mn} onChangeText={setMn} placeholder="Marca o zona del gimnasio" maxLength={40} /></View>
       <Field label="Notas" value={notes} onChangeText={setNotes} multiline maxLength={300} />
-      {bad && <T v="small" c={C.terracotta}>Revisa las repeticiones: el mínimo no puede superar al máximo.</T>}
+      {bad && <T v="small" c={C.rose}>Revisa las repeticiones: el mínimo no puede superar al máximo.</T>}
       <Button title="Guardar cambios" disabled={bad} onPress={() => onSave({ restSeconds: secs, notes }, sets, { id: mc, name: mn.trim() })} />
       <View style={{ flexDirection: 'row', gap: S.sm }}><Button small kind="secondary" icon={IconSwap} title="Cambiar" style={{ flex: 1 }} onPress={onSwap} /><Button small kind="danger" icon={IconTrash} title="Quitar" style={{ flex: 1 }} onPress={onRemove} /></View>
     </Sheet>

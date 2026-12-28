@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { HeroSession } from '../../features/HeroSession';
 import { WeekStrip } from '../../features/WeekStrip';
 import { loadCoachData } from '../../db/coachData';
@@ -12,16 +12,18 @@ import { num } from '../../domain/format';
 import { ZERO } from '../../domain/nutrition';
 import { movingAverage, sessionPoints } from '../../domain/stats';
 import { DeloadCard } from '../../features/Deload';
+import { InsightCard } from '../../features/Insight';
 import { goalOf, Recomposition } from '../../features/Recomposition';
+import { RecoveryCard } from '../../features/Recovery';
 import { useData, useQuery, useUnits } from '../../hooks/data';
-import { LineChart } from '../../ui/charts';
-import { IconCoach, IconPlus } from '../../ui/icons';
-import { Bar, Button, Card, Empty, IconBtn, Screen, Section, Segmented, T } from '../../ui/kit';
+import { HeatCalendar, LineChart, Ring } from '../../ui/charts';
+import { IconCoach, IconFlame, IconPlus, IconSteps } from '../../ui/icons';
+import { Bar, Button, Card, Empty, IconBtn, IconTile, Rise, Screen, Section, Segmented, T, Tile, useCount, type Icon } from '../../ui/kit';
 import { C, S } from '../../ui/theme';
 
 type Tab = 'peso' | 'cintura' | 'fuerza';
 export default function Home() {
-  const { today, settings } = useData(), u = useUnits(), [tab, setTab] = useState<Tab>('peso');
+  const { width } = useWindowDimensions(), { today, settings } = useData(), u = useUnits(), [tab, setTab] = useState<Tab>('peso');
   const week = weekDates(today);
   const { data } = useQuery(async (db) => ({ d: await loadCoachData(db, today), plan: await planBetween(db, week[0], week[6]) }), [today]);
   const d = data?.d;
@@ -38,64 +40,62 @@ export default function Home() {
       strength: ex ? { name: d.exercises.get(ex)!.name, pts: sessionPoints(d.facts, ex, mc || null).filter((p) => p.bestE1rm != null).map((p) => ({ date: p.date, value: u.toW(p.bestE1rm!) })) } : null,
     };
   }, [d, today, u]);
+  const left = d ? settings.targets.kcal + d.energy.extra - (v?.eaten.kcal ?? 0) : 0;
+  const days = useMemo(() => { const m = new Map<string, number>(); for (const f of d?.facts ?? []) if (f.kind !== 'warmup') m.set(f.date, (m.get(f.date) ?? 0) + 1); return m; }, [d]);
   return (
-    <Screen title="TROYA" back={false} right={<IconBtn icon={IconCoach} label="El Entrenador" onPress={() => router.push('/entrenador')} />}>
-      <View style={{ gap: S.lg, marginTop: -S.sm }}>
-        <T v="label">{longDate(today).replace(/^./, (c) => c.toUpperCase())}</T>
-        <HeroSession />
-        {data && <WeekStrip dates={week} plan={data.plan} trained={data.d.workouts.map((w) => w.date)} today={today} />}
+    <Screen title="TROYA" eyebrow={longDate(today).replace(/^./, (c) => c.toUpperCase())} back={false} right={<IconBtn icon={IconCoach} label="El Entrenador" bg={C.raised} onPress={() => router.push('/entrenador')} />}>
+      <View style={{ gap: S.md }}>
+        <Rise><HeroSession /></Rise>
+        {data && (
+          <Rise i={1}><Card style={{ padding: 12, gap: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', paddingHorizontal: 4, gap: S.sm }}><T v="strong" style={{ flex: 1 }} numberOfLines={1}>Constancia semanal</T><T v="label"><T v="strong" c={C.emberText}>{data.d.week.completed}</T> de {data.d.week.target}{width < 350 ? '' : ' sesiones'}</T></View>
+            <WeekStrip dates={week} plan={data.plan} trained={data.d.workouts.map((w) => w.date)} today={today} />
+          </Card></Rise>
+        )}
+        {v && <Rise i={2}><InsightCard tone={v.head.tone} body={v.head.text} onPress={() => router.push('/entrenador')} /></Rise>}
+        {d && <DeloadCard dueOnly />}
       </View>
       {d && v && (
         <>
-          <DeloadCard dueOnly />
-          <Pressable onPress={() => router.push('/entrenador')} accessibilityRole="button" style={{ flexDirection: 'row', gap: S.md }}>
-            <View style={{ width: 3, borderRadius: 2, backgroundColor: v.head.tone === 'warn' ? C.terracotta : v.head.tone === 'good' ? C.patina : C.bronze }} />
-            <T style={{ flex: 1, fontSize: 17, lineHeight: 25 }}>{v.head.text}</T>
-          </Pressable>
-
-          <Section title="Recomposición" right={<Button small kind="ghost" icon={IconPlus} title="Registrar" onPress={() => router.push('/registrar')} />}><Recomposition d={d} compact /></Section>
-
           <Section title="Nutrición de hoy" right={<Button small kind="ghost" icon={IconPlus} title="Añadir" onPress={() => router.push('/alimentos')} />}>
-            <Meter label="Calorías" value={v.eaten.kcal} target={settings.targets.kcal + d.energy.extra} unit="kcal" color={C.bronze} />
-            <Meter label="Proteína" value={v.eaten.protein} target={settings.targets.protein} unit="g" color={C.chartB} />
+            <Tile onPress={() => router.push('/nutricion')} label={`Nutrición de hoy: ${num(v.eaten.kcal, 0)} de ${num(settings.targets.kcal + d.energy.extra, 0)} kcal`} style={{ flexDirection: 'row', alignItems: 'center', gap: S.lg }}>
+              <Ring size={116} width={11} ratio={v.eaten.kcal / (settings.targets.kcal + d.energy.extra)} from="#FFB054" to="#FF4458" delay={250}>
+                <Kcal n={Math.abs(left)} /><T v="small" style={{ marginTop: -3 }}>{left < 0 ? 'kcal de más' : 'kcal quedan'}</T>
+              </Ring>
+              <View style={{ flex: 1, gap: 10 }}>{([['protein', 'Proteína', C.mint], ['carbs', 'Carbos', C.gold], ['fat', 'Grasas', C.ice]] as const).map(([k, l, c]) => <View key={k} style={{ gap: 5 }}><View style={{ flexDirection: 'row', alignItems: 'baseline' }}><T v="small" c={C.text} style={{ flex: 1 }} numberOfLines={1}>{l}</T><T v="small">{num(v.eaten[k], 0)} / {num(settings.targets[k], 0)} g</T></View><Bar ratio={v.eaten[k] / settings.targets[k]} color={c} height={6} /></View>)}</View>
+            </Tile>
           </Section>
 
           <Section title="Actividad de hoy" right={<Button small kind="ghost" title={d.energy.steps ? 'Ver detalle' : 'Añadir pasos'} onPress={() => router.push(d.energy.steps ? '/nutricion' : '/ajustes/actividad')} />}>
-            <View style={{ flexDirection: 'row' }}>
-              <Figure label="Pasos" value={d.energy.steps ? num(d.energy.steps.steps, 0) : '—'} unit="" sub={d.energy.steps ? `${num(stepsKm(d.energy.steps.steps, settings.profile.heightCm), 1)} km` : 'Sin datos de hoy'} />
-              <Figure label="Ejercicio" value={d.energy.energy ? num(Math.round((d.energy.energy.training + d.energy.energy.walking) / 10) * 10, 0) : '—'} unit="kcal" sub="Entrenamiento y pasos, estimado" />
+            <View style={{ flexDirection: 'row', gap: S.md }}>
+              <Figure icon={IconSteps} color={C.ice} bg={C.iceDim} label="Pasos" value={d.energy.steps ? num(d.energy.steps.steps, 0) : '—'} unit="" sub={d.energy.steps ? `${num(stepsKm(d.energy.steps.steps, settings.profile.heightCm), 1)} km` : 'Sin datos de hoy'} />
+              <Figure icon={IconFlame} color={C.emberText} bg={C.emberDim} label="Ejercicio" value={d.energy.energy ? num(Math.round((d.energy.energy.training + d.energy.energy.walking) / 10) * 10, 0) : '—'} unit="kcal" sub="Entreno y pasos, estimado" />
             </View>
           </Section>
 
-          <Section title="Constancia semanal">
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: S.sm }}><T v="figure">{num(d.week.ratio * 100, 0)} %</T><T v="label" style={{ flex: 1 }}>{d.week.completed} de {d.week.target} sesiones</T></View>
-            <View style={{ flexDirection: 'row', gap: S.xs }}>{Array.from({ length: Math.max(d.week.target, d.week.completed) }, (_, i) => <View key={i} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: i < d.week.completed ? C.bronze : C.line }} />)}</View>
-          </Section>
+          <Section title="Recuperación"><RecoveryCard facts={d.facts} today={today} /></Section>
+
+          <Section title="Recomposición" right={<Button small kind="ghost" icon={IconPlus} title="Registrar" onPress={() => router.push('/registrar')} />}><Recomposition d={d} compact /></Section>
 
           <Section title="Tendencia">
             <Segmented value={tab} onChange={setTab} options={[{ id: 'peso', label: 'Peso' }, { id: 'cintura', label: 'Cintura' }, { id: 'fuerza', label: 'Fuerza' }]} />
             <Card>
-              {tab === 'peso' && (d.weights.length ? <LineChart label="Peso corporal" unit={u.w} data={d.weights.map((x) => ({ date: x.date, value: u.toW(x.value) }))} smooth={movingAverage(d.weights).map((x) => ({ date: x.date, value: u.toW(x.value) }))} reference={v.goal ? { value: u.toW(v.goal.targetValue), label: `Objetivo ${num(u.toW(v.goal.targetValue), 1)}` } : undefined} /> : <Empty text="Todavía no hay pesajes." action="Registrar peso" onPress={() => router.push('/registrar?m=peso')} />)}
-              {tab === 'cintura' && (d.waists.length ? <LineChart label="Cintura" unit={u.l} data={d.waists.map((x) => ({ date: x.date, value: u.toL(x.value) }))} color={C.chartB} reference={v.waistGoal ? { value: u.toL(v.waistGoal.targetValue), label: `Objetivo ${num(u.toL(v.waistGoal.targetValue), 1)}` } : undefined} /> : <Empty text="Todavía no hay mediciones de cintura." action="Registrar cintura" onPress={() => router.push('/registrar?m=cintura')} />)}
-              {tab === 'fuerza' && (v.strength?.pts.length ? <><T v="label" style={{ marginBottom: S.sm }}>{v.strength.name}: 1RM estimado</T><LineChart label={`Fuerza en ${v.strength.name}`} unit={u.w} data={v.strength.pts} /></> : <Empty text="La gráfica aparecerá al completar tu primer ejercicio principal." />)}
+              {tab === 'peso' && (d.weights.length ? <LineChart key="p" label="Peso corporal" unit={u.w} data={d.weights.map((x) => ({ date: x.date, value: u.toW(x.value) }))} smooth={movingAverage(d.weights).map((x) => ({ date: x.date, value: u.toW(x.value) }))} reference={v.goal ? { value: u.toW(v.goal.targetValue), label: `Objetivo ${num(u.toW(v.goal.targetValue), 1)}` } : undefined} /> : <Empty text="Todavía no hay pesajes." action="Registrar peso" onPress={() => router.push('/registrar?m=peso')} />)}
+              {tab === 'cintura' && (d.waists.length ? <LineChart key="c" label="Cintura" unit={u.l} data={d.waists.map((x) => ({ date: x.date, value: u.toL(x.value) }))} color={C.chartB} reference={v.waistGoal ? { value: u.toL(v.waistGoal.targetValue), label: `Objetivo ${num(u.toL(v.waistGoal.targetValue), 1)}` } : undefined} /> : <Empty text="Todavía no hay mediciones de cintura." action="Registrar cintura" onPress={() => router.push('/registrar?m=cintura')} />)}
+              {tab === 'fuerza' && (v.strength?.pts.length ? <><T v="label" style={{ marginBottom: S.sm }}>{v.strength.name}: 1RM estimado</T><LineChart key="f" label={`Fuerza en ${v.strength.name}`} unit={u.w} data={v.strength.pts} /></> : <Empty text="La gráfica aparecerá al completar tu primer ejercicio principal." />)}
             </Card>
-            <Button small kind="secondary" title="Ver todas las estadísticas" onPress={() => router.push('/estadisticas')} />
           </Section>
+
+          <Section title="Tu historial en calor" right={<Button small kind="ghost" title="Estadísticas" onPress={() => router.push('/estadisticas')} />}><Card><HeatCalendar days={days} today={today} label="Constancia" /></Card></Section>
         </>
       )}
     </Screen>
   );
 }
-const Figure = ({ label, value, unit, sub }: { label: string; value: string; unit: string; sub: string }) => (
-  <View style={{ flex: 1, paddingRight: S.md, gap: 2 }}>
-    <T v="label">{label}</T>
-    <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}><T v="hero" style={{ fontVariant: ['tabular-nums'] }}>{value}</T><T v="label">{unit}</T></View>
-    <T v="small">{sub}</T>
-  </View>
-);
-const Meter = ({ label, value, target, unit, color }: { label: string; value: number; target: number; unit: string; color: string }) => (
-  <Pressable onPress={() => router.push('/nutricion')} style={{ gap: S.sm }}>
-    <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}><T v="strong" style={{ flex: 1 }}>{label}</T><T v="heading" style={{ fontVariant: ['tabular-nums'] }}>{num(value, 0)}</T><T v="label">de {num(target, 0)} {unit}</T></View>
-    <Bar ratio={target ? value / target : 0} color={color} />
-  </Pressable>
+const Kcal = ({ n }: { n: number }) => <T v="figure" maxFontSizeMultiplier={1.1}>{num(useCount(n), 0)}</T>;
+const Figure = ({ icon, color, bg, label, value, unit, sub }: { icon: Icon; color: string; bg: string; label: string; value: string; unit: string; sub: string }) => (
+  <Card style={{ flex: 1, padding: 14, gap: 10 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm }}><IconTile icon={icon} color={color} bg={bg} size={32} /><T v="label" style={{ flex: 1 }} numberOfLines={1}>{label}</T></View>
+    <View><View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}><T v="figure">{value}</T><T v="small">{unit}</T></View><T v="small">{sub}</T></View>
+  </Card>
 );

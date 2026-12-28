@@ -9,7 +9,7 @@ import { useData, useQuery } from '../hooks/data';
 import { lookupBarcode, searchRemote, type RemoteFood } from '../services/openFoodFacts';
 import { IconBarcode, IconEdit, IconPlus, IconSearch, IconStar, IconTrash } from '../ui/icons';
 import { Button, Chip, Field, IconBtn, Note, NumField, Screen, Segmented, Sheet, T, useDialog, Wrap } from '../ui/kit';
-import { C, F, R, S } from '../ui/theme';
+import { C, F, S } from '../ui/theme';
 
 type AnyFood = Food | RemoteFood;
 type Draft = { id?: string; name: string; brand: string; kcal: number | null; protein: number | null; fat: number | null; carbs: number | null; servingG: number | null; barcode: string };
@@ -33,14 +33,14 @@ export default function Foods() {
   const row = (f: AnyFood, key: string) => (
     <Pressable key={key} onPress={() => setPick(f)} accessibilityRole="button" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: S.sm, minHeight: 60, paddingLeft: S.lg, paddingRight: S.xs, backgroundColor: pressed ? C.raised : 'transparent', borderTopWidth: 1, borderColor: C.lineSoft })}>
       <View style={{ flex: 1 }}><T v="strong" numberOfLines={1}>{f.name}</T><T v="small" numberOfLines={1}>{f.brand ? `${f.brand} · ` : ''}{num(f.kcal, 0)} kcal · P {num(f.protein, 1)} · C {num(f.carbs, 1)} · G {num(f.fat, 1)}</T></View>
-      {'id' in f ? <IconBtn icon={IconStar} label={f.favorite ? 'Quitar de favoritos' : 'Marcar como favorito'} size={18} color={f.favorite ? C.gold : C.line} onPress={async () => { await toggleFavorite(db, f.id); bump(); }} /> : null}
+      {'id' in f ? <IconBtn icon={IconStar} label={f.favorite ? 'Quitar de favoritos' : 'Marcar como favorito'} size={18} color={f.favorite ? C.gold : '#4A4A60'} onPress={async () => { await toggleFavorite(db, f.id); bump(); }} /> : null}
     </Pressable>
   );
   return (
-    <Screen title="Añadir alimento" scroll={false} pad={false} right={<IconBtn icon={IconBarcode} label="Buscar por código de barras" onPress={() => setCode('')} />}>
+    <Screen title="Añadir alimento" mood="mint" scroll={false} pad={false} right={<IconBtn icon={IconBarcode} label="Buscar por código de barras" onPress={() => setCode('')} />}>
       <View style={{ paddingHorizontal: S.lg, gap: S.md, paddingBottom: S.md }}>
         <Segmented value={meal} onChange={setMeal} options={MEALS.map((m) => ({ id: m.id, label: m.label }))} />
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm, backgroundColor: C.raised, borderRadius: R.md, paddingHorizontal: S.md }}><IconSearch size={18} color={C.muted} /><TextInput value={q} onChangeText={setQ} placeholder="Buscar alimento" accessibilityLabel="Buscar alimento" placeholderTextColor={C.faint} selectionColor={C.bronze} returnKeyType="search" style={{ flex: 1, minHeight: 48, color: C.text, fontFamily: F.medium, fontSize: 16 }} /></View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm, backgroundColor: 'rgba(255,255,255,0.055)', borderWidth: 1, borderColor: C.edge, borderRadius: 18, paddingHorizontal: 14 }}><IconSearch size={18} color={C.muted} /><TextInput value={q} onChangeText={setQ} placeholder="Buscar alimento" accessibilityLabel="Buscar alimento" placeholderTextColor={C.faint} selectionColor={C.ember} returnKeyType="search" style={{ flex: 1, minHeight: 48, color: C.text, fontFamily: F.medium, fontSize: 16 }} /></View>
         <Wrap><Chip icon={IconPlus} label="Crear alimento" onPress={() => setDraft({ ...EMPTY, name: q })} /><Chip label="Calorías rápidas" onPress={() => setQuick(true)} /></Wrap>
         {date !== today && <T v="small">Se añadirá al registro de {relativeDay(date, today)}.</T>}
       </View>
@@ -64,7 +64,7 @@ export default function Foods() {
         <Button title="Buscar producto" loading={busy} disabled={(code?.length ?? 0) < 8} onPress={() => online(async () => { const c = code!, f = (await foodByBarcode(db, c)) ?? (await lookupBarcode(c)); setCode(null); if (f) setPick(f); else { toast('Sin datos completos de ese producto. Puedes crearlo con la etiqueta.'); setDraft({ ...EMPTY, barcode: c }); } })} />
         <T v="small">Primero se busca en el teléfono y después en Open Food Facts.</T>
       </Sheet>
-      {busy && !code && <View pointerEvents="none" style={{ position: 'absolute', right: S.lg, bottom: S.lg }}><ActivityIndicator color={C.bronze} /></View>}
+      {busy && !code && <View pointerEvents="none" style={{ position: 'absolute', right: S.lg, bottom: S.lg }}><ActivityIndicator color={C.ember} /></View>}
     </Screen>
   );
 }
@@ -75,7 +75,7 @@ function PortionSheet({ f, onClose, onAdd, onEdit, onDelete }: { f: AnyFood; onC
     <Sheet open onClose={onClose} title={f.name}>
       <NumField label="Cantidad" suffix="g" decimals={0} value={g} onChange={setG} selectTextOnFocus />
       <Wrap>{quick.map((x) => <Chip key={x} label={x === f.servingG ? `Ración · ${num(x, 0)} g` : `${x} g`} on={g === x} onPress={() => setG(x)} />)}</Wrap>
-      <View style={{ flexDirection: 'row' }}>{([['kcal', 'kcal'], ['protein', 'proteína'], ['carbs', 'carboh.'], ['fat', 'grasa']] as const).map(([k, l]) => <View key={k} style={{ flex: 1 }}><T v="heading">{num(p[k], k === 'kcal' ? 0 : 1)}</T><T v="small">{l}</T></View>)}</View>
+      <View style={{ flexDirection: 'row', gap: S.sm }}>{([['kcal', 'kcal', C.ember], ['protein', 'proteína', C.mint], ['carbs', 'carboh.', C.gold], ['fat', 'grasa', C.ice]] as const).map(([k, l, c]) => <View key={k} style={{ flex: 1, padding: 10, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.05)' }}><View style={{ width: 16, height: 4, borderRadius: 2, backgroundColor: c, marginBottom: 6 }} /><T v="heading">{num(p[k], k === 'kcal' ? 0 : 1)}</T><T v="small">{l}</T></View>)}</View>
       <Button title="Añadir" disabled={!g} onPress={() => onAdd(g!)} />
       <View style={{ flexDirection: 'row', alignItems: 'center' }}><T v="small" style={{ flex: 1 }}>Fuente: {SOURCE[f.source]}{f.source === 'usda' ? ` · ${f.sourceRef}` : ''}</T>{onEdit && <IconBtn icon={IconEdit} label="Editar alimento" size={18} color={C.muted} onPress={onEdit} />}{onDelete && <IconBtn icon={IconTrash} label="Quitar alimento" size={18} color={C.muted} onPress={onDelete} />}</View>
     </Sheet>

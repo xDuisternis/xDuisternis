@@ -14,8 +14,8 @@ import { useUndo } from '../features/Undo';
 import { planText } from '../domain/planText';
 import { useData, useQuery, useUnits } from '../hooks/data';
 import { IconCheck, IconDown, IconFlame, IconNext, IconUp } from '../ui/icons';
-import { Button, Card, Group, Loading, Note, Screen, Section, Segmented, Stepper, T, useDialog } from '../ui/kit';
-import { C, S } from '../ui/theme';
+import { Button, Card, Group, IconTile, Loading, Note, Screen, Section, Segmented, Stepper, T, useDialog } from '../ui/kit';
+import { C, G, S } from '../ui/theme';
 
 const RULES = [
   'Una serie principal cerca del fallo técnico y, como mucho, una back-off más ligera.',
@@ -36,17 +36,18 @@ export default function HeavyScreen() {
   const loose = heavy.on && pending;
   return (
     <Screen title="Plan Heavy" footer={pending ? <Button icon={IconFlame} loading={busy} title={heavy.on ? `Ajustar ${plural(p.changed, 'ejercicio')}` : 'Activar plan Heavy'} onPress={() => run(() => applyHeavy(db, today), heavy.on ? 'Rutina ajustada' : 'Plan Heavy activado')} /> : undefined}>
-      <View style={{ gap: S.md }}>
+      <Card tone={heavy.on ? 'ember' : undefined} style={{ gap: S.md, padding: 20, borderRadius: 28, ...(heavy.on ? null : { backgroundImage: G.hero }) }}>
+        <IconTile icon={IconFlame} size={48} />
         <T v="title">{heavy.on ? 'Activo' : 'Menos series, más intensas'}</T>
         {heavy.on ? <T c={C.muted}>Desde el {shortDate(heavy.since ?? today, today)}.{loose ? ` ${plural(p.changed, 'ejercicio no sigue', 'ejercicios no siguen')} el plan: puedes ajustarlos abajo o dejarlos así.` : ' Toda tu rutina lo sigue.'}</T> : <T c={C.muted}>Es una propuesta para tu rutina actual. Nada cambia hasta que la actives, y puedes volver atrás cuando quieras.</T>}
-        <View style={{ gap: S.sm }}>{RULES.map((r) => <View key={r} style={{ flexDirection: 'row', gap: S.md }}><View style={{ paddingTop: 3 }}><IconCheck size={16} color={C.bronze} strokeWidth={2.6} /></View><T v="label" c={C.text} style={{ flex: 1, lineHeight: 20 }}>{r}</T></View>)}</View>
-      </View>
+        <View style={{ gap: S.sm }}>{RULES.map((r) => <View key={r} style={{ flexDirection: 'row', gap: S.md }}><View style={{ paddingTop: 3 }}><IconCheck size={16} color={C.ember} strokeWidth={2.6} /></View><T v="label" c={C.text} style={{ flex: 1, lineHeight: 20 }}>{r}</T></View>)}</View>
+      </Card>
 
       <Section title={pending ? 'Qué cambia en tu semana' : 'Tu semana'}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: S.sm }}>{pending && <><T v="figure" c={C.muted}>{sets('before')}</T><IconNext size={18} color={C.faint} /></>}<T v="hero">{sets('after')}</T><T v="label">series de trabajo por semana</T></View>
         <Card style={{ gap: S.sm }}>
           <View style={{ flexDirection: 'row' }}><T v="small" style={{ flex: 1 }}>Series por músculo</T>{pending && <T v="small" style={{ width: 56, textAlign: 'right' }}>Antes</T>}<T v="small" style={{ width: 64, textAlign: 'right' }}>{pending ? 'Heavy' : 'Series'}</T></View>
-          {TRACKED_MUSCLES.map((m) => { const after = b.get(m) ?? 0; return <View key={m} style={{ flexDirection: 'row', alignItems: 'baseline' }}><T v="label" c={C.text} style={{ flex: 1 }}>{MUSCLE_LABEL[m]}</T>{pending && <T v="label" style={{ width: 56, textAlign: 'right', fontVariant: ['tabular-nums'] }}>{num(a.get(m) ?? 0, 1)}</T>}<T v="strong" c={after < lo ? C.terracotta : C.text} style={{ width: 64, textAlign: 'right', fontVariant: ['tabular-nums'] }}>{num(after, 1)}</T></View>; })}
+          {TRACKED_MUSCLES.map((m) => { const after = b.get(m) ?? 0; return <View key={m} style={{ flexDirection: 'row', alignItems: 'baseline' }}><T v="label" c={C.text} style={{ flex: 1 }}>{MUSCLE_LABEL[m]}</T>{pending && <T v="label" style={{ width: 56, textAlign: 'right', fontVariant: ['tabular-nums'] }}>{num(a.get(m) ?? 0, 1)}</T>}<T v="strong" c={after < lo ? C.rose : C.text} style={{ width: 64, textAlign: 'right', fontVariant: ['tabular-nums'] }}>{num(after, 1)}</T></View>; })}
         </Card>
         <T v="small">Referencia con esta intensidad: de {lo} a {hi} series útiles por músculo y semana. Las de ayuda valen media.{TRACKED_MUSCLES.some((m) => (b.get(m) ?? 0) < lo) ? ' En rojizo, los que se quedarían cortos: añade una serie si son prioritarios para ti.' : ''}</T>
       </Section>
@@ -82,7 +83,7 @@ const Change = ({ c, kg }: { c: HeavyChange; kg: (n: number) => string }) => {
   return (
     <View style={{ padding: S.md, paddingHorizontal: S.lg, gap: 4, borderTopWidth: 1, borderColor: C.lineSoft }}>
       <T v="strong">{c.exercise.name}</T>
-      {same ? <T v="small">Sin cambios</T> : <View style={{ flexDirection: 'row', gap: S.md }}><View style={{ flex: 1 }}><T v="small">Ahora</T><T v="small">{text(c.before, kg)}</T></View><View style={{ flex: 1.15 }}><T v="small" c={C.gold}>Heavy</T><T v="small" c={C.text}>{text(c.after, kg)}</T></View></View>}
+      {same ? <T v="small">Sin cambios</T> : <View style={{ flexDirection: 'row', gap: S.md }}><View style={{ flex: 1 }}><T v="small">Ahora</T><T v="small">{text(c.before, kg)}</T></View><View style={{ flex: 1.15 }}><T v="small" c={C.emberText}>Heavy</T><T v="small" c={C.text}>{text(c.after, kg)}</T></View></View>}
     </View>
   );
 };

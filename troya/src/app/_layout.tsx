@@ -1,14 +1,15 @@
-import { BarlowCondensed_600SemiBold } from '@expo-google-fonts/barlow-condensed/600SemiBold';
-import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed/700Bold';
-import { Barlow_400Regular } from '@expo-google-fonts/barlow/400Regular';
-import { Barlow_500Medium } from '@expo-google-fonts/barlow/500Medium';
-import { Barlow_600SemiBold } from '@expo-google-fonts/barlow/600SemiBold';
+import { FunnelDisplay_600SemiBold } from '@expo-google-fonts/funnel-display/600SemiBold';
+import { FunnelDisplay_700Bold } from '@expo-google-fonts/funnel-display/700Bold';
+import { Geist_400Regular } from '@expo-google-fonts/geist/400Regular';
+import { Geist_500Medium } from '@expo-google-fonts/geist/500Medium';
+import { Geist_600SemiBold } from '@expo-google-fonts/geist/600SemiBold';
 import { useFonts } from 'expo-font';
 import { router, Stack, ThemeProvider, DarkTheme } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StartError } from '../features/StartError';
 import { DataProvider, useData } from '../hooks/data';
@@ -20,7 +21,7 @@ import { DialogProvider, Loading } from '../ui/kit';
 import { C } from '../ui/theme';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
-const theme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: C.bg, card: C.bg, text: C.text, border: C.lineSoft, primary: C.bronze } };
+const theme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: C.bg, card: C.bg, text: C.text, border: C.lineSoft, primary: C.ember } };
 
 /** Tareas ligadas a la vida de la app: ocultar la carga, recuperar el descanso y abrir avisos. */
 function Lifecycle() {
@@ -41,19 +42,21 @@ function Lifecycle() {
   return null;
 }
 export default function RootLayout() {
-  const [fonts, fontError] = useFonts({ BarlowCondensed_600SemiBold, BarlowCondensed_700Bold, Barlow_400Regular, Barlow_500Medium, Barlow_600SemiBold });
+  const [fonts, fontError] = useFonts({ FunnelDisplay_600SemiBold, FunnelDisplay_700Bold, Geist_400Regular, Geist_500Medium, Geist_600SemiBold });
   if (!fonts && !fontError) return null;
   return (
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: C.bg }}>
     <SafeAreaProvider style={{ backgroundColor: C.bg }}>
       <StatusBar style="light" />
       <ThemeProvider value={theme}>
         <DataProvider fallback={<Loading />} onError={(e, retry) => <StartError error={e} retry={retry} />}>
           <DialogProvider>
             <Lifecycle />
-            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg }, animation: 'fade_from_bottom' }} />
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg }, animation: 'ios_from_right', animationDuration: 280 }} />
           </DialogProvider>
         </DataProvider>
       </ThemeProvider>
     </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }

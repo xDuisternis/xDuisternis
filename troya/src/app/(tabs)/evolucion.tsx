@@ -12,7 +12,7 @@ import { Recomposition } from '../../features/Recomposition';
 import { useData, useQuery, useUnits } from '../../hooks/data';
 import { LineChart } from '../../ui/charts';
 import { IconCamera, IconChart, IconCompare, IconList, IconLock, IconPlus, IconTarget } from '../../ui/icons';
-import { Button, Card, Chip, Empty, Group, Row, Screen, Section, Segmented, T } from '../../ui/kit';
+import { box, Button, Card, Chip, Empty, Group, Row, Screen, Section, Segmented, T } from '../../ui/kit';
 import { C, R, S } from '../../ui/theme';
 
 export default function Evolution() {
@@ -22,7 +22,7 @@ export default function Evolution() {
   const full = all.filter((r) => r.metric === m), pts = full.filter((r) => r.date >= rangeStart(range, today)).map((r) => ({ date: r.date, value: conv(r.value) }));
   const trend = m === 'peso' ? weeklyTrend(full, today) : null, target = data?.goals.find((g) => g.metric === m && g.status !== 'achieved');
   return (
-    <Screen title="Mi evolución" back={false} right={<Button small kind="ghost" icon={IconPlus} title="Registrar" onPress={() => router.push(`/registrar?m=${m}`)} />}>
+    <Screen title="Mi evolución" back={false} mood="blue" right={<Button small kind="secondary" icon={IconPlus} title="Registrar" onPress={() => router.push(`/registrar?m=${m}`)} />}>
       {data && <Section title="Recomposición"><Recomposition d={data.coach} /></Section>}
       <Section title="Historial de medidas">
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -S.lg }} contentContainerStyle={{ gap: S.sm, paddingHorizontal: S.lg }}>{BODY_METRICS.map((x) => <Chip key={x.id} label={x.label} on={m === x.id} onPress={() => setM(x.id)} />)}</ScrollView>
@@ -37,8 +37,8 @@ export default function Evolution() {
         })}</Group>
       </Section>
       <Section title="Fotos" right={<Button small kind="ghost" icon={IconCamera} title="Abrir" onPress={() => router.push('/fotos')} />}>
-        {settings.lockPhotos ? <Pressable onPress={() => router.push('/fotos')} accessibilityRole="button" style={{ height: 96, borderRadius: R.md, backgroundColor: C.surface, flexDirection: 'row', gap: S.md, alignItems: 'center', justifyContent: 'center' }}><IconLock size={20} color={C.bronze} /><T c={C.muted}>Protegidas con huella o PIN</T></Pressable>
-          : data?.photos.length ? <Pressable onPress={() => router.push('/fotos')} style={{ flexDirection: 'row', gap: S.sm }}>{data.photos.slice(0, 4).map((p) => <Photo key={p.id} file={p.fileName} style={{ width: '23%', aspectRatio: 0.75, borderRadius: R.sm }} label={`Foto ${p.pose} del ${shortDate(p.date)}`} />)}</Pressable>
+        {settings.lockPhotos ? <Pressable onPress={() => router.push('/fotos')} accessibilityRole="button" style={{ ...box, height: 96, flexDirection: 'row', gap: S.md, alignItems: 'center', justifyContent: 'center' }}><IconLock size={20} color={C.ember} /><T c={C.muted}>Protegidas con huella o PIN</T></Pressable>
+          : data?.photos.length ? <Pressable onPress={() => router.push('/fotos')} style={{ flexDirection: 'row', gap: S.sm }}>{data.photos.slice(0, 4).map((p) => <Photo key={p.id} file={p.fileName} style={{ width: '23%', aspectRatio: 0.75, borderRadius: R.md }} label={`Foto ${p.pose} del ${shortDate(p.date)}`} />)}</Pressable>
             : <Empty text="Tres fotos iniciales te servirán de referencia. Se guardan solo en este teléfono." action="Añadir fotos" onPress={() => router.push('/fotos')} />}
       </Section>
       <Group>

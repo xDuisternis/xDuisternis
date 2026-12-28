@@ -1,7 +1,9 @@
 /**
- * Ilustraciones propias: una figura articulada con dos posiciones (inicio y final) por ejercicio.
+ * Ilustraciones propias: un maniquí con volumen y dos posiciones (inicio y final) por ejercicio.
  * Codos y rodillas se resuelven por cinemática inversa, así que basta con colocar cadera, manos y pies.
  */
+import type { Muscle } from '../domain/types';
+
 type P = readonly [number, number];
 type AB = P | readonly [P, P];
 interface Side {
@@ -51,57 +53,91 @@ export const POSES: Record<string, Pose> = {
   shrug: { view: 'front', sh: [42, 34], elbow: [[23, 66], [23, 58]], hand: [[24, 91], [24, 83]], load: 'db', props: 'M60 151H180' },
 };
 
-export interface Frame { limbs: string; torso: string; head: string; load: string; cable: string; pad: string }
+/** Capas de la figura, de atrás adelante. Las «hot» son los músculos que trabajan. */
+export interface Frame { far: string; torso: string; hotTorso: string; leg: string; hotLeg: string; arm: string; hotArm: string; load: string; hub: string; cable: string; pad: string }
 const TORSO = 44, ARM = 26, LEG = 37;
+const n = (v: number) => Math.round(v * 10) / 10;
+const at = (a: P, b: P, t: number): P => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+const disc = (c: P, r: number) => `M${n(c[0] - r)} ${n(c[1])}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+/** Cápsula de grosor variable entre dos puntos: el volumen de un brazo, un muslo o el tronco. */
+function cap(a: P, b: P, ra: number, rb: number): string {
+  const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  if (d <= Math.abs(ra - rb) + 0.1) return ra > rb ? disc(a, ra) : disc(b, rb);
+  const th = Math.atan2(b[1] - a[1], b[0] - a[0]), f = Math.acos((ra - rb) / d), p = (c: P, r: number, g: number) => `${n(c[0] + r * Math.cos(g))} ${n(c[1] + r * Math.sin(g))}`;
+  return `M${p(a, ra, th + f)}L${p(b, rb, th + f)}A${rb} ${rb} 0 ${f > Math.PI / 2 ? 1 : 0} 0 ${p(b, rb, th - f)}L${p(a, ra, th - f)}A${ra} ${ra} 0 ${f < Math.PI / 2 ? 1 : 0} 0 ${p(a, ra, th + f)}Z`;
+}
+/** Tramo de músculo a lo largo de un hueso, desplazado hacia uno de sus lados. */
+function along(a: P, b: P, from: number, to: number, off: number, r0: number, r1: number): string {
+  const d = Math.max(1, Math.hypot(b[0] - a[0], b[1] - a[1])), nx = (-(b[1] - a[1]) / d) * off, ny = ((b[0] - a[0]) / d) * off, p = at(a, b, from), q = at(a, b, to);
+  return cap([p[0] + nx, p[1] + ny], [q[0] + nx, q[1] + ny], r0, r1);
+}
 
-/** Devuelve los trazos de la figura en el instante t (0 = inicio, 1 = final). */
-export function frame(pose: Pose, t: number): Frame {
-  const n = (v: number) => Math.round(v * 10) / 10;
-  const pt = (p: P) => `${n(p[0])} ${n(p[1])}`;
-  const mix = (v: AB): P => (typeof v[0] === 'number' ? (v as P) : [(v as readonly [P, P])[0][0] * (1 - t) + (v as readonly [P, P])[1][0] * t, (v as readonly [P, P])[0][1] * (1 - t) + (v as readonly [P, P])[1][1] * t]);
-  const num = (v: number | readonly [number, number]) => (typeof v === 'number' ? v : v[0] * (1 - t) + v[1] * t);
-  const disc = (c: P, r: number) => `M${n(c[0] - r)} ${n(c[1])}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
-  const shape = (kind: string | undefined, c: P) => (kind === 'plate' ? disc(c, 13) + disc(c, 3) : kind === 'db' ? `M${n(c[0] - 9)} ${n(c[1] - 5)}h5v10h-5zM${n(c[0] + 4)} ${n(c[1] - 5)}h5v10h-5zM${n(c[0] - 4)} ${n(c[1] - 1.5)}h8v3h-8z` : kind === 'handle' ? disc(c, 5) : '');
+/** Devuelve los trazos de la figura en el instante t (0 = inicio, 1 = final), con los músculos indicados encendidos. */
+export function frame(pose: Pose, t: number, on: ReadonlySet<Muscle> = new Set()): Frame {
+  const pt = (p: P) => `${n(p[0])} ${n(p[1])}`, has = (...m: Muscle[]) => m.some((x) => on.has(x));
+  const mixAt = (v: AB, k: number): P => (typeof v[0] === 'number' ? (v as P) : at((v as readonly [P, P])[0], (v as readonly [P, P])[1], k)), mix = (v: AB) => mixAt(v, t);
+  const numAt = (v: number | readonly [number, number], k: number) => (typeof v === 'number' ? v : v[0] * (1 - k) + v[1] * k);
+  const shape = (kind: string | undefined, c: P) => (kind === 'plate' ? disc(c, 14) : kind === 'db' ? `M${n(c[0] - 11)} ${n(c[1] - 6)}h6v12h-6zM${n(c[0] + 5)} ${n(c[1] - 6)}h6v12h-6zM${n(c[0] - 5)} ${n(c[1] - 1.8)}h10v3.6h-10z` : kind === 'handle' ? disc(c, 5) : '');
   const ik = (a: P, b: P, l: number, dir: number): P => {
     const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.max(1, Math.hypot(dx, dy)), h = Math.sqrt(Math.max(0, l * l - (d / 2) ** 2));
     return [(a[0] + b[0]) / 2 + (-dy / d) * h * dir, (a[1] + b[1]) / 2 + (dx / d) * h * dir];
   };
   if (pose.view === 'front') {
-    const y = num(pose.sh), e = mix(pose.elbow), h = mix(pose.hand), hipY = y + TORSO;
-    const side = (s: 1 | -1) => {
-      const X = (v: number) => 120 + s * v;
-      const leg = pose.seated ? `M${X(8)} ${n(hipY)}L${X(20)} ${n(hipY + 12)}L${X(20)} 147L${X(28)} 147` : `M${X(8)} ${n(hipY)}L${X(12)} 114L${X(13)} 147L${X(20)} 147`;
-      return `M${X(16)} ${n(y)}L${n(X(e[0]))} ${n(e[1])}L${n(X(h[0]))} ${n(h[1])}${leg}`;
-    };
+    const y = numAt(pose.sh, t), e = mix(pose.elbow), h = mix(pose.hand), hipY = y + TORSO, both = (f: (X: (x: number, yy: number) => P) => string) => f((x, yy) => [120 + x, yy]) + f((x, yy) => [120 - x, yy]);
     const hands: P[] = [[120 + h[0], h[1]], [120 - h[0], h[1]]];
     return {
-      limbs: side(1) + side(-1), torso: `M104 ${n(y)}H136L130 ${n(hipY)}H110Z`, head: disc([120, y - 18], 8.5), pad: '',
-      load: hands.map((c) => shape(pose.load, c)).join(''), cable: pose.cable ? hands.map((c, i) => `M${pt(c)}L${120 + (i ? -1 : 1) * pose.cable![0]} ${pose.cable![1]}`).join('') : '',
+      far: '',
+      torso: `M${n(104)} ${n(y + 1)}C106 ${n(y - 5)} 114 ${n(y - 6)} 120 ${n(y - 6)}C126 ${n(y - 6)} 134 ${n(y - 5)} 136 ${n(y + 1)}C137 ${n(y + 12)} 133 ${n(y + 20)} 130 ${n(y + 29)}C130 ${n(y + 36)} 132 ${n(y + 40)} 132 ${n(hipY + 3)}C126 ${n(hipY + 8)} 114 ${n(hipY + 8)} 108 ${n(hipY + 3)}C108 ${n(y + 40)} 110 ${n(y + 36)} 110 ${n(y + 29)}C107 ${n(y + 20)} 103 ${n(y + 12)} 104 ${n(y + 1)}Z${cap([120, y - 3], [120, y - 13], 4.6, 4)}${cap([120, y - 18], [120, y - 23], 6.4, 7.2)}`,
+      hotTorso: [has('pecho') && both((X) => cap(X(4.5, y + 8), X(11, y + 6.5), 4.6, 4.2)), has('trapecio') && both((X) => cap(X(1.5, y - 7), X(10, y - 2.5), 2.6, 2.4)), has('espalda') && both((X) => cap(X(13, y + 12), X(9.5, y + 24), 3.4, 2))].filter(Boolean).join(''),
+      leg: both((X) => (pose.seated ? cap(X(7, hipY + 1), X(20, hipY + 13), 8, 7) + cap(X(20, hipY + 13), X(20, 146), 6.2, 3.4) + cap(X(20, 147), X(25, 149), 3, 2.4) : cap(X(7, hipY + 2), X(11, 114), 8.2, 5.6) + cap(X(11, 114), X(12, 146), 5.6, 3.2) + cap(X(12, 147), X(18, 149), 3, 2.4))),
+      hotLeg: '',
+      arm: both((X) => cap(X(16, y + 3), X(e[0], e[1]), 5.6, 4.2) + cap(X(e[0], e[1]), X(h[0], h[1]), 4.2, 2.8) + disc(X(h[0], h[1]), 3.2)),
+      hotArm: [has('hombro', 'hombro_post') && both((X) => cap(X(16, y + 2), at(X(16, y + 2), X(e[0], e[1]), 0.24), 5.8, 4.6)), has('triceps', 'biceps') && both((X) => along(X(16, y + 3), X(e[0], e[1]), 0.4, 0.82, 0, 3.6, 3.2))].filter(Boolean).join(''),
+      pad: '', load: hands.map((c) => shape(pose.load, c)).join(''), hub: '', cable: pose.cable ? hands.map((c, i) => `M${pt(c)}L${120 + (i ? -1 : 1) * pose.cable![0]} ${pose.cable![1]}`).join('') : '',
     };
   }
-  const a = (num(pose.torso) * Math.PI) / 180, u: P = [Math.sin(a), -Math.cos(a)], hip = mix(pose.hip);
-  const sh: P = [hip[0] + u[0] * TORSO, hip[1] + u[1] * TORSO], foot = mix(pose.foot);
-  const rel = pose.handRel ? mix(pose.handRel) : null;
-  const hand: P = pose.hand ? mix(pose.hand) : [sh[0] + rel![0], sh[1] + rel![1]];
-  const elbow = pose.elbow ? mix(pose.elbow) : ik(sh, hand, ARM, pose.elbowDir ?? 1), knee = pose.knee ? mix(pose.knee) : ik(hip, foot, LEG, pose.kneeDir ?? -1);
+  const joints = (k: number) => {
+    const a = (numAt(pose.torso, k) * Math.PI) / 180, u: P = [Math.sin(a), -Math.cos(a)], f: P = [Math.cos(a), Math.sin(a)], hip = mixAt(pose.hip, k), sh: P = [hip[0] + u[0] * TORSO, hip[1] + u[1] * TORSO], foot = mixAt(pose.foot, k), rel = pose.handRel ? mixAt(pose.handRel, k) : null;
+    const hand: P = pose.hand ? mixAt(pose.hand, k) : [sh[0] + rel![0], sh[1] + rel![1]];
+    return { u, f, hip, sh, foot, hand, elbow: pose.elbow ? mixAt(pose.elbow, k) : ik(sh, hand, ARM, pose.elbowDir ?? 1), knee: pose.knee ? mixAt(pose.knee, k) : ik(hip, foot, LEG, pose.kneeDir ?? -1) };
+  };
+  const { u, f, hip, sh, foot, hand, elbow, knee } = joints(t);
+  // El lado del bíceps y del femoral se decide con la articulación más doblada, para que no salte al estirarse.
+  const flex = (get: (j: ReturnType<typeof joints>) => [P, P, P]) => [joints(0), joints(0.5), joints(1)].map((j) => { const [a, b, c] = get(j), x = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]); return x; }).reduce((p, q) => (Math.abs(q) > Math.abs(p) ? q : p), 0) >= 0 ? 1 : -1;
+  const arm = flex((j) => [j.sh, j.elbow, j.hand]), leg = flex((j) => [j.hip, j.knee, j.foot]);
   const toe: P = pose.toe ? mix(pose.toe) : pose.press ? [foot[0] - 7, foot[1] - 9] : [foot[0] + 11, foot[1] + 1];
-  const back = pose.foot2 ? `M${pt(hip)}L${pt(ik(hip, pose.foot2, LEG, -1))}L${pt(pose.foot2)}` : '';
-  const at = { hand, sh, hip, foot, knee }[pose.at ?? 'hand'];
-  const off = pose.pad === 'back' ? -11 : 11, nrm: P = [-u[1] * off, u[0] * off];
+  const T = (up: number, out = 0): P => [hip[0] + u[0] * up + f[0] * out, hip[1] + u[1] * up + f[1] * out];
+  const armOf = (dx: number, dy: number) => { const m = (p: P): P => [p[0] + dx, p[1] + dy]; return cap(m(sh), m(elbow), 5.8, 4.2) + cap(m(elbow), m(hand), 4.2, 2.8) + disc(m(hand), 3.3); };
+  const legOf = (k: P, ft: P, to: P, dx: number, dy: number) => { const m = (p: P): P => [p[0] + dx, p[1] + dy]; return cap(m(hip), m(k), 9, 6) + cap(m(k), m(ft), 5.8, 3.3) + cap(m(ft), m(to), 3.2, 2.2); };
+  const where = { hand, sh, hip, foot, knee }[pose.at ?? 'hand'], off = pose.pad === 'back' ? -14 : 14;
+  const k2 = pose.foot2 && ik(hip, pose.foot2, LEG, -1);
   return {
-    limbs: `M${pt(sh)}L${pt(elbow)}L${pt(hand)}M${pt(hip)}L${pt(knee)}L${pt(foot)}L${pt(toe)}${back}`,
-    torso: `M${pt(sh)}L${pt(hip)}`, head: disc([sh[0] + u[0] * 17, sh[1] + u[1] * 17], 8.5), load: shape(pose.load, at),
-    cable: pose.cable ? `M${pt(pose.cable)}L${pt(hand)}` : '',
-    pad: pose.pad ? `M${n(hip[0] + nrm[0])} ${n(hip[1] + nrm[1])}L${n(sh[0] + nrm[0])} ${n(sh[1] + nrm[1])}` : pose.press ? `M${n(foot[0] + 12)} ${n(foot[1] + 12)}L${n(foot[0] - 14)} ${n(foot[1] - 14)}` : '',
+    far: armOf(4, -2.5) + (pose.foot2 ? legOf(k2!, pose.foot2, [pose.foot2[0] + 8, pose.foot2[1] + 7], 2, -1) : legOf(knee, foot, toe, 5, -2)),
+    torso: cap(T(35, 0.5), T(16, 0), 11, 8) + cap(T(16, 0), T(1, 0), 8, 9.4) + cap(T(44, 0), T(56, 1), 4.6, 4) + cap(T(60, 1.5), T(65, 2), 6.4, 7.4),
+    hotTorso: [
+      has('pecho') && cap(T(37, 6.5), T(28, 6.5), 4.6, 3.8), has('espalda') && cap(T(37, -6), T(18, -4.5), 4.8, 3), has('trapecio') && cap(T(49, -2), T(40, -6), 2.6, 3.4), has('lumbar') && cap(T(17, -4.5), T(7, -5), 3, 3.4),
+      has('abdomen') && cap(T(24, 4.8), T(6, 4.8), 3.2, 3.4), has('oblicuo') && cap(T(22, 0), T(10, 0), 3.6, 3.6),
+    ].filter(Boolean).join(''),
+    leg: legOf(knee, foot, toe, 0, 0),
+    hotLeg: [
+      has('gluteo') && cap(T(3, -4.5), at(hip, knee, 0.14), 6, 5.4), has('cuadriceps') && along(hip, knee, 0.18, 0.86, -2.6 * leg, 5.4, 3.4), has('femoral') && along(hip, knee, 0.24, 0.88, 2.8 * leg, 5, 3), has('aductor') && along(hip, knee, 0.12, 0.6, 0, 5, 3.6),
+      has('gemelo') && along(knee, foot, 0.12, 0.6, 1.4 * leg, 4.4, 2.8),
+    ].filter(Boolean).join(''),
+    arm: armOf(0, 0),
+    hotArm: [
+      has('hombro', 'hombro_post') && cap(sh, at(sh, elbow, 0.22), 6, 4.8), has('biceps') && along(sh, elbow, 0.34, 0.86, 1.8 * arm, 3.5, 2.8), has('triceps') && along(sh, elbow, 0.3, 0.88, -1.9 * arm, 3.6, 2.7), has('antebrazo') && along(elbow, hand, 0.1, 0.7, 0, 3.6, 2.6),
+    ].filter(Boolean).join(''),
+    load: shape(pose.load, where), hub: pose.load === 'plate' ? disc(where, 4) : '', cable: pose.cable ? `M${pt(pose.cable)}L${pt(hand)}` : '',
+    pad: pose.pad ? `M${pt(T(2, off))}L${pt(T(44, off))}` : pose.press ? `M${n(foot[0] + 12)} ${n(foot[1] + 12)}L${n(foot[0] - 14)} ${n(foot[1] - 14)}` : '',
   };
 }
 /** Fotogramas precalculados: la animación solo elige cuál mostrar, sin trabajo en cada refresco. */
 export const FRAMES = 16;
 const cache = new Map<string, Frame[]>();
-export function framesOf(name: string): Frame[] | null {
-  const pose = POSES[name];
+export function framesOf(name: string, muscles: readonly Muscle[] = []): Frame[] | null {
+  const pose = POSES[name], key = `${name}|${muscles.join()}`;
   if (!pose) return null;
-  let f = cache.get(name);
-  if (!f) cache.set(name, (f = Array.from({ length: FRAMES + 1 }, (_, i) => frame(pose, i / FRAMES))));
+  let f = cache.get(key);
+  if (!f) { const on = new Set(muscles); cache.set(key, (f = Array.from({ length: FRAMES + 1 }, (_, i) => frame(pose, i / FRAMES, on)))); }
   return f;
 }

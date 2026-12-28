@@ -7,8 +7,8 @@ import { diffDays, longDate, shortDate, weekStart } from '../domain/dates';
 import { AddPhoto, Photo, PhotoGate, thumb } from '../features/Photos';
 import { useData, useQuery, useUnits } from '../hooks/data';
 import { removePhoto } from '../services/files';
-import { IconCompare, IconPlus, IconTrash, IconX } from '../ui/icons';
-import { Button, Chip, Empty, IconBtn, Screen, Segmented, T, useDialog, Wrap } from '../ui/kit';
+import { IconCamera, IconCompare, IconPlus, IconTrash, IconX } from '../ui/icons';
+import { Button, Chip, IconBtn, IconTile, Screen, Segmented, T, useDialog, Wrap } from '../ui/kit';
 import { C, S } from '../ui/theme';
 
 type Every = 'todas' | 'semana' | 'mes';
@@ -27,9 +27,17 @@ export default function Photos() {
     return [...g.entries()];
   }, [data, pose, every]);
   return (
-    <Screen title="Fotos de evolución" right={(data?.length ?? 0) > 1 ? <IconBtn icon={IconCompare} label="Comparar fotos" onPress={() => router.push('/comparar')} /> : undefined} footer={<Button title="Añadir foto" icon={IconPlus} onPress={() => setAdd(true)} />}>
+    <Screen title="Fotos de evolución" mood="plum" right={(data?.length ?? 0) > 1 ? <IconBtn icon={IconCompare} label="Comparar fotos" onPress={() => router.push('/comparar')} /> : undefined} footer={<Button title="Añadir foto" icon={IconPlus} onPress={() => setAdd(true)} />}>
       <PhotoGate>
-        {data && !data.length ? <Empty text="Empieza con tres fotos: frontal, lateral y espalda. Solo se guardan en este teléfono y no aparecen en la galería." /> : (
+        {data && !data.length ? (
+          <View style={{ gap: S.lg }}>
+            <View style={{ flexDirection: 'row', gap: S.sm }}>{(['frontal', 'lateral', 'espalda'] as const).map((id) => (
+              <Pressable key={id} onPress={() => { setPose(id); setAdd(true); }} accessibilityRole="button" accessibilityLabel={`Añadir foto ${id}`} style={({ pressed }) => ({ flex: 1, aspectRatio: 0.62, borderRadius: 22, borderWidth: 1.5, borderStyle: 'dashed', borderColor: pressed ? C.ember : '#3A3A4C', backgroundColor: 'rgba(255,255,255,0.03)', alignItems: 'center', justifyContent: 'center', gap: S.sm })}>
+                <IconTile icon={IconCamera} size={44} /><T v="label" c={C.text}>{POSES.find((p) => p.id === id)!.label}</T>
+              </Pressable>))}</View>
+            <T c={C.muted}>Empieza con tres fotos: frontal, lateral y espalda. Solo se guardan en este teléfono y no aparecen en la galería.</T>
+          </View>
+        ) : (
           <>
             <View style={{ gap: S.md }}><Segmented value={every} onChange={setEvery} options={[{ id: 'todas', label: 'Todas' }, { id: 'semana', label: 'Una por semana' }, { id: 'mes', label: 'Una por mes' }]} /><Wrap><Chip label="Todas las vistas" on={!pose} onPress={() => setPose(null)} />{POSES.map((p) => <Chip key={p.id} label={p.label} on={pose === p.id} onPress={() => setPose(p.id)} />)}</Wrap></View>
             {groups.map(([d, ps]) => (
@@ -45,7 +53,7 @@ export default function Photos() {
       {view && (
         <Modal visible animationType="fade" onRequestClose={() => setView(null)} statusBarTranslucent navigationBarTranslucent>
           <View style={{ flex: 1, backgroundColor: '#000', paddingTop: i.top, paddingBottom: i.bottom }}>
-            <View style={{ flexDirection: 'row', padding: S.xs, justifyContent: 'space-between' }}><IconBtn icon={IconX} label="Cerrar" onPress={() => setView(null)} /><IconBtn icon={IconTrash} label="Eliminar foto" color={C.terracotta} onPress={async () => { const v = view; setView(null); if (await confirm({ title: 'Eliminar esta foto', body: 'Se borrará del teléfono. No se puede deshacer.', ok: 'Eliminar foto', danger: true })) { await deletePhotoRow(db, v.id); removePhoto(v.fileName); bump(); } }} /></View>
+            <View style={{ flexDirection: 'row', padding: S.xs, justifyContent: 'space-between' }}><IconBtn icon={IconX} label="Cerrar" onPress={() => setView(null)} /><IconBtn icon={IconTrash} label="Eliminar foto" color={C.rose} onPress={async () => { const v = view; setView(null); if (await confirm({ title: 'Eliminar esta foto', body: 'Se borrará del teléfono. No se puede deshacer.', ok: 'Eliminar foto', danger: true })) { await deletePhotoRow(db, v.id); removePhoto(v.fileName); bump(); } }} /></View>
             <Photo file={view.fileName} style={{ flex: 1, resizeMode: 'contain', backgroundColor: '#000' }} label={`Foto ${view.pose}`} />
             <View style={{ padding: S.lg }}><T v="strong">{longDate(view.date).replace(/^./, (c) => c.toUpperCase())}</T><T v="small">{[POSES.find((x) => x.id === view.pose)!.label, view.weight ? u.kg(view.weight, 1) : null, view.note].filter(Boolean).join(' · ')}</T></View>
           </View>

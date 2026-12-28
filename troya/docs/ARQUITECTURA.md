@@ -59,6 +59,25 @@ Son referencias orientativas, no límites médicos. Una serie es **de relleno** 
 
 El **reparto** pide al menos un tercio de las series útiles para la pierna. La **fatiga** compara el coste de los últimos 7 días con tu media de las cuatro semanas anteriores; cada serie pesa más cuanto más cerca del fallo y si es un básico.
 
+**Recuperación por músculo** (`domain/recovery.ts`): suma el coste de las series de los últimos días y lo descuenta con el tiempo. Orienta qué grupo está listo; no mide el cuerpo.
+
+## Sistema visual (`ui/`)
+
+El color es temperatura y siempre va acompañado de icono o palabra:
+
+| Color | Significa |
+|---|---|
+| Vino → brasa → ámbar | Esfuerzo y acción. En el mapa muscular, cuánto trabaja cada músculo |
+| Azul hielo | Descanso y descarga |
+| Verde menta | Hecho |
+| Dorado | Récord |
+| Rosa | Aviso |
+
+- `theme.ts` reúne colores, degradados y medidas; `kit.tsx`, los componentes; `charts.tsx`, gráficas, anillos y calendario de calor.
+- `BodyMap.tsx` dibuja la silueta y sus recortes por músculo; `poses.ts` y `PoseView.tsx`, el maniquí de cada ejercicio.
+- Las animaciones van en el hilo de interfaz (Reanimated) y se desactivan si el teléfono pide reducir el movimiento.
+- La barra inferior es la propia del navegador, con los mismos roles accesibles; solo cambia su dibujo.
+
 ## Recomposición (`domain/recomp.ts`)
 
 Peso (media de 7 días), cintura (media de las dos últimas medidas) y fuerza (1RM estimado de los básicos) se leen juntos: bajar de peso perdiendo fuerza se trata como un aviso, y perder cintura con el peso estable, como un avance. Una meta solo se da por alcanzada cuando lo confirma la media, no un único registro.

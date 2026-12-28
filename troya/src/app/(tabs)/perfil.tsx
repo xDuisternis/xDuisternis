@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { Image, View } from 'react-native';
 import { latestWeight } from '../../db/body';
 import { lastUndo } from '../../db/undo';
 import { relativeDay, toISODate } from '../../domain/dates';
@@ -7,19 +7,21 @@ import { num } from '../../domain/format';
 import { useUndo } from '../../features/Undo';
 import { useData, useQuery, useUnits } from '../../hooks/data';
 import { IconBell, IconCoach, IconFlame, IconHistory, IconImport, IconInfo, IconList, IconLock, IconPause, IconRuler, IconShare, IconSteps, IconTarget, IconUndo, IconUser } from '../../ui/icons';
-import { Group, Row, Screen, Section, Segmented, T } from '../../ui/kit';
-import { C, S } from '../../ui/theme';
+import { Card, Group, Row, Screen, Section, Segmented, T } from '../../ui/kit';
+import { G, S } from '../../ui/theme';
 
 export default function Profile() {
   const { settings: s, setSetting, today } = useData(), u = useUnits(), { undo } = useUndo(), { data } = useQuery(async (d) => ({ last: await lastUndo(d), w: await latestWeight(d), n: (await d.get<{ n: number }>("SELECT COUNT(*) AS n FROM workouts WHERE status = 'completed'"))!.n }));
   const p = s.profile, go = (x: string) => () => router.push(x);
   return (
-    <Screen title="Perfil" back={false}>
-      <View style={{ gap: S.md, marginTop: -S.sm }}>
-        <T v="heading" c={C.gold}>Forja tu mejor versión.</T>
-        <View style={{ flexDirection: 'row' }}>{[[String(p.age), 'años'], [num(u.toL(p.heightCm), u.l === 'in' ? 1 : 0), u.l], [data?.w ? num(u.toW(data.w), 1) : '—', u.w], [num(data?.n ?? 0, 0), 'sesiones']].map(([a, b]) => <View key={b} style={{ flex: 1 }}><T v="figure">{a}</T><T v="small">{b}</T></View>)}</View>
-        {p.goal ? <T c={C.muted}>{p.goal}</T> : null}
-      </View>
+    <Screen title="Perfil" back={false} mood="plum">
+      <Card style={{ padding: 0, overflow: 'hidden', backgroundImage: G.hero, borderColor: 'rgba(255,122,80,0.22)' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.lg, padding: S.lg }}>
+          <Image source={require('../../../assets/icon.png')} style={{ width: 66, height: 66, borderRadius: 21 }} accessibilityLabel="Casco de TROYA" />
+          <View style={{ flex: 1, gap: 2 }}><T v="heading">Forja tu mejor versión.</T>{p.goal ? <T v="small">{p.goal}</T> : null}</View>
+        </View>
+        <View style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: 'rgba(255,255,255,0.07)', backgroundColor: 'rgba(8,8,13,0.35)' }}>{[[String(p.age), 'años'], [num(u.toL(p.heightCm), u.l === 'in' ? 1 : 0), u.l], [data?.w ? num(u.toW(data.w), 1) : '—', u.w], [num(data?.n ?? 0, 0), 'sesiones']].map(([a, b]) => <View key={b} style={{ flex: 1, alignItems: 'center', paddingVertical: S.md }}><T v="mark">{a}</T><T v="small">{b}</T></View>)}</View>
+      </Card>
       <Section title="Mi plan"><Group>
         <Row first icon={IconUser} title="Datos y objetivos diarios" sub={`${num(s.targets.kcal, 0)} kcal · ${num(s.targets.protein, 0)} g de proteína`} onPress={go('/ajustes/datos')} />
         <Row icon={IconSteps} title="Pasos y gasto" sub={s.health.steps ? 'Health Connect activado' : 'Conecta los pasos de tu móvil o reloj'} onPress={go('/ajustes/actividad')} />

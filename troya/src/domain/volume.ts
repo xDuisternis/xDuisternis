@@ -14,7 +14,7 @@ export const volumeRules = (heavy: boolean): VolumeRules => (heavy ? { cap: 6, w
 
 export const MAX_RIR = 3;
 export type Junk = 'easy' | 'over_cap' | 'too_many_reps';
-export const JUNK_LABEL: Record<Junk, string> = { easy: 'lejos del fallo', over_cap: 'exceso en la misma sesión', too_many_reps: 'más de 30 repeticiones' };
+export const JUNK_LABEL: Record<Junk, string> = { easy: 'quedarse lejos del fallo', over_cap: 'exceso en la misma sesión', too_many_reps: 'pasar de 30 repeticiones' };
 
 /** Coste de recuperación relativo de una serie: más cuanto más cerca del fallo y más músculo implica. Sirve para comparar tus semanas entre sí. */
 export const setCost = (f: Pick<SetFact, 'kind' | 'rir' | 'compound'>) =>

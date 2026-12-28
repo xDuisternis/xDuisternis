@@ -23,6 +23,8 @@ export interface AppSettings {
   energy: { eatBack: boolean };
   /** Plan de alta intensidad, discos pequeños y aviso de descarga. */
   heavy: HeavySettings;
+  /** Peso de la barra, en kg, para calcular los discos. */
+  barKg: number;
   /** Copia automática diaria dentro del teléfono. */
   autoBackup: boolean;
   ai: { enabled: boolean; url: string };
@@ -42,7 +44,7 @@ export const DEFAULTS: AppSettings = {
     entreno: { on: false, hour: 17, minute: 30, days: [] }, pesaje: { on: false, hour: 8, minute: 0, days: [1, 3, 5] }, cintura: { on: false, hour: 8, minute: 5, days: [1] },
     nutricion: { on: false, hour: 21, minute: 30, days: [1, 2, 3, 4, 5, 6, 7] }, fotos: { on: false, hour: 9, minute: 0, days: [7], monthly: true }, revision: { on: false, hour: 19, minute: 0, days: [7] },
   },
-  lockPhotos: false, hidePhotosInScreenshots: true, health: { steps: false }, energy: { eatBack: false }, heavy: { on: false, since: null, deloadWeeks: 6, microKg: 0, previous: null, snooze: null }, autoBackup: true, ai: { enabled: false, url: '' }, hevyReference: null, referencePhoto: null,
+  lockPhotos: false, hidePhotosInScreenshots: true, health: { steps: false }, energy: { eatBack: false }, heavy: { on: false, since: null, deloadWeeks: 6, microKg: 0, previous: null, snooze: null }, barKg: 20, autoBackup: true, ai: { enabled: false, url: '' }, hevyReference: null, referencePhoto: null,
   lastBackupAt: null, seededAt: null, catalogVersion: 0, planThrough: null,
 };
 

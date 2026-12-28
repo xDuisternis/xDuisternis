@@ -7,10 +7,11 @@ import { ALL_MUSCLES, EQUIPMENT_LABEL, MUSCLE_LABEL, type Exercise, type Muscle 
 import { useQuery } from '../hooks/data';
 import { IconNext, IconPlus, IconSearch, IconX } from '../ui/icons';
 import { Button, Chip, IconBtn, T } from '../ui/kit';
-import { PoseThumb } from '../ui/PoseView';
-import { C, F, R, S } from '../ui/theme';
+import { MuscleThumb } from '../ui/BodyMap';
+import { C, F, S } from '../ui/theme';
 import { musclesText } from './ExerciseGuide';
 import { ExerciseForm } from './ExerciseForm';
+import { exerciseLevels } from './muscles';
 
 export function ExerciseList({ onPick, prefer, header }: { onPick: (e: Exercise) => void; prefer?: Muscle[]; header?: React.ReactNode }) {
   const { data = [] } = useQuery(listExercises), [q, setQ] = useState(''), [m, setM] = useState<Muscle | null>(prefer?.[0] ?? null), [creating, setCreating] = useState(false);
@@ -22,17 +23,17 @@ export function ExerciseList({ onPick, prefer, header }: { onPick: (e: Exercise)
     <>
       <View style={{ gap: S.md, paddingBottom: S.sm }}>
         {header}
-        <View style={{ marginHorizontal: S.lg, flexDirection: 'row', alignItems: 'center', gap: S.sm, backgroundColor: C.raised, borderRadius: R.md, paddingHorizontal: S.md }}>
+        <View style={{ marginHorizontal: S.lg, flexDirection: 'row', alignItems: 'center', gap: S.sm, backgroundColor: 'rgba(255,255,255,0.055)', borderWidth: 1, borderColor: C.edge, borderRadius: 18, paddingHorizontal: 14 }}>
           <IconSearch size={18} color={C.muted} />
-          <TextInput value={q} onChangeText={setQ} placeholder="Buscar ejercicio" accessibilityLabel="Buscar ejercicio" placeholderTextColor={C.faint} selectionColor={C.bronze} style={{ flex: 1, minHeight: 48, color: C.text, fontFamily: F.medium, fontSize: 16 }} />
+          <TextInput value={q} onChangeText={setQ} placeholder="Buscar ejercicio" accessibilityLabel="Buscar ejercicio" placeholderTextColor={C.faint} selectionColor={C.ember} style={{ flex: 1, minHeight: 48, color: C.text, fontFamily: F.medium, fontSize: 16 }} />
           {q ? <IconBtn icon={IconX} label="Borrar búsqueda" size={18} onPress={() => setQ('')} /> : null}
         </View>
         {!q && <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: S.sm, paddingHorizontal: S.lg }}><Chip label="Todos" on={!m} onPress={() => setM(null)} />{ALL_MUSCLES.filter((x) => data.some((e) => e.primary.includes(x))).map((x) => <Chip key={x} label={MUSCLE_LABEL[x]} on={m === x} onPress={() => setM(x)} />)}</ScrollView>}
       </View>
       <FlatList data={rows} keyExtractor={(e) => e.id} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: S.xxl }}
         renderItem={({ item: e }) => (
-          <Pressable onPress={() => onPick(e)} accessibilityRole="button" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: S.md, paddingHorizontal: S.lg, minHeight: 72, backgroundColor: pressed ? C.raised : 'transparent' })}>
-            <PoseThumb pose={e.pose} />
+          <Pressable onPress={() => onPick(e)} accessibilityRole="button" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: S.md, paddingHorizontal: S.lg, minHeight: 74, backgroundColor: pressed ? C.raised : 'transparent' })}>
+            <MuscleThumb levels={exerciseLevels(e)} focus={e.primary[0]} />
             <View style={{ flex: 1 }}><T v="strong" numberOfLines={2}>{e.name}</T><T v="small" numberOfLines={1}>{musclesText(e)} · {EQUIPMENT_LABEL[e.equipment]}</T></View>
             <IconNext size={18} color={C.faint} />
           </Pressable>

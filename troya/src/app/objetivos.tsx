@@ -26,9 +26,9 @@ export default function Goals() {
         {data?.goals.map((g) => {
           const ms = data.ms.filter((x) => x.metric === g.metric), p = goalProgress(g, ms, today, g.metric === 'peso' ? settings.lossRate : undefined), on = g.status === 'active', track = on || (g.metric === 'cintura' && g.status === 'pending');
           return (
-            <Card key={g.id} tone={on ? 'bronze' : undefined} style={{ gap: S.md }}>
-              <View><T v="small" c={on ? C.gold : C.muted}>{on ? 'Objetivo actual' : track ? 'En paralelo' : g.status === 'achieved' ? `Conseguido el ${shortDate(g.achievedAt!)}` : 'Más adelante'}</T><T v="heading">{g.title}</T><T v="small">{f(g.metric, g.startValue)} → {f(g.metric, g.targetValue)}</T></View>
-              {track && <><Bar ratio={p.ratio} color={p.reached ? C.patina : C.bronze} /><T v="label">{num(p.ratio * 100, 0)} % · {p.reached ? 'alcanzado' : p.almost ? 'lo rozas: confírmalo con otra medición' : `quedan ${f(g.metric, p.left)}`}{p.left > 0 && p.etaDate ? ` · a tu ritmo actual, hacia el ${shortDate(p.etaDate)}` : p.left > 0 && p.planWeeks ? ` · entre ${p.planWeeks[0]} y ${p.planWeeks[1]} semanas al ritmo previsto` : ''}</T></>}
+            <Card key={g.id} tone={on ? 'ember' : undefined} style={{ gap: S.md }}>
+              <View><T v="small" c={on ? C.emberText : C.muted}>{on ? 'Objetivo actual' : track ? 'En paralelo' : g.status === 'achieved' ? `Conseguido el ${shortDate(g.achievedAt!)}` : 'Más adelante'}</T><T v="heading">{g.title}</T><T v="small">{f(g.metric, g.startValue)} → {f(g.metric, g.targetValue)}</T></View>
+              {track && <><Bar ratio={p.ratio} color={p.reached ? C.mint : C.ember} /><T v="label">{num(p.ratio * 100, 0)} % · {p.reached ? 'alcanzado' : p.almost ? 'lo rozas: confírmalo con otra medición' : `quedan ${f(g.metric, p.left)}`}{p.left > 0 && p.etaDate ? ` · a tu ritmo actual, hacia el ${shortDate(p.etaDate)}` : p.left > 0 && p.planWeeks ? ` · entre ${p.planWeeks[0]} y ${p.planWeeks[1]} semanas al ritmo previsto` : ''}</T></>}
               {g.note ? <T v="small">{g.note}</T> : null}
               <Wrap>
                 {track && p.reached && <Chip on label={on ? 'Confirmar y pasar al siguiente' : 'Confirmar objetivo'} onPress={() => act(achieveGoal(db, g.id, today), 'Objetivo cumplido')} />}
@@ -41,11 +41,11 @@ export default function Goals() {
       </View>
       <Section title="Referencia estética">
         <T c={C.muted}>Un físico atlético y proporcionado, en la línea del Aquiles de «Troya», sin volumen extremo.</T>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
+        <Card style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
           {settings.referencePhoto ? <Image source={{ uri: photoUri(settings.referencePhoto) }} accessibilityLabel="Tu imagen de referencia" resizeMode="cover" style={{ width: 132, height: 210, borderRadius: R.md, backgroundColor: C.surface }} />
             : <BodyMap side="front" height={230} levels={{ hombro: 1, pecho: 0.8, abdomen: 0.8, oblicuo: 0.5, biceps: 0.6, triceps: 0.5, cuadriceps: 0.6, trapecio: 0.3 }} />}
           <View style={{ flex: 1, gap: 6 }}>{TRAITS.map((t) => <T key={t} v="label" c={C.text}>{t}</T>)}</View>
-        </View>
+        </Card>
         <T v="small">Es una inspiración, no una promesa. La genética, la estructura ósea y las condiciones de un rodaje hacen que ningún plan pueda reproducir el cuerpo de un actor. Tu referencia real son tus propias fotos y marcas.</T>
         <Wrap>
           <Chip label={settings.referencePhoto ? 'Cambiar imagen' : 'Poner mi propia imagen'} onPress={async () => { try { const uri = await pickImage('library'); if (!uri || uri === 'denied') return; const old = settings.referencePhoto, name = await storePhoto(uri, `referencia-${uid()}`); await setSetting('referencePhoto', name); if (old) removePhoto(old); } catch { toast('No se ha podido guardar la imagen.'); } }} />

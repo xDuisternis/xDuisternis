@@ -1,8 +1,11 @@
 import { router } from 'expo-router';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { AppState, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { AppState, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { scheduleOnRN } from 'react-native-worklets';
 import { ensureMachine, exerciseMap, listMachines } from '../db/exercises';
 import { getRoutine } from '../db/routines';
 import { lastUndo, undoLast, type UndoStep } from '../db/undo';
@@ -16,18 +19,22 @@ import { SET_KIND_LABEL, type Exercise, type Machine, type SessionLog, type SetK
 import { ExerciseGuide, musclesText } from '../features/ExerciseGuide';
 import { ExercisePicker } from '../features/ExercisePicker';
 import { RestPanel, SetDock } from '../features/LiveDock';
+import { exerciseLevels } from '../features/muscles';
+import { PlatesSheet, PlatesStrip } from '../features/Plates';
+import { RecordBurst } from '../features/RecordBurst';
 import { SetEditor, rirText, useTight } from '../features/SetEditor';
 import { SetRow, setStateOf } from '../features/SetRow';
 import { saveAutoCopy } from '../services/files';
 import { useData, useUnits } from '../hooks/data';
 import { rest } from '../services/restTimer';
+import { MuscleThumb } from '../ui/BodyMap';
 import { success, tap } from '../ui/haptics';
-import { IconAlert, IconBack, IconCheck, IconDown, IconFeather, IconInfo, IconMore, IconNext, IconNote, IconPlus, IconRamp, IconSwap, IconTrash, IconUndo, IconUp } from '../ui/icons';
-import { Button, Chip, Field, Group, IconBtn, Loading, Note, Row, Segmented, Sheet, Stepper, T, useDialog, Wrap } from '../ui/kit';
-import { C, R, S } from '../ui/theme';
+import { IconAlert, IconBack, IconBarbell, IconCheck, IconDown, IconFeather, IconInfo, IconMore, IconNext, IconNote, IconPlus, IconRamp, IconSwap, IconTrash, IconUndo, IconUp } from '../ui/icons';
+import { box, Button, Chip, Field, Group, IconBtn, Loading, Note, Row, Segmented, Sheet, Stepper, T, useDialog, Wrap } from '../ui/kit';
+import { C, G, glow, heat, S } from '../ui/theme';
 
 interface Ctx { last: SessionLog | null; advice: GroupAdvice[]; machines: Machine[]; bests: Bests }
-type SheetId = 'info' | 'machine' | 'note' | 'pain' | 'rest' | 'more' | 'kind' | 'finish' | null;
+type SheetId = 'info' | 'plates' | 'machine' | 'note' | 'pain' | 'rest' | 'more' | 'kind' | 'finish' | null;
 const PAIN = ['Ninguna', 'Leve', 'Moderada', 'Fuerte'];
 const keyOf = (e: WorkoutExercise) => `${e.id}|${e.exerciseId}|${e.machineId}`;
 
@@ -56,6 +63,7 @@ export default function LiveScreen() {
   const [w, render] = useState<Workout | null>(null), [exs, setExs] = useState<Map<string, Exercise>>(new Map());
   const [idx, setIdx] = useState(0), [openSet, setOpenSet] = useState<string | null>(null), [, drawCtx] = useState(0), [why, setWhy] = useState(false), [undo, setUndo] = useState<UndoStep | null>(null);
   const [sheet, setSheet] = useState<SheetId>(null), [picker, setPicker] = useState<'add' | 'swap' | null>(null), [kindOf, setKindOf] = useState<string | null>(null);
+  const [burst, setBurst] = useState<{ id: string; title: string; detail: string } | null>(null), fresh = useRef<string | null>(null), { width } = useWindowDimensions(), still = useReducedMotion(), slide = useSharedValue(0), slid = useAnimatedStyle(() => ({ opacity: 1 - Math.min(1, Math.abs(slide.value)) * 0.85, transform: [{ translateX: slide.value * 46 }] }));
   const tight = useTight(), [now, setNow] = useState(Date.now()), scroll = useRef<ComponentRef<typeof ScrollView>>(null), leaving = useRef(false), at = useRef({ list: 0, rows: new Map<string, number>() });
 
   // Las pulsaciones pueden llegar antes de que la pantalla se redibuje: todo cambio parte de `live`, nunca del último dibujo.
@@ -141,7 +149,16 @@ export default function LiveScreen() {
     return () => clearTimeout(t);
   }, [activeId, typing]); // eslint-disable-line react-hooks/exhaustive-deps
   const open = (id: string | null) => { void closeFix(); linked.current = null; setOpenSet(id); };
-  const go = (n: number) => { open(null); setIdx(n); setWhy(false); scroll.current?.scrollTo({ y: 0, animated: false }); };
+  const go = (n: number) => {
+    if (!still && n !== i) { slide.value = n > i ? 1 : -1; slide.value = withTiming(0, { duration: 260, easing: Easing.out(Easing.cubic) }); }
+    open(null); setIdx(n); setWhy(false); scroll.current?.scrollTo({ y: 0, animated: false });
+  };
+  // Una serie recién hecha que supera una marca se celebra una vez, sin tapar la siguiente.
+  useEffect(() => {
+    const id = fresh.current; if (!id || !records.has(id)) return;
+    fresh.current = null; const r = records.get(id)![0], s = working.find((x) => x.id === id); success();
+    setBurst({ id, title: '¡Récord!', detail: `${RECORD_LABEL[r.type]}${s?.weight != null ? `: ${u.kg(s.weight)} × ${s.reps}` : ''}` });
+  }, [records]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!w) return <Loading />;
   const all = w.exercises.flatMap((e) => e.sets), done = all.filter((s) => s.completed).length;
@@ -153,7 +170,7 @@ export default function LiveScreen() {
     if (f.s.completed) { open(null); return; }
     linked.current = null;
     patchSet(id, { completed: true, completedAt: new Date().toISOString(), ...(rir != null ? { rir } : {}) }, 'Serie completada');
-    setOpenSet(null);
+    fresh.current = id; setOpenSet(null);
     success();
     const left = findSet(id)!.e.sets.filter((x) => !x.completed), nextEx = w.exercises.slice(i + 1).find((e) => e.sets.some((x) => !x.completed)), n = left[0];
     // El drop set se encadena sin descanso y el rest-pause, con una pausa corta. Después de ellos sí se descansa.
@@ -206,58 +223,69 @@ export default function LiveScreen() {
   const canRamp = !!top && !!ex?.compound && ex.loadMode !== 'bodyweight' && !working.some((s) => s.completed) && !we?.sets.some((s) => s.kind === 'warmup') && top.weight != null && warmupRamp(top.weight, step).length > 0;
   const offers = ctx?.advice.filter((a) => a.to != null && a.to !== a.from && a.action !== 'start' && working.some((s) => s.kind === a.kind && !s.completed && s.weight !== a.to)) ?? [];
   const reason = ctx?.advice.map((a) => a.reason).filter((r, k, xs) => xs.indexOf(r) === k).join(' ') ?? '';
+  const barbell = ex?.equipment === 'barra' && ex.loadMode === 'total';
+  const step1 = (d: number) => { const n = i + d; if (n >= 0 && n < w.exercises.length) { tap(); go(n); } };
+  // Deslizar a los lados cambia de ejercicio; en vertical manda la lista.
+  const swipe = Gesture.Pan().enabled(!typing).activeOffsetX([-28, 28]).failOffsetY([-14, 14]).onEnd((e) => { if (Math.abs(e.translationX) > 64 || Math.abs(e.velocityX) > 700) scheduleOnRN(step1, e.translationX < 0 ? 1 : -1); });
   const rowLabel = (s: WorkoutSet, n: string) => `Serie ${n}${s.completed ? ', completada' : ''}`;
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.bg }} behavior="padding" enabled={Platform.OS !== 'web'}>
-      <View style={{ paddingTop: inset.top, borderBottomWidth: 1, borderColor: C.lineSoft }}>
+      <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 360, backgroundImage: glow(w.deload ? 'ice' : 'ember', 0.2) }} />
+      <View style={{ paddingTop: inset.top, borderBottomWidth: 1, borderColor: 'rgba(255,255,255,0.06)' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 52, paddingRight: S.md, paddingLeft: S.xs }}>
           <IconBtn icon={IconDown} label="Minimizar entrenamiento" onPress={async () => { await closeFix(); bump(); if (router.canGoBack()) router.back(); else router.replace('/'); }} />
           <View style={{ flex: 1 }}><T v="strong" numberOfLines={1}>{w.title}</T><T v="small" numberOfLines={1} style={{ fontVariant: ['tabular-nums'] }}>{duration(minutes)} · {done} de {all.length} series</T></View>
-          {undo && <IconBtn icon={IconUndo} label={`Deshacer: ${undo.label}`} color={C.gold} onPress={undoIt} />}
+          {undo && <IconBtn icon={IconUndo} label={`Deshacer: ${undo.label}`} color={C.emberText} onPress={undoIt} />}
           <Button small kind="secondary" title="Terminar" onPress={() => { open(null); setSheet('finish'); }} />
         </View>
         {w.exercises.length > 0 && !typing && (
           <View style={{ flexDirection: 'row', gap: 4, paddingHorizontal: S.lg }}>
             {w.exercises.map((e, k) => { const r = e.sets.length ? e.sets.filter((s) => s.completed).length / e.sets.length : 0; return (
-              <Pressable key={e.id} onPress={() => go(k)} accessibilityRole="button" accessibilityLabel={`${exs.get(e.exerciseId)?.name}, ejercicio ${k + 1} de ${w.exercises.length}`} accessibilityState={{ selected: k === i }} style={{ flex: 1, height: 28, justifyContent: 'center' }}>
-                <View style={{ height: k === i ? 9 : 5, borderRadius: 5, backgroundColor: k === i ? '#574C3A' : C.line, overflow: 'hidden' }}><View style={{ width: `${r * 100}%`, height: 9, backgroundColor: r === 1 ? C.patina : C.bronze }} /></View>
+              <Pressable key={e.id} onPress={() => go(k)} accessibilityRole="button" accessibilityLabel={`${exs.get(e.exerciseId)?.name}, ejercicio ${k + 1} de ${w.exercises.length}`} accessibilityState={{ selected: k === i }} style={{ flex: k === i ? 1.7 : 1, height: tight ? 20 : 26, justifyContent: 'center' }}>
+                <View style={{ height: k === i ? 8 : 5, borderRadius: 5, backgroundColor: k === i ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.10)', overflow: 'hidden' }}><View style={{ width: `${r * 100}%`, height: 8, borderRadius: 5, backgroundColor: r === 1 ? C.mint : C.ember, backgroundImage: r === 1 ? G.mint : G.ember }} /></View>
               </Pressable>); })}
           </View>
         )}
         {we && ex && (
-          <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: S.xs, paddingRight: S.xs, paddingBottom: S.xs }}>
-            <IconBtn icon={IconBack} label="Ejercicio anterior" color={i ? C.text : C.line} onPress={() => i && go(i - 1)} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: S.lg, paddingRight: S.xs, paddingBottom: tight ? 2 : S.sm, gap: S.md }}>
+            {!tight && width >= 350 && <Pressable accessible={false} onPress={() => setSheet('info')}><MuscleThumb levels={exerciseLevels(ex)} focus={ex.primary[0]} size={54} /></Pressable>}
             <Pressable onPress={() => setSheet('info')} accessibilityRole="button" accessibilityLabel={`${ex.name}. Ver técnica`} style={{ flex: 1, minHeight: 46, justifyContent: 'center' }}>
-              <T v="title" style={{ fontSize: 25, lineHeight: 30 }} numberOfLines={2} maxFontSizeMultiplier={1.15}>{ex.name}</T>
-              <View style={{ display: tight ? 'none' : 'flex', flexDirection: 'row', alignItems: 'center', gap: 5 }}><IconInfo size={13} color={C.gold} /><T v="small" numberOfLines={1} style={{ flex: 1 }}>{[musclesText(ex), machine?.name, ex.variant].filter(Boolean).join(' · ')}</T></View>
+              <T v="title" style={{ fontSize: tight || ex.name.length > 22 ? 19 : 23, lineHeight: tight || ex.name.length > 22 ? 24 : 29 }} numberOfLines={2} maxFontSizeMultiplier={1.15}>{ex.name}</T>
+              <View style={{ display: tight ? 'none' : 'flex', flexDirection: 'row', alignItems: 'center', gap: 5 }}><IconInfo size={13} color={C.emberText} /><T v="small" numberOfLines={1} style={{ flex: 1 }}>{[musclesText(ex), machine?.name, ex.variant].filter(Boolean).join(' · ')}</T></View>
             </Pressable>
-            <IconBtn icon={IconNext} label="Ejercicio siguiente" color={i < w.exercises.length - 1 ? C.text : C.line} onPress={() => i < w.exercises.length - 1 && go(i + 1)} />
+            <View style={{ flexDirection: 'row' }}>
+              <IconBtn icon={IconBack} label="Ejercicio anterior" color={i ? C.text : '#45455A'} onPress={() => i && go(i - 1)} />
+              <IconBtn icon={IconNext} label="Ejercicio siguiente" color={i < w.exercises.length - 1 ? C.text : '#45455A'} onPress={() => i < w.exercises.length - 1 && go(i + 1)} />
+            </View>
           </View>
         )}
       </View>
 
-      <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: S.lg, paddingTop: S.md, paddingBottom: S.xl, gap: S.md }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <GestureDetector gesture={swipe} touchAction="pan-y">
+      <Animated.View collapsable={false} style={[{ flex: 1 }, slid]}>
+      <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: S.lg, paddingTop: tight ? S.sm : S.md, paddingBottom: S.xl, gap: tight ? S.sm : S.md }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {!we || !ex ? <View style={{ paddingTop: S.xl, gap: S.lg }}><T c={C.muted}>Añade el primer ejercicio para empezar.</T><Button title="Añadir ejercicio" icon={IconPlus} onPress={() => setPicker('add')} /></View> : (
           <>
-            {w.deload && <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm, backgroundColor: C.steelDim, borderRadius: R.md, padding: S.md }}><IconFeather size={18} color={C.steel} /><T v="label" c={C.steel} style={{ flex: 1 }}>Semana de descarga: menos series, menos peso y lejos del fallo.</T></View>}
+            {w.deload && <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm, backgroundColor: C.iceDim, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(130,211,255,0.2)', padding: S.md }}><IconFeather size={18} color={C.ice} /><T v="label" c={C.ice} style={{ flex: 1 }}>Semana de descarga: menos series, menos peso y lejos del fallo.</T></View>}
             <View style={{ gap: S.sm }}>
-              <View style={{ flexDirection: 'row', gap: S.lg }}>
-                <View style={{ flex: 1 }}>
-                  <T v="small">Última vez{ctx?.last ? `, ${relativeDay(ctx.last.date, today)}` : ''}</T>
-                  <T v="strong" style={{ lineHeight: 21 }}>{!ctx ? ' ' : ctx.last ? setsToText(ctx.last.sets.filter((s) => s.kind !== 'warmup'), (kg) => u.kg(kg)) : 'Sin registros en este equipo'}</T>
+              <View style={[box, { flexDirection: 'row', borderRadius: 18 }]}>
+                <View style={{ flex: 1, paddingHorizontal: tight ? 11 : 14, paddingVertical: tight ? 7 : 10 }}>
+                  <T v="small" numberOfLines={1}>Última vez{ctx?.last ? `, ${relativeDay(ctx.last.date, today)}` : ''}</T>
+                  <T v="strong" style={tight ? { fontSize: 13.5, lineHeight: 18 } : { lineHeight: 21 }}>{!ctx ? ' ' : ctx.last ? setsToText(ctx.last.sets.filter((s) => s.kind !== 'warmup'), (kg) => u.kg(kg)) : 'Sin registros en este equipo'}</T>
                 </View>
-                <View style={{ flex: 1 }}>
-                  <T v="small" c={C.gold}>Hoy</T>
-                  <T v="strong" style={{ lineHeight: 21 }}>{setsToText(working.map((s) => ({ kind: s.kind, weight: s.targetWeight ?? s.weight, reps: null, rir: null })), (kg) => u.kg(kg)).replace(/—( \/ —)*/g, (m) => { const n = m.split('/').length; return `${n} ${n === 1 ? 'serie' : 'series'}`; }).replace(/^— × /, 'Peso por ajustar × ').replace(/ · /g, '\n')}</T>
+                <View style={{ width: 1, backgroundColor: 'rgba(255,255,255,0.07)', marginVertical: 10 }} />
+                <View style={{ flex: 1, paddingHorizontal: tight ? 11 : 14, paddingVertical: tight ? 7 : 10 }}>
+                  <T v="small" c={w.deload ? C.ice : C.emberText}>Hoy</T>
+                  <T v="strong" style={tight ? { fontSize: 13.5, lineHeight: 18 } : { lineHeight: 21 }}>{setsToText(working.map((s) => ({ kind: s.kind, weight: s.targetWeight ?? s.weight, reps: null, rir: null })), (kg) => u.kg(kg)).replace(/—( \/ —)*/g, (m) => { const n = m.split('/').length; return `${n} ${n === 1 ? 'serie' : 'series'}`; }).replace(/^— × /, 'Peso por ajustar × ').replace(/ · /g, '\n')}</T>
                 </View>
               </View>
               {offers.map((a) => (
-                <Pressable key={a.kind} onPress={() => { tap(); takeAdvice(a); }} accessibilityRole="button" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: S.sm, minHeight: 48, borderRadius: R.md, paddingHorizontal: S.md, backgroundColor: pressed ? C.raised : C.bronzeDim })}>
-                  {a.to! > (a.from ?? 0) ? <IconUp size={20} color={C.gold} /> : <IconDown size={20} color={C.gold} />}<T v="strong" c={C.gold} style={{ flex: 1 }}>Usar hoy {u.kg(a.to!)} × {a.repGoals[0]}</T>{a.kind !== 'normal' && <T v="small">{SET_KIND_LABEL[a.kind]}</T>}
+                <Pressable key={a.kind} onPress={() => { tap(); takeAdvice(a); }} accessibilityRole="button" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: S.sm, minHeight: 50, borderRadius: 18, paddingHorizontal: 14, borderWidth: 1, borderColor: 'rgba(255,122,80,0.32)', backgroundColor: pressed ? C.raised : C.emberDim, backgroundImage: pressed ? undefined : 'linear-gradient(100deg, #45200F 0%, #1D141A 100%)' })}>
+                  {a.to! > (a.from ?? 0) ? <IconUp size={20} color={C.emberText} /> : <IconDown size={20} color={C.emberText} />}<T v="strong" c={C.emberText} style={{ flex: 1 }}>Usar hoy {u.kg(a.to!)} × {a.repGoals[0]}</T>{a.kind !== 'normal' && <T v="small">{SET_KIND_LABEL[a.kind]}</T>}
                 </Pressable>
               ))}
-              {reason ? <Pressable onPress={() => setWhy(!why)} accessibilityRole="button" accessibilityLabel={why ? 'Mostrar menos' : 'Por qué se propone esto'}><T v="small" numberOfLines={why ? undefined : 2}>{reason}</T></Pressable> : null}
+              {reason ? <Pressable onPress={() => setWhy(!why)} accessibilityRole="button" accessibilityLabel={why ? 'Mostrar menos' : 'Por qué se propone esto'}><T v="small" numberOfLines={why ? undefined : tight ? 1 : 2}>{reason}</T></Pressable> : null}
             </View>
 
             <View style={{ gap: 6 }} onLayout={(e) => { at.current.list = e.nativeEvent.layout.y; }}>
@@ -266,7 +294,7 @@ export default function LiveScreen() {
                 return (
                   <View key={s.id} onLayout={(e) => { at.current.rows.set(s.id, e.nativeEvent.layout.y); }}>
                     {s.id === active?.id
-                      ? <SetEditor s={s} n={n} total={working.length} mode={ex.loadMode} stepKg={ex.incrementKg} deload={w.deload} onChange={(p) => patchSet(s.id, p)} onKind={() => { setKindOf(s.id); setSheet('kind'); }} onReopen={() => reopen(s.id)} onDelete={() => void removeSet(s.id)} />
+                      ? <SetEditor s={s} n={n} total={working.length} mode={ex.loadMode} stepKg={ex.incrementKg} deload={w.deload} onChange={(p) => patchSet(s.id, p)} onKind={() => { setKindOf(s.id); setSheet('kind'); }} onReopen={() => reopen(s.id)} onDelete={() => void removeSet(s.id)}>{barbell && !tight && !typing ? <PlatesStrip weight={s.weight} onPress={() => setSheet('plates')} /> : null}</SetEditor>
                       : <SetRow n={n} label={rowLabel(s, n)} state={setStateOf(s, { record: !!rec, deload: w.deload })} onPress={() => open(s.id)} load={`${s.weight == null ? '—' : u.kg(s.weight)} × ${s.completed ? s.reps : s.repMin == null ? s.reps ?? '—' : `${s.repMin}–${s.repMax}`}`}
                           sub={rec ? RECORD_LABEL[rec[0].type] : kind} detail={s.kind === 'warmup' ? 'Calentamiento' : s.completed ? (s.rir == null ? 'Sin RIR' : `RIR ${s.rir}`) : s.rirMin == null ? undefined : `RIR ${rirText(s)}`} />}
                   </View>
@@ -277,6 +305,7 @@ export default function LiveScreen() {
             <View style={{ flexDirection: 'row', gap: S.sm }}><Button small kind="secondary" icon={IconPlus} title="Serie" style={{ flex: 1 }} onPress={() => addOne('normal')} /><Button small kind="secondary" icon={IconPlus} title="Calentamiento" style={{ flex: 1.4 }} onPress={() => addOne('warmup')} /></View>
 
             <Wrap>
+              {barbell && <Chip icon={IconBarbell} label="Discos" onPress={() => setSheet('plates')} />}
               <Chip icon={IconSwap} label={machine?.name ?? (ctx?.machines.length ? 'Elegir equipo' : 'Equipo')} on={!!machine} onPress={() => setSheet('machine')} />
               <Chip label={`Descanso ${we.restSeconds} s`} onPress={() => setSheet('rest')} />
               <Chip icon={IconNote} label="Nota" on={!!we.notes} onPress={() => setSheet('note')} />
@@ -293,13 +322,15 @@ export default function LiveScreen() {
           </>
         )}
       </ScrollView>
+      </Animated.View>
+      </GestureDetector>
 
       {we && ex && (typing
         ? <View style={{ paddingHorizontal: S.lg, paddingVertical: S.xs, backgroundColor: C.surface }}><Button small kind="secondary" title="Listo" onPress={() => Keyboard.dismiss()} /></View>
         : (
-          <View style={{ paddingBottom: inset.bottom, backgroundColor: C.surface, borderTopWidth: 1, borderColor: C.line }}>
+          <View style={{ paddingBottom: inset.bottom, backgroundColor: '#101017', borderTopLeftRadius: 26, borderTopRightRadius: 26, borderTopWidth: 1, borderColor: 'rgba(255,255,255,0.08)', boxShadow: '0 -14px 34px rgba(0,0,0,0.5)' }}>
             <RestPanel />
-            <View style={{ paddingHorizontal: S.lg, paddingTop: S.sm, paddingBottom: S.sm, backgroundColor: C.bg }}>
+            <View style={{ paddingHorizontal: S.lg, paddingTop: 10, paddingBottom: S.sm }}>
               {active ? <SetDock s={active} n={active.kind === 'warmup' ? 'C' : String(working.indexOf(active) + 1)} mode={ex.loadMode} onRir={(rir) => patchSet(active.id, { rir })} onComplete={(rir) => complete(active.id, rir)} />
                 : target >= 0 ? <Button title={`Siguiente: ${exs.get(w.exercises[target].exerciseId)?.name}`} icon={IconNext} onPress={() => go(target)} />
                   : <Button title="Terminar entrenamiento" icon={IconCheck} onPress={() => setSheet('finish')} />}
@@ -307,8 +338,10 @@ export default function LiveScreen() {
           </View>
         ))}
 
+      {burst && <RecordBurst key={burst.id} title={burst.title} detail={burst.detail} top={inset.top + 6} onDone={() => setBurst(null)} />}
       {we && ex && (
         <>
+          <PlatesSheet open={sheet === 'plates'} onClose={() => setSheet(null)} weight={active?.weight ?? working[working.length - 1]?.weight ?? null} />
           <Sheet open={sheet === 'info'} onClose={() => setSheet(null)} title={ex.name}>{ex.variant ? <T v="small">{ex.variant}</T> : null}<ExerciseGuide e={ex} /></Sheet>
           <MachineSheet open={sheet === 'machine'} onClose={() => setSheet(null)} machines={ctx?.machines ?? []} value={we.machineId} onPick={setMachine} onCreate={async (name) => { const id = await ensureMachine(db, we.exerciseId, name); await setMachine(id); }} />
           <Sheet open={sheet === 'rest'} onClose={() => setSheet(null)} title="Descanso entre series">
@@ -366,7 +399,7 @@ function MachineSheet({ open, onClose, machines, value, onPick, onCreate }: { op
   return (
     <Sheet open={open} onClose={onClose} title="¿En qué equipo?">
       <T v="small">Dos máquinas distintas no son comparables: cada una lleva su propio historial de pesos.</T>
-      <Group><Row first title="Sin especificar" chevron={false} right={value == null ? <IconCheck size={18} color={C.gold} /> : null} onPress={() => onPick(null)} />{machines.map((m) => <Row key={m.id} title={m.name} chevron={false} right={value === m.id ? <IconCheck size={18} color={C.gold} /> : null} onPress={() => onPick(m.id)} />)}</Group>
+      <Group><Row first title="Sin especificar" chevron={false} right={value == null ? <IconCheck size={18} color={C.emberText} /> : null} onPress={() => onPick(null)} />{machines.map((m) => <Row key={m.id} title={m.name} chevron={false} right={value === m.id ? <IconCheck size={18} color={C.emberText} /> : null} onPress={() => onPick(m.id)} />)}</Group>
       <Field label="Añadir otro equipo" value={name} onChangeText={setName} placeholder="Marca, zona del gimnasio…" maxLength={40} />
       <Button title="Usar este equipo" kind="secondary" disabled={!name.trim()} onPress={() => { onCreate(name); setName(''); }} />
     </Sheet>
@@ -385,7 +418,7 @@ function FinishSheet({ open, onClose, done, left, onDiscard, onFinish }: { open:
       {done === 0 && <Note tone="warn">Todavía no has completado ninguna serie.</Note>}
       <View style={{ gap: S.sm }}>
         <T v="label">Esfuerzo de la sesión{effort ? `: ${EFFORT[effort].toLowerCase()}` : ''}</T>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{Array.from({ length: 10 }, (_, k) => k + 1).map((n) => <Pressable key={n} onPress={() => setEffort(effort === n ? null : n)} accessibilityRole="radio" accessibilityLabel={`Esfuerzo ${n} de 10`} accessibilityState={{ checked: effort === n }} style={{ width: '18%', flexGrow: 1, height: 46, borderRadius: R.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: effort === n ? C.gold : C.raised }}><T v="heading" c={effort === n ? C.onBronze : C.text}>{n}</T></Pressable>)}</View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{Array.from({ length: 10 }, (_, k) => k + 1).map((n) => <Pressable key={n} onPress={() => setEffort(effort === n ? null : n)} accessibilityRole="radio" accessibilityLabel={`Esfuerzo ${n} de 10`} accessibilityState={{ checked: effort === n }} style={{ width: '18%', flexGrow: 1, height: 50, borderRadius: 15, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: effort === n ? C.ember : C.raised, backgroundImage: effort === n ? G.ember : undefined }}><T v="heading" c={effort === n ? C.onEmber : C.text}>{n}</T><View style={{ position: 'absolute', left: 14, right: 14, bottom: 4, height: 3, borderRadius: 2, backgroundColor: heat(n / 10) }} /></Pressable>)}</View>
       </View>
       <Field label="Observaciones" value={notes} onChangeText={setNotes} multiline maxLength={1000} placeholder="Sueño, energía, molestias…" />
       <Button title="Guardar entrenamiento" icon={IconCheck} disabled={done === 0} onPress={() => onFinish(effort, notes.trim())} />

@@ -26,7 +26,7 @@ export default function LogBody() {
     try { for (const x of filled) await saveMetric(db, date, x.id, base(x, v[x.id]!)); success(); bump(); toast('Medidas guardadas'); if (router.canGoBack()) router.back(); else router.replace('/evolucion'); } catch { toast('No se ha podido guardar.'); } finally { setBusy(false); }
   };
   return (
-    <Screen title="Registrar medidas" footer={<Button title="Guardar" icon={IconCheck} loading={busy} disabled={!filled.length || !okDate || filled.some((x) => err(x))} onPress={save} />}>
+    <Screen title="Registrar medidas" mood="blue" footer={<Button title="Guardar" icon={IconCheck} loading={busy} disabled={!filled.length || !okDate || filled.some((x) => err(x))} onPress={save} />}>
       <View style={{ gap: S.md }}><Wrap><Chip label="Hoy" on={date === today} onPress={() => setDate(today)} /><Chip label="Ayer" on={date === addDays(today, -1)} onPress={() => setDate(addDays(today, -1))} /></Wrap>{date !== today && <Field label="Fecha (AAAA-MM-DD)" value={date} onChangeText={setDate} maxLength={10} error={okDate ? null : 'Escribe una fecha válida que no sea futura.'} />}</View>
       <View style={{ gap: S.lg }}>{list.map((x, i) => { const last = data?.find((r) => r.metric === x.id); return <View key={x.id} style={{ gap: 4 }}><NumField autoFocus={i === 0 && !!m} label={x.label} suffix={x.unit === 'kg' ? u.w : u.l} value={v[x.id] ?? null} onChange={(n) => setV((s) => ({ ...s, [x.id]: n }))} error={err(x)} /><T v="small">{x.hint}{last ? ` Último: ${show(x, last.value)} (${relativeDay(last.date, today)}).` : ''}</T></View>; })}</View>
     </Screen>

@@ -5,7 +5,7 @@
 | Pestaña | Qué hace |
 |---|---|
 | **Inicio** | Sesión de hoy, recomposición (peso, cintura y fuerza), nutrición, constancia y tendencia |
-| **Entrenar** | Rutinas editables, sesión en vivo con una serie por toque, plan Heavy, volumen útil y fatiga, descargas, historial, calendario y biblioteca |
+| **Entrenar** | Rutinas editables, sesión en vivo con una serie por toque y los discos que van a cada lado, plan Heavy, volumen útil, fatiga y recuperación por músculo, descargas, historial, calendario y biblioteca |
 | **Nutrición** | Calorías y macros, 106 alimentos base, alimentos propios y búsqueda opcional en Open Food Facts |
 | **Pasos y gasto** | Pasos desde Health Connect (sustituto de Google Fit) o a mano, y gasto diario estimado con el entrenamiento |
 | **Evolución** | Medidas, objetivos por etapas, fotos privadas y comparador antes/después |
@@ -50,6 +50,6 @@ npm run build:apk    # APK firmado (requiere JDK 17 y el SDK de Android)
 - Alimentos: *Food nutrition data from TempoLife (tempolife.app), CC-BY-4.0*. Selección traducida y adaptada a partir de valores de USDA SR Legacy.
 - Productos envasados: [Open Food Facts](https://world.openfoodfacts.org), licencia ODbL.
 - Mapa muscular: trazados de [react-native-body-highlighter](https://github.com/HichamELBSI/react-native-body-highlighter), de Hicham ELABBASSI (MIT).
-- Tipografía Barlow (SIL OFL) e iconos Lucide (ISC). Las ilustraciones de los ejercicios y el logotipo son propios.
+- Tipografías Funnel Display y Geist (SIL OFL) e iconos Lucide (ISC). Las ilustraciones de los ejercicios y el logotipo son propios.
 
 TROYA no es un producto sanitario y no sustituye a un profesional. No tiene relación con Hevy ni con ninguna película.

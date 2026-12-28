@@ -57,7 +57,7 @@ export default function ImportHevy() {
       {pv.replacesSeed > 0 && <Note>{plural(pv.replacesSeed, 'registro parcial', 'registros parciales')} con los que se configuró la app se sustituirán por la sesión completa.</Note>}
       {warn.map((w) => <Note key={w} tone="warn">{w}</Note>)}
       {pv.unmatched.length > 0 && <Section title="Sin equivalencia"><T v="small">Elige a qué ejercicio corresponden o déjalos: se crearán con su nombre original.</T><Group>{pv.unmatched.map((n, i) => <Row key={n} first={!i} title={n} sub={map[n] ? `→ ${exs?.get(map[n])?.name}` : 'Se creará como ejercicio nuevo'} onPress={() => setPick(n)} />)}</Group></Section>}
-      <Section title="Reconocidos"><Group>{pv.matched.map((m, i) => <Row key={m.name} first={!i} title={m.name} sub={`→ ${exs?.get(m.exerciseId)?.name ?? ''}`} right={<IconCheck size={16} color={C.patina} />} />)}</Group></Section>
+      <Section title="Reconocidos"><Group>{pv.matched.map((m, i) => <Row key={m.name} first={!i} title={m.name} sub={`→ ${exs?.get(m.exerciseId)?.name ?? ''}`} right={<IconCheck size={16} color={C.mint} />} />)}</Group></Section>
       <Note>Hevy no guarda qué máquina concreta usaste. Las sesiones importadas quedan como «sin especificar» y no se mezclan con tus equipos.</Note>
       <ExercisePicker open={!!pick} title="¿Qué ejercicio es?" onClose={() => setPick(null)} onPick={(e) => { setMap({ ...map, [pick!]: e.id }); setPick(null); }} />
     </Screen>

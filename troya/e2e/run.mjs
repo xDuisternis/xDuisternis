@@ -188,10 +188,12 @@ for (const k of [0, 1, 2]) cases[`Pantallas a 320 × 568 sin desbordes (${k + 1}
 };
 
 cases['Pasos y gasto: el entrenamiento cuenta y la comida solo sube si se activa'] = async (t) => {
-  const { p } = t; const left = async () => Number((await p.getByText('Te quedan').locator('xpath=following-sibling::*[1]').innerText()).replace(/\D/g, ''));
+  const { p } = t; const read = async () => Number((await p.getByText('Te quedan').locator('xpath=following-sibling::*[1]').innerText()).replace(/\D/g, ''));
+  // El número sube contando: se espera a que se quede quieto.
+  const left = async () => { for (let a = -1, b = await read(); ; a = b, b = await read()) { if (a === b) return b; await p.waitForTimeout(250); } };
   await t.go('/nutricion'); await p.getByRole('button', { name: /^Gasto de hoy/ }).click(); await t.see('sin sesión'); await t.see('sin datos'); await t.see('Faltan tus pasos: el gasto real es mayor.'); const base = await left();
   await t.go('/ajustes/actividad'); await t.see(/no está disponible en este dispositivo/); await t.fill('Pasos de hoy', '10000'); await t.tap('Guardar'); await t.see('Pasos guardados');
-  await t.go(R); await t.tap('Comenzar entrenamiento'); await t.see('Última vez'); await t.tap(/^Completar /); await t.see(/· 1 de /); await t.tap('Terminar'); await t.tap('Guardar entrenamiento'); await p.waitForURL(/sesion/); await t.see(/kcal, estimadas/);
+  await t.go(R); await t.tap('Comenzar entrenamiento'); await t.see('Última vez'); await t.tap(/^Completar /); await t.see(/· 1 de /); await t.tap('Terminar'); await t.tap('Guardar entrenamiento'); await p.waitForURL(/sesion/); await t.see(/^Unas \d+ kcal/);
   await t.go('/nutricion'); await p.getByRole('button', { name: /^Gasto de hoy/ }).click(); await t.see(/10\.000 · /); await t.see('1 sesión'); await t.see(/Entrenar no lo cambia/); await t.see(/déficit|superávit|equilibrio/); assert.equal(await left(), base, 'el objetivo no cambia por defecto'); await t.shot('gasto');
   await t.go('/ajustes/actividad'); await p.getByRole('switch', { name: 'Sumar ejercicio a mi comida' }).click(); await t.see(/Hoy: \d+ kcal/); await t.shot('actividad');
   await t.go('/nutricion'); await t.see(/Incluye \d+ kcal por tu ejercicio/); assert.ok((await left()) > base + 50, 'ahora sí sube');

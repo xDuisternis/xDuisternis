@@ -4,8 +4,8 @@ import { Pressable, View } from 'react-native';
 import type { EnergyDay } from '../db/activity';
 import { stepsKm } from '../domain/energy';
 import { num, plural } from '../domain/format';
-import { IconDown, IconUp } from '../ui/icons';
-import { Button, Group, Row, T } from '../ui/kit';
+import { IconDown, IconFlame, IconUp } from '../ui/icons';
+import { Button, Group, IconTile, Row, T } from '../ui/kit';
 import { C, S } from '../ui/theme';
 
 const r10 = (n: number) => Math.round(n / 10) * 10;
@@ -17,15 +17,16 @@ export function EnergyCard({ e, isToday, eaten, target, heightCm }: { e: EnergyD
   const bal = (isToday ? target : eaten) - total;
   return (
     <Group>
-      <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityLabel={`${title}: ${num(r10(total), 0)} kcal`} aria-expanded={open} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: S.sm, paddingHorizontal: S.lg, minHeight: 60, backgroundColor: pressed ? C.raised : 'transparent' })}>
-        <T v="strong" style={{ flex: 1 }}>{title}</T><T v="heading" style={{ fontVariant: ['tabular-nums'] }}>{num(r10(total), 0)}</T><T v="small">kcal est.</T>{open ? <IconUp size={18} color={C.faint} /> : <IconDown size={18} color={C.faint} />}
+      <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityLabel={`${title}: ${num(r10(total), 0)} kcal`} aria-expanded={open} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: S.sm, paddingLeft: S.md, paddingRight: S.lg, minHeight: 66, backgroundColor: pressed ? 'rgba(255,255,255,0.05)' : 'transparent' })}>
+        <View style={{ marginRight: 4 }}><IconTile icon={IconFlame} /></View><T v="strong" style={{ flex: 1 }}>{title}</T><T v="heading" style={{ fontVariant: ['tabular-nums'] }}>{num(r10(total), 0)}</T><T v="small">kcal est.</T>{open ? <IconUp size={18} color={C.faint} /> : <IconDown size={18} color={C.faint} />}
       </Pressable>
       {open && (
         <View style={{ gap: S.md, paddingHorizontal: S.lg, paddingBottom: S.lg }}>
           <View style={{ gap: S.sm }}>
-            <Line label="Cuerpo y vida diaria" kcal={base} />
-            <Line label="Entrenamiento" sub={e.sessions ? plural(e.sessions, 'sesión', 'sesiones') : 'sin sesión'} kcal={training} />
-            <Line label="Pasos" sub={e.steps ? `${num(e.steps.steps, 0)} · ${num(stepsKm(e.steps.steps, heightCm), 1)} km` : 'sin datos'} kcal={walking} />
+            <View style={{ flexDirection: 'row', gap: 3, height: 10, marginBottom: 4 }}>{([[base, '#55576F'], [training, C.ember], [walking, C.ice]] as const).filter(([n]) => n > 0).map(([n, c]) => <View key={c} style={{ flex: n, minWidth: 4, borderRadius: 5, backgroundColor: c }} />)}</View>
+            <Line color="#55576F" label="Cuerpo y vida diaria" kcal={base} />
+            <Line color={C.ember} label="Entrenamiento" sub={e.sessions ? plural(e.sessions, 'sesión', 'sesiones') : 'sin sesión'} kcal={training} />
+            <Line color={C.ice} label="Pasos" sub={e.steps ? `${num(e.steps.steps, 0)} · ${num(stepsKm(e.steps.steps, heightCm), 1)} km` : 'sin datos'} kcal={walking} />
           </View>
           <T v="small">{!e.steps ? 'Faltan tus pasos: el gasto real es mayor.'
             : !isToday && !eaten ? 'Sin comidas registradas no se puede comparar.'
@@ -36,9 +37,9 @@ export function EnergyCard({ e, isToday, eaten, target, heightCm }: { e: EnergyD
     </Group>
   );
 }
-const Line = ({ label, sub, kcal }: { label: string; sub?: string; kcal: number }) => (
+const Line = ({ label, sub, kcal, color }: { color: string; label: string; sub?: string; kcal: number }) => (
   <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: S.sm }}>
-    <T style={{ flex: 1 }}>{label}{sub ? <T v="small">  {sub}</T> : null}</T>
+    <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: color }} /><T v="label" c={C.text} style={{ flex: 1 }}>{label}{sub ? <T v="small">  {sub}</T> : null}</T>
     <T v="strong" style={{ fontVariant: ['tabular-nums'] }}>{num(r10(kcal), 0)}</T>
   </View>
 );

@@ -11,8 +11,8 @@ import { useStart } from '../features/HeroSession';
 import { useUndo } from '../features/Undo';
 import { useData, useQuery } from '../hooks/data';
 import { IconBack, IconNext, IconPlay, IconPlus } from '../ui/icons';
-import { Button, Chip, Group, IconBtn, Note, Row, Screen, Section, Sheet, T, useDialog, Wrap } from '../ui/kit';
-import { C, S } from '../ui/theme';
+import { Button, Card, Chip, Group, IconBtn, Note, Row, Screen, Section, Sheet, T, useDialog, Wrap } from '../ui/kit';
+import { C, F, G, S } from '../ui/theme';
 
 const monthOf = (d: string, n: number) => { const [y, m] = d.split('-').map(Number), t = y * 12 + m - 1 + n; return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, '0')}-01`; };
 export default function CalendarScreen() {
@@ -27,27 +27,27 @@ export default function CalendarScreen() {
   const act = async (f: Promise<unknown>, msg?: string) => { await f; bump(); if (msg) toast(msg); };
   return (
     <Screen title="Calendario" right={<Button small kind="ghost" title="Semana tipo" onPress={() => router.push('/semana')} />}>
-      <View style={{ gap: S.sm }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}><T v="heading" style={{ flex: 1 }}>{MONTHS[Number(month.slice(5, 7)) - 1].replace(/^./, (c) => c.toUpperCase())} {month.slice(0, 4)}</T><IconBtn icon={IconBack} label="Mes anterior" onPress={() => setMonth(monthOf(month, -1))} /><IconBtn icon={IconNext} label="Mes siguiente" onPress={() => setMonth(monthOf(month, 1))} /></View>
+      <Card style={{ gap: S.sm, padding: 12 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 6 }}><T v="heading" style={{ flex: 1 }}>{MONTHS[Number(month.slice(5, 7)) - 1].replace(/^./, (c) => c.toUpperCase())} {month.slice(0, 4)}</T><IconBtn icon={IconBack} label="Mes anterior" onPress={() => setMonth(monthOf(month, -1))} /><IconBtn icon={IconNext} label="Mes siguiente" onPress={() => setMonth(monthOf(month, 1))} /></View>
         <View style={{ flexDirection: 'row' }}>{DAY_SHORT.map((d) => <T key={d} v="small" center style={{ flex: 1 }}>{d}</T>)}</View>
         {Array.from({ length: days.length / 7 }, (_, r) => (
           <View key={r} style={{ flexDirection: 'row' }}>
             {days.slice(r * 7, r * 7 + 7).map((d) => {
               const ps = plan.filter((p) => p.date === d), done = wDates.has(d), pend = ps.some((p) => p.kind === 'routine' && p.status === 'planned'), act2 = ps.some((p) => (p.kind === 'cardio' || p.kind === 'light') && p.status !== 'skipped'), on = d === sel;
               return (
-                <Pressable key={d} onPress={() => setSel(d)} accessibilityRole="button" accessibilityLabel={`${longDate(d)}${done ? ', entrenado' : pend ? ', sesión pendiente' : ''}`} accessibilityState={{ selected: on }} style={{ flex: 1, height: 46, alignItems: 'center', justifyContent: 'center', opacity: d.slice(0, 7) === month.slice(0, 7) ? 1 : 0.35 }}>
-                  <View style={{ width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: done ? C.bronze : on ? C.raised : 'transparent', borderWidth: on || pend ? 1.5 : 0, borderColor: on ? C.gold : C.line }}><T v="label" c={done ? C.onBronze : d === today ? C.gold : pend ? C.text : C.muted}>{Number(d.slice(8))}</T></View>
-                  {act2 && !done ? <View style={{ position: 'absolute', bottom: 1, width: 4, height: 4, borderRadius: 2, backgroundColor: C.patina }} /> : null}
+                <Pressable key={d} onPress={() => setSel(d)} accessibilityRole="button" accessibilityLabel={`${longDate(d)}${done ? ', entrenado' : pend ? ', sesión pendiente' : ''}`} accessibilityState={{ selected: on }} style={{ flex: 1, height: 46, paddingHorizontal: 2, alignItems: 'center', justifyContent: 'center', opacity: d.slice(0, 7) === month.slice(0, 7) ? 1 : 0.35 }}>
+                  <View style={{ width: '100%', maxWidth: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: done ? C.ember : on || pend ? 'rgba(255,255,255,0.07)' : 'transparent', backgroundImage: done ? G.ember : undefined, borderWidth: on ? 2 : d === today ? 1.5 : 0, borderColor: on ? C.text : C.ember }}><T v="label" c={done ? C.onEmber : d === today ? C.emberText : pend ? C.text : C.muted} style={{ fontFamily: F.semi }}>{Number(d.slice(8))}</T></View>
+                  {act2 && !done ? <View style={{ position: 'absolute', bottom: 1, width: 4, height: 4, borderRadius: 2, backgroundColor: C.mint }} /> : null}
                 </Pressable>);
             })}
           </View>
         ))}
-      </View>
+      </Card>
       <Section title={longDate(sel).replace(/^./, (c) => c.toUpperCase())} right={sel >= today ? <Button small kind="ghost" icon={IconPlus} title="Añadir" onPress={() => setAdd(true)} /> : undefined}>
         {!selPlan.length && !selWs.length && <T c={C.muted}>Nada previsto.</T>}
         {selWs.length > 0 && <Group>{selWs.map((w, i) => <Row key={w.id} first={!i} title={w.title} sub={`Completada · ${plural(w.sets, 'serie')}`} onPress={() => router.push(`/sesion/${w.id}`)} />)}</Group>}
         {selPlan.filter((p) => !(p.kind === 'routine' && p.status === 'done')).map((p) => (
-          <View key={p.id} style={{ gap: S.sm }}>
+          <Card key={p.id} style={{ gap: S.md }}>
             <View><T v="strong">{p.title}</T><T v="small">{p.status === 'skipped' ? 'Marcada como descanso' : p.status === 'done' ? 'Hecho' : p.kind === 'routine' ? (p.date < today ? 'Pendiente: puedes moverla cuando te venga bien' : 'Prevista') : 'Recuperación'}{p.movedFrom ? ` · movida desde el ${shortDate(p.movedFrom)}` : ''}</T></View>
             <Wrap>
               {p.kind === 'routine' && p.status === 'planned' && p.date <= today && <Chip icon={IconPlay} on label="Comenzar" onPress={() => start(p.routineId, p.id)} />}
@@ -57,7 +57,7 @@ export default function CalendarScreen() {
               {(p.kind === 'cardio' || p.kind === 'light') && p.date <= today && <Chip label={p.status === 'done' ? 'Desmarcar' : 'Marcar hecho'} on={p.status === 'done'} onPress={() => act(completeActivity(db, p.id, p.status !== 'done'))} />}
               {p.origin === 'extra' && p.status !== 'done' && <Chip label="Quitar" onPress={async () => { await act(deletePlanDay(db, p.id)); offer('Día quitado'); }} />}
             </Wrap>
-          </View>
+          </Card>
         ))}
       </Section>
       {st && (
