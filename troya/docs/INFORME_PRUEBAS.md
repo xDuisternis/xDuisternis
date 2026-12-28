@@ -55,7 +55,7 @@ Emuladores con Android 12 y Android 15 de 64 bits, sin aceleración, instalando 
 | Importar un CSV de Hevy | Correcto |
 | Teclado: no tapa los campos ni los botones | Correcto |
 | Instalar una versión encima de otra | Conserva los datos |
-| Barra inferior: las cinco pestañas, con toques reales | Correcto en la 1.0.1 |
+| Barra inferior: las cinco pestañas, con toques reales | Correcto |
 | Empezar, continuar y descartar una sesión con toques reales | Correcto |
 | 600 toques y gestos al azar | Sin cierres en Android 12 y en Android 15 |
 
@@ -72,9 +72,23 @@ Emuladores con Android 12 y Android 15 de 64 bits, sin aceleración, instalando 
 
 Los pasos de otra app se simularon con una app auxiliar que escribe en Health Connect. Health Connect solo suma las apps que figuran entre sus fuentes de datos: si una no está, sus pasos no aparecen, y la pantalla lo avisa.
 
-La imagen del emulador no trae galería, gestor de archivos ni teclado, así que esas partes se probaron con una pequeña app auxiliar que hace de selector y de teclado.
+La imagen de Android 12 no trae galería, gestor de archivos ni teclado, así que en ella esas partes se probaron con una pequeña app auxiliar que hace de selector y de teclado.
 
-@@V12@@
+**Heavy y rediseño (1.2.0)**
+
+| Comprobado con toques reales en Android 15 | Resultado |
+|---|---|
+| Actualizar desde la 1.1.0 con un entrenamiento a medias | Conserva la sesión, la serie hecha y el descanso en marcha |
+| Completar una serie con un toque en su RIR | Correcto; el descanso arranca y no tapa la serie ni el botón |
+| Deshacer la última serie durante la sesión | Vuelve a estar pendiente y el descanso se cancela |
+| Teclear un peso | El teclado deja ver peso, repeticiones y *Listo* |
+| Matar la app con el descanso en marcha | Siguen la serie y la cuenta atrás |
+| Terminar: récord, series útiles y propuesta de carga | Correcto |
+| Activar el plan Heavy | 73 series por semana pasan a 42 |
+| Eliminar una medida y deshacerlo desde *Copias* | Vuelve |
+| Copias automáticas al abrir y al terminar de entrenar | Se crean solas |
+| Restaurar una copia automática | Devuelve el estado de esa hora, con la sesión a medias |
+| Exportar en CSV | Abre el menú de compartir; el emulador no tiene apps que lo reciban |
 
 **Fallo que llegó a la versión 1.0.0**
 
@@ -100,6 +114,8 @@ Tocar cualquier pestaña de la barra inferior cerraba la app. La barra usaba una
 - Al teclear más rápido que la pantalla, la serie siguiente podía quedarse con un peso a medio escribir. Ahora hay una prueba que lo reproduce.
 - Android recortaba la fecha de Inicio y la «g» de los números grandes.
 - Al cerrar el comparador, la lista de fotos dejaba de estar protegida frente a capturas.
+- Tocar la palabra «kg», justo bajo el número, no abría el teclado.
+- El lunes, con una sola sesión hecha, *Volumen* ya decía que la pierna se quedaba corta.
 
 ## Qué no se ha probado
 

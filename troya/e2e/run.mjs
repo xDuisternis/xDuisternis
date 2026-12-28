@@ -58,6 +58,8 @@ const cases = {
     await t.tap('Terminar'); await p.getByRole('radio', { name: 'Esfuerzo 8 de 10' }).click(); await t.tap('Guardar entrenamiento');
     await p.waitForURL(/sesion/); await t.see('Volumen'); await t.see('Press banca'); await t.shot('resumen');
     await t.go('/historial'); await t.see('Pecho y espalda A'); await p.reload(); await t.see('Pecho y espalda A');
+    // Con sesiones aún por hacer esta semana no se juzga el reparto entre torso y pierna.
+    const left7 = (new Date().getDay() + 6) % 7 < 4; await t.go('/volumen'); await t.see('Tren superior y pierna'); if (left7) await t.see('Aún te quedan sesiones esta semana.');
     // En la siguiente sesión aparece lo de hoy como referencia.
     await t.go(R); await t.tap('Comenzar entrenamiento'); await t.see(/Última vez, hoy/); await t.see(/61,5 kg × 7/);
   },
@@ -109,6 +111,8 @@ const cases = {
     });
     await t.see('Completar 71,25 kg'); await t.see(/^71,25 kg × 6–8/);
     await t.see(/^72,5 kg × 6–8/); // la principal, que tenía otro peso, no cambia
+    // Tocar la palabra «kg», justo bajo el número, también abre el teclado.
+    await p.locator('input[aria-label="peso"]').blur(); await p.getByText('kg', { exact: true }).first().click(); assert.equal(await p.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'peso');
     await p.evaluate(() => { const b = document.querySelector('[aria-label="Subir peso"]'); for (let i = 0; i < 3; i++) b.click(); });
     await t.see('Completar 78,75 kg'); await t.see(/^78,75 kg × 6–8/);
     // Y queda guardado así.

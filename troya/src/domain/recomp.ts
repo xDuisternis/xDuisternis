@@ -30,7 +30,7 @@ export interface RecompInput { weight: Level | null; waist: Level | null; /** Ca
 /** Lectura conjunta de peso, cintura y fuerza. Ninguna de las tres basta por separado. */
 export function recomposition({ weight, waist, strength, rate, losing }: RecompInput): Recomp {
   const w = weight?.perWeek ?? null, c = waist?.perWeek ?? null;
-  const evidence = [w == null ? null : `Peso ${signed(w, 2)} kg/sem`, c == null ? null : `cintura ${signed(c, 2)} cm/sem`, strength == null ? null : `fuerza ${signed(strength, 1)}\u00a0%`].filter(Boolean).join(' · ');
+  const evidence = [w == null ? null : `Peso ${signed(w, 2)} kg/sem`, c == null ? null : `cintura ${signed(c, 2)} cm/sem`, strength == null ? null : `fuerza ${signed(strength, 1)}\u00a0%`].filter(Boolean).join(' · ').replace(/^./, (x) => x.toUpperCase());
   const out = (state: RecompState, title: string, body: string): Recomp => ({ state, title, body, evidence });
   if (w == null && c == null) return out('no_data', 'Faltan mediciones', 'Con 4 pesajes en 10 días y 3 medidas de cintura en un mes puedo separar grasa de agua y de músculo.');
   const waistDown = c != null && c <= -0.1, waistUp = c != null && c >= 0.15, strong = strength == null || strength > -2.5;

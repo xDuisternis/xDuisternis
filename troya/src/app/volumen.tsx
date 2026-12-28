@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
+import { planBetween } from '../db/plan';
 import { listWorkouts, setFacts } from '../db/workouts';
 import { addDays, shortDate, weekStart } from '../domain/dates';
 import { num, plural } from '../domain/format';
@@ -19,7 +20,7 @@ const BALANCE = { even: 'Reparto equilibrado.', legs_short: 'La pierna se queda 
 /** Volumen útil, series que sobran, reparto y fatiga: por músculo, por sesión y en total. */
 export default function VolumeScreen() {
   const { today, settings: { heavy } } = useData(), u = useUnits(), [chosen, setSpan] = useState<Span | null>(null), [tot, setTot] = useState<Total>('mes');
-  const { data } = useQuery(async (d) => ({ facts: await setFacts(d), ws: new Map((await listWorkouts(d, { limit: 5000 })).map((w) => [w.id, w])) }));
+  const { data } = useQuery(async (d) => ({ facts: await setFacts(d), left: (await planBetween(d, today, addDays(weekStart(today), 6))).some((p) => p.kind === 'routine' && p.status === 'planned'), ws: new Map((await listWorkouts(d, { limit: 5000 })).map((w) => [w.id, w])) }));
   // El lunes la semana está vacía: se abre con la media, que ya dice algo.
   const span: Span = chosen ?? (data && !data.facts.some((f) => f.date >= weekStart(today)) ? 'month' : 'week');
   const v = useMemo(() => {
@@ -34,7 +35,7 @@ export default function VolumeScreen() {
   }, [data, heavy.on, span, today, tot]);
   if (!data || !v) return <Loading />;
   if (!data.facts.length) return <Screen title="Volumen y fatiga"><Empty text="Completa una sesión para ver cuántas de tus series cuentan de verdad." action="Entrenar" onPress={() => router.push('/entrenar')} /></Screen>;
-  const { t, rules, weeks, load, fatigue } = v, [lo, hi] = rules.week, b = balance(t.regions), per = (n: number) => num(n / weeks, weeks > 1 ? 1 : n % 1 ? 1 : 0);
+  const { t, rules, weeks, load, fatigue } = v, [lo, hi] = rules.week, b = balance(t.regions), early = span === 'week' && data.left, per = (n: number) => num(n / weeks, weeks > 1 ? 1 : n % 1 ? 1 : 0);
   const rows = ALL_MUSCLES.map((m) => ({ m, n: (load.get(m)?.effective ?? 0) / weeks, l: load.get(m) })).sort((x, y) => y.n - x.n), main = rows.filter((x) => TRACKED_MUSCLES.includes(x.m)), rest = rows.filter((x) => !TRACKED_MUSCLES.includes(x.m) && x.n >= 0.5), max = Math.max(hi * 1.25, ...rows.map((x) => x.n));
   const levels = normalizeLevels(Object.fromEntries(rows.map((x) => [x.m, x.n])));
   const status = (n: number) => (n > hi ? { t: 'De sobra', c: C.terracotta, I: IconUp } : n >= lo ? { t: 'En rango', c: C.patina, I: IconCheck } : span === 'week' ? { t: `Faltan ${num(Math.ceil(lo - n), 0)}`, c: C.muted, I: null } : { t: 'Corto', c: C.gold, I: IconDown });
@@ -56,7 +57,7 @@ export default function VolumeScreen() {
             <View style={{ flexDirection: 'row', gap: 2, height: 14 }}><View style={{ flex: Math.max(0.001, 1 - b.lower), backgroundColor: C.chartA, borderRadius: 4 }} /><View style={{ flex: Math.max(0.001, b.lower), backgroundColor: C.chartB, borderRadius: 4 }} /></View>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Key color={C.chartA} name="Superior" n={per(t.regions.upper)} pct={1 - b.lower} /><Key color={C.chartB} name="Pierna" n={per(t.regions.lower)} pct={b.lower} /></View>
           </View>
-          <T v="label" c={b.state === 'even' ? C.muted : C.text}>{BALANCE[b.state]}</T>
+          <T v="label" c={b.state === 'even' || early ? C.muted : C.text}>{early ? 'Aún te quedan sesiones esta semana. El reparto se valora al completarla.' : BALANCE[b.state]}</T>
         </Section>
       )}
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, TextInput, useWindowDimensions, View } from 'react-native';
 import type { WorkoutSet } from '../db/workouts';
 import { num, parseNum } from '../domain/format';
@@ -20,18 +20,18 @@ function Big({ label, value, onChange, step, decimals, unit, max }: { label: str
   const set = (n: number | null) => { own.current = n; onChange(n); };
   const bump = (d: number) => { tap(); const n = Math.min(max, Math.max(0, Math.round(((own.current ?? 0) + d) * 100) / 100)); setT(show(n)); set(n); };
   // Los pesos largos (102,5 o 172,25) se reducen lo justo para caber enteros también en pantallas estrechas.
-  const [room, setRoom] = useState(150), tight = useTight();
+  const [room, setRoom] = useState(150), tight = useTight(), field = useRef<ComponentRef<typeof TextInput>>(null);
   const ems = [...t].reduce((a, c) => a + (/\d/.test(c) ? 0.5 : 0.25), 0.1), size = Math.floor(Math.min(tight ? 38 : 52, room / ems / 1.1));
   const Btn = ({ d }: { d: number }) => <Pressable onPress={() => bump(d)} accessibilityRole="button" accessibilityLabel={`${d > 0 ? 'Subir' : 'Bajar'} ${label}`} style={({ pressed }) => ({ width: SIDE, height: tight ? 50 : 64, alignItems: 'center', justifyContent: 'center', borderRadius: R.md, backgroundColor: pressed ? C.bronze : C.line })}>{d > 0 ? <IconPlus size={26} color={C.text} strokeWidth={2.4} /> : <IconMinus size={26} color={C.text} strokeWidth={2.4} />}</Pressable>;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.xs }}>
       <Btn d={-step} />
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <TextInput accessibilityLabel={label} value={t} placeholder="—" placeholderTextColor={C.faint} keyboardType="decimal-pad" selectTextOnFocus selectionColor={C.bronze} maxFontSizeMultiplier={1} onLayout={(e) => setRoom(e.nativeEvent.layout.width)}
+      <Pressable accessible={false} onPress={() => field.current?.focus()} style={{ flex: 1, minWidth: 0 }}>
+        <TextInput ref={field} accessibilityLabel={label} value={t} placeholder="—" placeholderTextColor={C.faint} keyboardType="decimal-pad" selectTextOnFocus selectionColor={C.bronze} maxFontSizeMultiplier={1} onLayout={(e) => setRoom(e.nativeEvent.layout.width)}
           onChangeText={(s) => { const c = s.replace(decimals ? /[^\d.,]/g : /\D/g, '').slice(0, 6); setT(c); const n = parseNum(c); set(n == null ? null : Math.min(max, n)); }}
           style={{ height: tight ? 40 : 56, padding: 0, textAlign: 'center', color: C.text, fontFamily: F.display, fontSize: size, fontVariant: ['tabular-nums'] }} />
         <T v="small" center style={{ marginTop: tight ? -7 : -4 }}>{unit}</T>
-      </View>
+      </Pressable>
       <Btn d={step} />
     </View>
   );
