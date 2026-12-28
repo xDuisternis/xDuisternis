@@ -9,6 +9,7 @@ import { SET_KIND_LABEL, type Exercise, type Machine, type PlanSet, type SetKind
 import { ExercisePicker } from '../../features/ExercisePicker';
 import { useStart } from '../../features/HeroSession';
 import { musclesText } from '../../features/ExerciseGuide';
+import { useUndo } from '../../features/Undo';
 import { useData, useQuery, useUnits } from '../../hooks/data';
 import { IconDown, IconEdit, IconPlay, IconPlus, IconSwap, IconTrash, IconUp } from '../../ui/icons';
 import { Button, Chip, Field, IconBtn, Loading, NumField, Screen, Section, Sheet, Stepper, T, useDialog, Wrap } from '../../ui/kit';
@@ -16,7 +17,7 @@ import { PoseThumb } from '../../ui/PoseView';
 import { C, R, S } from '../../ui/theme';
 
 export default function RoutineScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>(), { db, bump } = useData(), u = useUnits(), { confirm } = useDialog(), { start, busy } = useStart();
+  const { id } = useLocalSearchParams<{ id: string }>(), { db, bump } = useData(), u = useUnits(), { confirm } = useDialog(), { start, busy } = useStart(), { offer } = useUndo();
   const { data } = useQuery(async (d) => ({ r: await getRoutine(d, id), exs: await exerciseMap(d), machines: await listMachines(d) }), [id]);
   const [pick, setPick] = useState<'add' | string | null>(null), [ed, setEd] = useState<string | null>(null), [name, setName] = useState<string | null>(null);
   if (!data) return <Loading />;
@@ -38,12 +39,12 @@ export default function RoutineScreen() {
         <Button kind="secondary" icon={IconPlus} title="Añadir ejercicio" onPress={() => setPick('add')} />
       </View>
       {cur && <EditExercise key={cur.id} re={cur} ex={exs.get(cur.exerciseId)!} machines={machines.filter((m) => m.exerciseId === cur.exerciseId)} onClose={() => setEd(null)}
-        onSwap={() => { setEd(null); setPick(cur.id); }} onRemove={async () => { setEd(null); if (await confirm({ title: `Quitar ${exs.get(cur.exerciseId)!.name}`, body: 'Solo se quita de la rutina. Su historial se conserva.', ok: 'Quitar ejercicio', danger: true })) { await removeRoutineExercise(db, cur.id); bump(); } }}
+        onSwap={() => { setEd(null); setPick(cur.id); }} onRemove={async () => { setEd(null); if (await confirm({ title: `Quitar ${exs.get(cur.exerciseId)!.name}`, body: 'Solo se quita de la rutina. Su historial se conserva.', ok: 'Quitar ejercicio', danger: true })) { await removeRoutineExercise(db, cur.id); bump(); offer('Ejercicio quitado'); } }}
         onSave={async (p, sets, machine) => { const machineId = machine.name ? await ensureMachine(db, cur.exerciseId, machine.name) : machine.id; await updateRoutineExercise(db, cur.id, { ...p, machineId }); await saveRoutineSets(db, cur.id, sets); setEd(null); bump(); }} />}
       <Sheet open={name != null} onClose={() => setName(null)} title="Nombre de la rutina"><Field label="Nombre" value={name ?? ''} onChangeText={setName} maxLength={50} /><Button title="Guardar nombre" disabled={!name?.trim()} onPress={async () => { await renameRoutine(db, r.id, name!); setName(null); bump(); }} /></Sheet>
       <ExercisePicker open={!!pick} title={pick === 'add' ? 'Añadir ejercicio' : 'Cambiar por…'} prefer={pick && pick !== 'add' ? exs.get(r.exercises.find((e) => e.id === pick)?.exerciseId ?? '')?.primary : undefined} onClose={() => setPick(null)} onPick={async (x) => {
         const p = pick; setPick(null);
-        if (p === 'add') { const s: PlanSet = { kind: 'normal', repMin: 8, repMax: 12, weight: null, rirMin: x.rirMin, rirMax: x.rirMax }; setEd(await addRoutineExercise(db, r.id, x.id, x.restSeconds, [s, s, s])); } else if (p) await replaceRoutineExercise(db, p, x.id);
+        if (p === 'add') { const s: PlanSet = { kind: 'normal', repMin: 8, repMax: 12, weight: null, rirMin: x.rirMin, rirMax: x.rirMax }; setEd(await addRoutineExercise(db, r.id, x.id, x.restSeconds, [s, s, s])); } else if (p) { await replaceRoutineExercise(db, p, x.id); offer('Ejercicio cambiado'); }
         bump();
       }} />
     </Screen>

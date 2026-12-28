@@ -7,6 +7,7 @@ import { addDays, longDate, relativeDay, shortDate, DAY_SHORT, weekday } from '.
 import { num, plural } from '../../domain/format';
 import { MEALS, portion, remaining, sumMacros, type MealId } from '../../domain/nutrition';
 import { EnergyCard } from '../../features/EnergyCard';
+import { useUndo } from '../../features/Undo';
 import { useData, useQuery } from '../../hooks/data';
 import { BarChart } from '../../ui/charts';
 import { IconBack, IconCopy, IconNext, IconPlus, IconSettings, IconTrash } from '../../ui/icons';
@@ -14,7 +15,7 @@ import { Bar, Button, Card, IconBtn, NumField, Screen, Section, Segmented, Sheet
 import { C, S } from '../../ui/theme';
 
 export default function Nutrition() {
-  const { db, today, settings, bump } = useData(), { toast } = useDialog();
+  const { db, today, settings, bump } = useData(), { toast } = useDialog(), { offer } = useUndo();
   const [date, setDate] = useState(today), [ed, setEd] = useState<MealEntry | null>(null), [m, setM] = useState<'kcal' | 'protein'>('kcal'), [days, setDays] = useState<'7' | '30'>('7');
   const { data } = useQuery(async (d) => ({ es: await entriesOf(d, date), yest: await entriesOf(d, addDays(date, -1)), hist: await dayTotals(d, addDays(today, -29), today), en: await energyOn(d, date, settings) }), [date, today, settings.energy.eatBack]);
   // El extra por ejercicio, si está activado, va a los carbohidratos.
@@ -52,7 +53,7 @@ export default function Nutrition() {
         <Card><BarChart label={m === 'kcal' ? 'Calorías por día' : 'Proteína por día'} data={bars} unit={m === 'kcal' ? 'kcal' : 'g'} color={m === 'kcal' ? C.chartA : C.chartB} reference={{ value: settings.targets[m], label: 'Objetivo' }} /></Card>
         <T v="small">{logged.length ? `Media de los ${plural(logged.length, 'día registrado', 'días registrados')}: ${num(logged.reduce((a, b) => a + b.value, 0) / logged.length, 0)} ${m === 'kcal' ? 'kcal' : 'g'}. Los días sin registro no cuentan.` : 'Registra comidas para ver tu media.'}</T>
       </Section>
-      {ed && <EditEntry key={ed.id} e={ed} onClose={() => setEd(null)} onDelete={async () => { await deleteEntry(db, ed.id); setEd(null); bump(); }} onSave={async (x) => { await saveEntry(db, x); setEd(null); bump(); }} />}
+      {ed && <EditEntry key={ed.id} e={ed} onClose={() => setEd(null)} onDelete={async () => { await deleteEntry(db, ed.id); setEd(null); bump(); offer('Comida eliminada'); }} onSave={async (x) => { await saveEntry(db, x); setEd(null); bump(); }} />}
     </Screen>
   );
 }

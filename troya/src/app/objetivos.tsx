@@ -7,6 +7,7 @@ import { num } from '../domain/format';
 import { goalProgress } from '../domain/goals';
 import { BODY_METRICS, type BodyMetric, type Goal } from '../domain/types';
 import { pickImage } from '../features/Photos';
+import { useUndo } from '../features/Undo';
 import { useData, useQuery, useUnits } from '../hooks/data';
 import { photoUri, removePhoto, storePhoto } from '../services/files';
 import { BodyMap } from '../ui/BodyMap';
@@ -18,7 +19,7 @@ const TRAITS = ['Hombros redondeados', 'Espalda en V', 'Pecho desarrollado', 'Br
 export default function Goals() {
   const { db, today, settings, setSetting, bump } = useData(), u = useUnits(), { confirm, toast } = useDialog(), { data } = useQuery(async (d) => ({ goals: await listGoals(d), ms: (await allMetrics(d)).reverse() })), [ed, setEd] = useState<Partial<Goal> | null>(null);
   const f = (m: BodyMetric, v: number) => (m === 'peso' ? u.kg(v, 1) : u.cm(v));
-  const act = async (p: Promise<unknown>) => { await p; bump(); };
+  const { offer } = useUndo(), act = async (p: Promise<unknown>, text?: string) => { await p; bump(); if (text) offer(text); };
   return (
     <Screen title="Objetivos" right={<Button small kind="ghost" icon={IconPlus} title="Añadir" onPress={() => setEd({ metric: 'peso' })} />}>
       <View style={{ gap: S.md }}>
@@ -30,10 +31,10 @@ export default function Goals() {
               {track && <><Bar ratio={p.ratio} color={p.reached ? C.patina : C.bronze} /><T v="label">{num(p.ratio * 100, 0)} % · {p.reached ? 'alcanzado' : p.almost ? 'lo rozas: confírmalo con otra medición' : `quedan ${f(g.metric, p.left)}`}{p.left > 0 && p.etaDate ? ` · a tu ritmo actual, hacia el ${shortDate(p.etaDate)}` : p.left > 0 && p.planWeeks ? ` · entre ${p.planWeeks[0]} y ${p.planWeeks[1]} semanas al ritmo previsto` : ''}</T></>}
               {g.note ? <T v="small">{g.note}</T> : null}
               <Wrap>
-                {track && p.reached && <Chip on label={on ? 'Confirmar y pasar al siguiente' : 'Confirmar objetivo'} onPress={() => act(achieveGoal(db, g.id, today))} />}
-                {!on && <Chip label="Activar" onPress={() => act(activateGoal(db, g.id))} />}
+                {track && p.reached && <Chip on label={on ? 'Confirmar y pasar al siguiente' : 'Confirmar objetivo'} onPress={() => act(achieveGoal(db, g.id, today), 'Objetivo cumplido')} />}
+                {!on && <Chip label="Activar" onPress={() => act(activateGoal(db, g.id), 'Objetivo activado')} />}
                 <Chip label="Editar" onPress={() => setEd(g)} />
-                {!on && <Chip label="Eliminar" onPress={async () => { if (await confirm({ title: `Eliminar «${g.title}»`, ok: 'Eliminar objetivo', danger: true })) await act(deleteGoal(db, g.id)); }} />}
+                {!on && <Chip label="Eliminar" onPress={async () => { if (await confirm({ title: `Eliminar «${g.title}»`, ok: 'Eliminar objetivo', danger: true })) await act(deleteGoal(db, g.id), 'Objetivo eliminado'); }} />}
               </Wrap>
             </Card>);
         })}

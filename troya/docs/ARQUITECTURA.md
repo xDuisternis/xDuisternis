@@ -65,7 +65,7 @@ Peso (media de 7 días), cintura (media de las dos últimas medidas) y fuerza (1
 
 ## Cálculos
 
-- **1RM estimado:** solo con series de hasta 12 repeticiones. Es una estimación y se etiqueta así.
+- **1RM estimado:** hasta 12 repeticiones, media de Epley y Brzycki; de 13 a 30, la curva de Wathan, más imprecisa y útil solo para ver la tendencia de los aislamientos. Se etiqueta siempre como estimación.
 - **Récords:** peso máximo, 1RM estimado y repeticiones con un peso, por ejercicio y equipo. Se detectan al completar la serie.
 - **Ejercicios con el propio peso:** se suma el peso corporal de ese día al lastre.
 - **Volumen, series, repeticiones, peso máximo y 1RM** se muestran por separado: más volumen no se presenta como mejora de fuerza.

@@ -2,13 +2,14 @@ import { View } from 'react-native';
 import { decideAdvice, type StoredAdvice } from '../db/workouts';
 import { SET_KIND_LABEL } from '../domain/types';
 import { useData, useUnits } from '../hooks/data';
+import { useUndo } from './Undo';
 import { IconCheck, IconDown, IconUp } from '../ui/icons';
 import { Button, T } from '../ui/kit';
 import { C, S } from '../ui/theme';
 
 /** Propuestas del motor de progresión: nada cambia en la rutina hasta que se aceptan. */
 export function AdviceList({ items }: { items: StoredAdvice[] }) {
-  const { db, bump } = useData(), u = useUnits();
+  const { db, bump } = useData(), u = useUnits(), { offer } = useUndo();
   return (
     <View style={{ gap: S.lg }}>
       {items.map((a) => {
@@ -21,8 +22,8 @@ export function AdviceList({ items }: { items: StoredAdvice[] }) {
             </View>
             <T v="small">{a.reason}</T>
             {change && a.status === 'pending' && <View style={{ flexDirection: 'row', gap: S.sm }}>
-              <Button small title="Aceptar" icon={IconCheck} style={{ flex: 1 }} onPress={async () => { await decideAdvice(db, a.id, true); bump(); }} />
-              <Button small kind="secondary" title="Rechazar" style={{ flex: 1 }} onPress={async () => { await decideAdvice(db, a.id, false); bump(); }} />
+              <Button small title="Aceptar" icon={IconCheck} style={{ flex: 1 }} onPress={async () => { await decideAdvice(db, a.id, true); bump(); offer(`${u.kg(a.to!)} en tu rutina`); }} />
+              <Button small kind="secondary" title="Rechazar" style={{ flex: 1 }} onPress={async () => { await decideAdvice(db, a.id, false); bump(); offer('Propuesta rechazada'); }} />
             </View>}
             {change && a.status === 'accepted' && <T v="label" c={C.patina}>Aplicado a la rutina</T>}
             {a.status === 'rejected' && <T v="label">Rechazado: el plan no cambia</T>}

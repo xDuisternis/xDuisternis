@@ -1,17 +1,17 @@
 # Informe de pruebas
 
-Versión 1.1.0 · 23 de diciembre de 2026
+Versión 1.2.0 · 28 de diciembre de 2026
 
 ## Resumen
 
 | Prueba | Resultado |
 |---|---|
 | Tipos (`npm run typecheck`) | Sin errores |
-| Lógica, base de datos y servicios (`npm test`) | 88 de 88 |
+| Lógica, base de datos y servicios (`npm test`) | 141 de 141 |
 | Servidor de IA (`cd backend && npm test`) | 4 de 4 |
-| Recorridos completos en navegador (`npm run e2e`) | 14 de 14 |
-| Pulsar los botones de 30 pantallas y de sus paneles | Más de 1.200 pulsaciones sin errores |
-| Pantallas a 320 × 568 | 28 sin desbordes ni textos cortados |
+| Recorridos completos en navegador (`npm run e2e`) | 17 de 17 |
+| Pulsar los botones de 33 pantallas y de sus paneles | 1.319 pulsaciones sin errores |
+| Pantallas a 320 × 568 | 31 sin desbordes ni textos cortados |
 | Compilación, firma y alineación a 16 KB del APK | Correctas |
 | Android | Probado en emulador con Android 12 y 15; falta un teléfono físico |
 
@@ -21,11 +21,19 @@ Todas las pruebas usan datos ficticios.
 
 **Progresión.** Los casos de la especificación (12/12/12 con RIR 2 sube; 12/9/8 mantiene; 7/6/5 propone bajar), serie principal separada de las descargas, fallo, técnica, molestias, fatiga, estancamiento, vuelta tras un parón, saltos grandes en cargas pequeñas y ejercicios con peso por determinar.
 
+**Plan Heavy y descarga.** Una principal y como mucho una back-off, el hack squat conserva RIR 2, nunca se piden todas las series al fallo, activar y volver atrás conserva lo ganado, y la descarga no toca la rutina ni cuenta para récords.
+
+**Volumen, fatiga y recomposición.** Qué serie cuenta y cuál es de relleno, media serie para los músculos que ayudan, reparto superior/pierna, y las combinaciones de peso, cintura y fuerza que la báscula confunde.
+
+**Deshacer.** Cada cambio importante vuelve exactamente a como estaba, incluidas las filas borradas en cascada. Dos escrituras simultáneas no se pisan.
+
+**Exportar e importar.** CSV y JSON de ida y vuelta idénticos, CSV retocado en Excel, y una copia de la 1.1.0 restaurada en la 1.2.0.
+
 **Que no se pierda nada.** Una sesión a medias sobrevive al cierre de la app. Las migraciones hacen copia previa, conservan los datos y se deshacen enteras si fallan. Exportar, borrar y restaurar devuelve exactamente lo mismo, y una copia dañada no toca lo que hay.
 
 **Que no se duplique nada.** Pulsar dos veces *Comenzar* o *Terminar*, importar dos veces el mismo CSV de Hevy y recibir la misma sesión por API y por CSV.
 
-**Recorridos en navegador.** Entrenamiento completo con temporizador y recarga a mitad, tecleo y toques más rápidos que la pantalla, importación de Hevy, nutrición, peso, cintura y unidades, rutinas, copia, restauración y borrado, fotos y comparador, y El Entrenador. Además se bloquea y anota cualquier petición a internet: no hubo ninguna.
+**Recorridos en navegador.** Entrenamiento completo con temporizador y recarga a mitad, serie completada en un toque, corrección, desmarcado y deshacer en plena sesión, plan Heavy y descarga, exportar, borrar e importar CSV, tecleo y toques más rápidos que la pantalla, importación de Hevy, nutrición, peso, cintura y unidades, rutinas, copia, restauración y borrado, fotos y comparador, y El Entrenador. Además se bloquea y anota cualquier petición a internet: no hubo ninguna.
 
 **Todos los botones.** Una prueba aparte abre cada pantalla, pulsa cada botón y los que aparecen después, y falla ante cualquier excepción. En las listas largas pulsa una muestra. Tarda varios minutos.
 
@@ -66,9 +74,25 @@ Los pasos de otra app se simularon con una app auxiliar que escribe en Health Co
 
 La imagen del emulador no trae galería, gestor de archivos ni teclado, así que esas partes se probaron con una pequeña app auxiliar que hace de selector y de teclado.
 
+@@V12@@
+
 **Fallo que llegó a la versión 1.0.0**
 
 Tocar cualquier pestaña de la barra inferior cerraba la app. La barra usaba una función de navegación que esta versión de Expo Router ya no entrega, y una conversión de tipos lo ocultaba al compilador. No se detectó porque las pruebas abrían las pantallas por su dirección en lugar de tocar la barra. Ahora la barra usa el tipo de la propia librería, así que un cambio así no compilaría, y hay una prueba que falla con la versión anterior.
+
+**Fallos de la 1.1.0 corregidos en la 1.2.0**
+
+- Cambiar de ejercicio a mitad de sesión atribuía las series hechas al ejercicio nuevo.
+- Una serie guardada mientras otra operación fallaba podía perderse.
+- No se podía deshacer nada, ni desmarcar una serie, ni corregir una sesión cerrada.
+- El CSV que exportaba TROYA no se podía volver a importar.
+- La fatiga mezclaba el día pesado y el ligero de un mismo ejercicio y avisaba sin motivo.
+- Más repeticiones con menos peso aparecían como récord aunque ya se hubieran hecho con más.
+- Una serie pesada de 4 repeticiones no contaba como efectiva y una muy fácil de 12, sí.
+- En dominadas y fondos no se sumaba el peso del cuerpo.
+- La semana con menos peso no devolvía las cargas anteriores.
+- Una meta de peso podía darse por cumplida con un solo pesaje bajo.
+- El descanso de las series descendentes estaba invertido.
 
 **Fallos encontrados aquí y corregidos**
 

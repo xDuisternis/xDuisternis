@@ -8,6 +8,7 @@ import { streakWeeks, weekStatus, type PlanDay } from '../domain/adherence';
 import { addDays, DAY_SHORT, dayName, longDate, MONTHS, shortDate, weekDates, weekStart } from '../domain/dates';
 import { plural } from '../domain/format';
 import { useStart } from '../features/HeroSession';
+import { useUndo } from '../features/Undo';
 import { useData, useQuery } from '../hooks/data';
 import { IconBack, IconNext, IconPlay, IconPlus } from '../ui/icons';
 import { Button, Chip, Group, IconBtn, Note, Row, Screen, Section, Sheet, T, useDialog, Wrap } from '../ui/kit';
@@ -15,7 +16,7 @@ import { C, S } from '../ui/theme';
 
 const monthOf = (d: string, n: number) => { const [y, m] = d.split('-').map(Number), t = y * 12 + m - 1 + n; return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, '0')}-01`; };
 export default function CalendarScreen() {
-  const { db, today, settings, bump } = useData(), { start } = useStart(), { toast } = useDialog();
+  const { db, today, settings, bump } = useData(), { start } = useStart(), { toast } = useDialog(), { offer } = useUndo();
   const [month, setMonth] = useState(today.slice(0, 8) + '01'), [sel, setSel] = useState(today), [move, setMove] = useState<PlanDay | null>(null), [add, setAdd] = useState(false);
   const first = weekStart(month), lastDay = addDays(monthOf(month, 1), -1), days: string[] = [];
   for (let d = first; d <= lastDay || days.length % 7; d = addDays(d, 1)) days.push(d);
@@ -54,7 +55,7 @@ export default function CalendarScreen() {
               {p.kind === 'routine' && p.status === 'planned' && <Chip label="Marcar descanso" onPress={() => act(p.date < today ? setPlanStatus(db, p.id, 'skipped') : setRestDay(db, p.id), 'Día marcado como descanso')} />}
               {p.status === 'skipped' && <Chip label="Recuperar" onPress={() => act(setPlanStatus(db, p.id, 'planned'))} />}
               {(p.kind === 'cardio' || p.kind === 'light') && p.date <= today && <Chip label={p.status === 'done' ? 'Desmarcar' : 'Marcar hecho'} on={p.status === 'done'} onPress={() => act(completeActivity(db, p.id, p.status !== 'done'))} />}
-              {p.origin === 'extra' && p.status !== 'done' && <Chip label="Quitar" onPress={() => act(deletePlanDay(db, p.id))} />}
+              {p.origin === 'extra' && p.status !== 'done' && <Chip label="Quitar" onPress={async () => { await act(deletePlanDay(db, p.id)); offer('Día quitado'); }} />}
             </Wrap>
           </View>
         ))}

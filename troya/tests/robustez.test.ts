@@ -152,6 +152,7 @@ describe('exportar e importar', () => {
     const other = await freshDb(); await other.run('DELETE FROM workouts'); expect(await previewTroyaWorkouts(other, p.workouts)).toMatchObject({ total: 3, fresh: 3, newExercises: [] });
     expect(await importTroyaWorkouts(other, p.workouts)).toEqual({ imported: 3, skipped: 0 }); expect(await importTroyaWorkouts(other, p.workouts)).toEqual({ imported: 0, skipped: 3 });
     const strip = (f: Awaited<ReturnType<typeof setFacts>>) => f.map(({ workoutId: _, slot: __, ...x }) => x); expect(strip(await setFacts(other))).toEqual(strip(await setFacts(db)));
+    expect((await other.all<{ r: string }>('SELECT DISTINCT routine_id AS r FROM workouts WHERE routine_id IS NOT NULL ORDER BY 1')).map((x) => x.r)).toEqual([A, LEGS]);
     await undoLast(other); expect(await listWorkouts(other)).toHaveLength(0);
   });
   test('CSV retocado en Excel: punto y coma, coma decimal y fecha española', () => {
@@ -167,6 +168,12 @@ describe('exportar e importar', () => {
   test('JSON con descargas: ida y vuelta, y la copia de otra base no deja pasos por deshacer', async () => {
     const db = await lived(); await startDeload(db, '2026-01-12', 'x'); const data = JSON.parse(JSON.stringify(await exportData(db))); await wipeData(db); expect(await undoSteps(db)).toHaveLength(0);
     await restoreData(db, data); expect((await exportData(db)).tables).toEqual(data.tables);
+  });
+  test('una copia hecha con la 1.1.0 se restaura en la 1.2.0', async () => {
+    const db = await lived(), old = JSON.parse(JSON.stringify(await exportData(db))) as Awaited<ReturnType<typeof exportData>>;
+    old.schema = 2; delete old.tables.deloads; for (const w of old.tables.workouts) delete w.deload; old.tables.settings = old.tables.settings.filter((x) => x.id !== 'heavy' && x.id !== 'autoBackup');
+    const other = await freshDb(); await restoreData(other, old); const f = await setFacts(other); expect(f).toEqual(await setFacts(db)); expect(f.every((x) => !x.deload)).toBe(true);
+    expect((await loadSettings(other)).heavy).toMatchObject({ on: false, deloadWeeks: 6 }); await startDeload(other, '2026-01-12', 'x'); expect(await activeDeload(other, '2026-01-13')).not.toBeNull();
   });
   test('una copia manipulada se rechaza con un motivo', async () => {
     const db = await lived(), good = await exportData(db), bad = (f: (b: typeof good) => void) => { const b = JSON.parse(JSON.stringify(good)) as typeof good; f(b); return b; };
