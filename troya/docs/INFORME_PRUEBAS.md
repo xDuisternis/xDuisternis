@@ -1,16 +1,16 @@
 # Informe de pruebas
 
-Versión 1.2.0 · 28 de diciembre de 2026
+Versión 1.3.0 · 29 de diciembre de 2026
 
 ## Resumen
 
 | Prueba | Resultado |
 |---|---|
 | Tipos (`npm run typecheck`) | Sin errores |
-| Lógica, base de datos y servicios (`npm test`) | 141 de 141 |
+| Lógica, base de datos y servicios (`npm test`) | 150 de 150 |
 | Servidor de IA (`cd backend && npm test`) | 4 de 4 |
 | Recorridos completos en navegador (`npm run e2e`) | 17 de 17 |
-| Pulsar los botones de 33 pantallas y de sus paneles | 1.351 pulsaciones sin errores |
+| Pulsar los botones de 33 pantallas y de sus paneles | 1.317 pulsaciones sin errores |
 | Pantallas a 320 × 568 | 31 sin desbordes ni textos cortados |
 | Compilación, firma y alineación a 16 KB del APK | Correctas |
 | Android | Probado en emulador con Android 12 y 15; falta un teléfono físico |
@@ -26,6 +26,8 @@ Todas las pruebas usan datos ficticios.
 **Volumen, fatiga y recomposición.** Qué serie cuenta y cuál es de relleno, media serie para los músculos que ayudan, reparto superior/pierna, y las combinaciones de peso, cintura y fuerza que la báscula confunde.
 
 **Deshacer.** Cada cambio importante vuelve exactamente a como estaba, incluidas las filas borradas en cascada. Dos escrituras simultáneas no se pisan.
+
+**Recuperación y discos.** La recuperación estimada baja al entrenar y vuelve con los días, los músculos que ayudan se cansan menos y el calentamiento no cuenta. Los discos por lado suman el peso exacto o avisan de lo que falta.
 
 **Exportar e importar.** CSV y JSON de ida y vuelta idénticos, CSV retocado en Excel, y una copia de la 1.1.0 restaurada en la 1.2.0.
 

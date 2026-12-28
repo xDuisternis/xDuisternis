@@ -11,10 +11,10 @@ import { box, T, Touch } from '../ui/kit';
 import { setTabsExtra } from '../ui/tabsRoom';
 import { C } from '../ui/theme';
 
-/** Punto que late mientras hay una sesión en marcha. */
+/** Punto que late unas pocas veces al aparecer y se queda quieto: un latido sin fin gastaría batería durante todo el entrenamiento. */
 export function Pulse({ color = C.ember, size = 9 }: { color?: string; size?: number }) {
   const v = useSharedValue(0), still = useReducedMotion();
-  useEffect(() => { if (still) return; v.value = withRepeat(withTiming(1, { duration: 1300 }), -1); return () => cancelAnimation(v); }, [still, v]);
+  useEffect(() => { if (still) return; v.value = withRepeat(withTiming(1, { duration: 1300 }), 4); return () => cancelAnimation(v); }, [still, v]);
   const a = useAnimatedStyle(() => ({ opacity: 0.55 * (1 - v.value), transform: [{ scale: 1 + v.value * 1.5 }] }));
   return <View style={{ width: size, height: size }}><Animated.View style={[{ position: 'absolute', width: size, height: size, borderRadius: size, backgroundColor: color }, a]} /><View style={{ width: size, height: size, borderRadius: size, backgroundColor: color }} /></View>;
 }
