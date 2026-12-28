@@ -18,8 +18,10 @@ type Total = 'mes' | 'ano' | 'todo';
 const BALANCE = { even: 'Reparto equilibrado.', legs_short: 'La pierna se queda corta: debería llevarse al menos un tercio.', upper_short: 'El tren superior se queda corto.', none: '' };
 /** Volumen útil, series que sobran, reparto y fatiga: por músculo, por sesión y en total. */
 export default function VolumeScreen() {
-  const { today, settings: { heavy } } = useData(), u = useUnits(), [span, setSpan] = useState<Span>('week'), [tot, setTot] = useState<Total>('mes');
+  const { today, settings: { heavy } } = useData(), u = useUnits(), [chosen, setSpan] = useState<Span | null>(null), [tot, setTot] = useState<Total>('mes');
   const { data } = useQuery(async (d) => ({ facts: await setFacts(d), ws: new Map((await listWorkouts(d, { limit: 5000 })).map((w) => [w.id, w])) }));
+  // El lunes la semana está vacía: se abre con la media, que ya dice algo.
+  const span: Span = chosen ?? (data && !data.facts.some((f) => f.date >= weekStart(today)) ? 'month' : 'week');
   const v = useMemo(() => {
     if (!data) return null;
     const rules = volumeRules(heavy.on), monday = weekStart(today), from = span === 'week' ? monday : addDays(monday, -28), to = span === 'week' ? today : addDays(monday, -1);
@@ -33,7 +35,7 @@ export default function VolumeScreen() {
   if (!data || !v) return <Loading />;
   if (!data.facts.length) return <Screen title="Volumen y fatiga"><Empty text="Completa una sesión para ver cuántas de tus series cuentan de verdad." action="Entrenar" onPress={() => router.push('/entrenar')} /></Screen>;
   const { t, rules, weeks, load, fatigue } = v, [lo, hi] = rules.week, b = balance(t.regions), per = (n: number) => num(n / weeks, weeks > 1 ? 1 : n % 1 ? 1 : 0);
-  const rows = ALL_MUSCLES.map((m) => ({ m, n: (load.get(m)?.effective ?? 0) / weeks, l: load.get(m) })).filter((x) => x.n > 0 || TRACKED_MUSCLES.includes(x.m)).sort((x, y) => y.n - x.n), max = Math.max(hi * 1.25, ...rows.map((x) => x.n));
+  const rows = ALL_MUSCLES.map((m) => ({ m, n: (load.get(m)?.effective ?? 0) / weeks, l: load.get(m) })).sort((x, y) => y.n - x.n), main = rows.filter((x) => TRACKED_MUSCLES.includes(x.m)), rest = rows.filter((x) => !TRACKED_MUSCLES.includes(x.m) && x.n >= 0.5), max = Math.max(hi * 1.25, ...rows.map((x) => x.n));
   const levels = normalizeLevels(Object.fromEntries(rows.map((x) => [x.m, x.n])));
   const status = (n: number) => (n > hi ? { t: 'De sobra', c: C.terracotta, I: IconUp } : n >= lo ? { t: 'En rango', c: C.patina, I: IconCheck } : span === 'week' ? { t: `Faltan ${num(Math.ceil(lo - n), 0)}`, c: C.muted, I: null } : { t: 'Corto', c: C.gold, I: IconDown });
   const f = !fatigue ? null : { high: { t: 'Más dura de lo habitual', b: 'No añadas series y cuida el descanso los próximos días.', c: C.terracotta }, normal: { t: 'En tu línea habitual', b: 'Puedes seguir con el plan.', c: C.patina }, low: { t: 'Más suave de lo habitual', b: 'Tienes margen de recuperación.', c: C.steel } }[fatigue.state];
@@ -43,7 +45,7 @@ export default function VolumeScreen() {
         <Segmented value={span} onChange={setSpan} options={[{ id: 'week', label: 'Esta semana' }, { id: 'month', label: 'Media de 4 semanas' }]} />
         <View>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: S.sm }}><T v="load">{per(t.useful)}</T><T v="heading" c={C.muted}>series útiles de {per(t.sets)}</T></View>
-          {t.junkTotal > 0 ? <View style={{ flexDirection: 'row', gap: S.sm }}><View style={{ paddingTop: 2 }}><IconAlert size={16} color={C.terracotta} /></View><T v="label" c={C.text} style={{ flex: 1 }}>{plural(t.junkTotal, 'serie sobra', 'series sobran')}: {(Object.keys(t.junk) as Junk[]).filter((k) => t.junk[k]).map((k) => `${t.junk[k]} por ${JUNK_LABEL[k]}`).join(', ')}.</T></View> : t.sets > 0 ? <T v="label">Ninguna serie de relleno.</T> : <T v="label">Todavía no has entrenado en este periodo.</T>}
+          {t.junkTotal > 0 ? <View style={{ flexDirection: 'row', gap: S.sm }}><View style={{ paddingTop: 2 }}><IconAlert size={16} color={C.terracotta} /></View><T v="label" c={C.text} style={{ flex: 1 }}>{plural(t.junkTotal, 'serie sobra', 'series sobran')}: {(Object.keys(t.junk) as Junk[]).filter((k) => t.junk[k]).map((k) => `${t.junk[k]} por ${JUNK_LABEL[k]}`).join(', ')}{weeks > 1 ? `, en ${weeks} semanas` : ''}.</T></View> : t.sets > 0 ? <T v="label">Ninguna serie de relleno.</T> : <T v="label">Todavía no has entrenado en este periodo.</T>}
           {t.noRir > 0 && <T v="small">{plural(t.noRir, 'serie', 'series')} sin RIR: se dan por buenas, pero no puedo valorar su intensidad.</T>}
         </View>
       </View>
@@ -61,7 +63,7 @@ export default function VolumeScreen() {
       <Section title="Por grupo muscular">
         <T v="small">La franja clara marca la referencia{heavy.on ? ' con el plan Heavy' : ''}: de {lo} a {hi} series útiles por semana. Las series en las que un músculo ayuda valen media.</T>
         <View style={{ flexDirection: 'row', justifyContent: 'center' }}><BodyMap levels={levels} side="front" height={190} /><BodyMap levels={levels} side="back" height={190} /></View>
-        {rows.map(({ m, n, l }) => { const s = status(n); return (
+        {main.map(({ m, n, l }) => { const s = status(n); return (
           <View key={m} style={{ gap: 5 }} accessible accessibilityLabel={`${MUSCLE_LABEL[m]}: ${num(n, 1)} series útiles. ${s.t}`}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm }}><T v="strong" style={{ flex: 1 }}>{MUSCLE_LABEL[m]}</T>{s.I && <s.I size={15} color={s.c} strokeWidth={2.6} />}<T v="small" c={s.c}>{s.t}</T><T v="heading" style={{ width: 44, textAlign: 'right', fontVariant: ['tabular-nums'] }}>{num(n, 1)}</T></View>
             <View style={{ height: 12, borderRadius: 4, backgroundColor: C.surface, overflow: 'hidden', justifyContent: 'center' }}>
@@ -70,6 +72,7 @@ export default function VolumeScreen() {
             </View>
             {l && l.junk > 0 && <T v="small">{plural(l.junk, 'serie de relleno', 'series de relleno')} en el periodo</T>}
           </View>); })}
+        {rest.length > 0 && <T v="small">También trabajan: {rest.map((x) => `${MUSCLE_LABEL[x.m].toLowerCase()} ${num(x.n, 1)}`).join(' · ')}.</T>}
       </Section>
 
       <Section title="Fatiga">

@@ -54,7 +54,7 @@ export function HeroSession() {
         <View style={{ width: '64%', gap: S.sm }}>
           <T v="label" c={C.gold}>{when}</T>
           {deload && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><IconFeather size={15} color={C.steel} /><T v="label" c={C.steel}>Descarga</T></View>}
-          <T v="title" style={{ fontSize: 32, lineHeight: 39 }}>{active?.title ?? p?.title ?? 'Semana completa'}</T>
+          <T v="title" style={{ fontSize: 32, lineHeight: 39 }}>{(active?.title ?? p?.title ?? 'Semana completa').replace(/ (\S{1,2})$/, '\u00a0$1')}</T>
           {routine && <T v="label" style={{ lineHeight: 22 }}>{duration(estimateMinutes(routine))} aprox.{'\n'}{plural(routine.exercises.length, 'ejercicio')}{'\n'}{plural(countSets(routine), 'serie')}</T>}
         </View>
         <View style={{ gap: S.sm }}>

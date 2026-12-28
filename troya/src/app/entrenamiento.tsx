@@ -16,7 +16,7 @@ import { SET_KIND_LABEL, type Exercise, type Machine, type SessionLog, type SetK
 import { ExerciseGuide, musclesText } from '../features/ExerciseGuide';
 import { ExercisePicker } from '../features/ExercisePicker';
 import { RestPanel, SetDock } from '../features/LiveDock';
-import { SetEditor, rirText } from '../features/SetEditor';
+import { SetEditor, rirText, useTight } from '../features/SetEditor';
 import { SetRow, setStateOf } from '../features/SetRow';
 import { saveAutoCopy } from '../services/files';
 import { useData, useUnits } from '../hooks/data';
@@ -56,7 +56,7 @@ export default function LiveScreen() {
   const [w, render] = useState<Workout | null>(null), [exs, setExs] = useState<Map<string, Exercise>>(new Map());
   const [idx, setIdx] = useState(0), [openSet, setOpenSet] = useState<string | null>(null), [, drawCtx] = useState(0), [why, setWhy] = useState(false), [undo, setUndo] = useState<UndoStep | null>(null);
   const [sheet, setSheet] = useState<SheetId>(null), [picker, setPicker] = useState<'add' | 'swap' | null>(null), [kindOf, setKindOf] = useState<string | null>(null);
-  const [now, setNow] = useState(Date.now()), scroll = useRef<ComponentRef<typeof ScrollView>>(null), leaving = useRef(false), at = useRef({ list: 0, rows: new Map<string, number>() });
+  const tight = useTight(), [now, setNow] = useState(Date.now()), scroll = useRef<ComponentRef<typeof ScrollView>>(null), leaving = useRef(false), at = useRef({ list: 0, rows: new Map<string, number>() });
 
   // Las pulsaciones pueden llegar antes de que la pantalla se redibuje: todo cambio parte de `live`, nunca del último dibujo.
   const live = useRef<Workout | null>(null), linked = useRef<{ id: string; next: string[] } | null>(null), ctxs = useRef(new Map<string, Ctx>());
@@ -230,7 +230,7 @@ export default function LiveScreen() {
             <IconBtn icon={IconBack} label="Ejercicio anterior" color={i ? C.text : C.line} onPress={() => i && go(i - 1)} />
             <Pressable onPress={() => setSheet('info')} accessibilityRole="button" accessibilityLabel={`${ex.name}. Ver técnica`} style={{ flex: 1, minHeight: 46, justifyContent: 'center' }}>
               <T v="title" style={{ fontSize: 25, lineHeight: 30 }} numberOfLines={2} maxFontSizeMultiplier={1.15}>{ex.name}</T>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><IconInfo size={13} color={C.gold} /><T v="small" numberOfLines={1} style={{ flex: 1 }}>{[musclesText(ex), machine?.name, ex.variant].filter(Boolean).join(' · ')}</T></View>
+              <View style={{ display: tight ? 'none' : 'flex', flexDirection: 'row', alignItems: 'center', gap: 5 }}><IconInfo size={13} color={C.gold} /><T v="small" numberOfLines={1} style={{ flex: 1 }}>{[musclesText(ex), machine?.name, ex.variant].filter(Boolean).join(' · ')}</T></View>
             </Pressable>
             <IconBtn icon={IconNext} label="Ejercicio siguiente" color={i < w.exercises.length - 1 ? C.text : C.line} onPress={() => i < w.exercises.length - 1 && go(i + 1)} />
           </View>
@@ -249,7 +249,7 @@ export default function LiveScreen() {
                 </View>
                 <View style={{ flex: 1 }}>
                   <T v="small" c={C.gold}>Hoy</T>
-                  <T v="strong" style={{ lineHeight: 21 }}>{setsToText(working.map((s) => ({ kind: s.kind, weight: s.targetWeight ?? s.weight, reps: null, rir: null })), (kg) => u.kg(kg)).replace(/—( \/ —)*/g, (m) => { const n = m.split('/').length; return `${n} ${n === 1 ? 'serie' : 'series'}`; }).replace(/^— × /, 'Peso por ajustar × ')}</T>
+                  <T v="strong" style={{ lineHeight: 21 }}>{setsToText(working.map((s) => ({ kind: s.kind, weight: s.targetWeight ?? s.weight, reps: null, rir: null })), (kg) => u.kg(kg)).replace(/—( \/ —)*/g, (m) => { const n = m.split('/').length; return `${n} ${n === 1 ? 'serie' : 'series'}`; }).replace(/^— × /, 'Peso por ajustar × ').replace(/ · /g, '\n')}</T>
                 </View>
               </View>
               {offers.map((a) => (

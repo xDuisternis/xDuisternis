@@ -76,14 +76,16 @@ export async function previewTroyaWorkouts(db: Db, ws: CsvWorkout[]): Promise<Cs
 }
 /** Añade las sesiones que falten, sin tocar las que ya están. Todo o nada, y se puede deshacer. */
 export const importTroyaWorkouts = (db: Db, ws: CsvWorkout[]) => undoable(db, 'Importación de CSV', async (db) => {
-  const seen = await known(db); let imported = 0;
+  const seen = await known(db), routines = new Map((await db.all<{ id: string; name: string }>('SELECT id, name FROM routines')).map((r) => [normalize(r.name), r.id]));
+  let imported = 0, find = await matcher(db);
   for (const w of ws) {
     if (isKnown(seen, w)) continue;
     const id = uid();
-    await db.run("INSERT INTO workouts (id, title, status, date, started_at, ended_at, effort, deload, source, external_key) VALUES (?,?,'completed',?,?,?,?,?,'app',?)", [id, w.title, w.date, w.startedAt, w.endedAt, w.effort, w.deload ? 1 : 0, w.key]);
+    await db.run("INSERT INTO workouts (id, title, routine_id, status, date, started_at, ended_at, effort, deload, source, external_key) VALUES (?,?,?,'completed',?,?,?,?,?,'app',?)", [id, w.title, routines.get(normalize(w.title)) ?? null, w.date, w.startedAt, w.endedAt, w.effort, w.deload ? 1 : 0, w.key]);
     for (let i = 0; i < w.exercises.length; i++) {
       const e = w.exercises[i], we = uid();
-      const exId = (await matcher(db))(e.name, e.variant) ?? (await createExercise(db, { name: e.name, variant: e.variant, equipment: e.loadMode === 'per_hand' ? 'mancuernas' : e.loadMode === 'bodyweight' ? 'corporal' : 'otro', loadMode: e.loadMode, role: 'accessory', compound: false, primary: [], secondary: [], cues: [], pose: '', incrementKg: 2.5, restSeconds: 90, rirMin: 1, rirMax: 2 }));
+      let exId = find(e.name, e.variant);
+      if (!exId) { exId = await createExercise(db, { name: e.name, variant: e.variant, equipment: e.loadMode === 'per_hand' ? 'mancuernas' : e.loadMode === 'bodyweight' ? 'corporal' : 'otro', loadMode: e.loadMode, role: 'accessory', compound: false, primary: [], secondary: [], cues: [], pose: '', incrementKg: 2.5, restSeconds: 90, rirMin: 1, rirMax: 2 }); find = await matcher(db); }
       await db.run('INSERT INTO workout_exercises (id, workout_id, exercise_id, machine_id, position, notes, discomfort, technique) VALUES (?,?,?,?,?,?,?,?)', [we, id, exId, e.machine ? await ensureMachine(db, exId, e.machine) : null, i + 1, e.notes, e.discomfort, e.technique]);
       for (let j = 0; j < e.sets.length; j++) { const s = e.sets[j]; await db.run('INSERT INTO workout_sets (id, workout_exercise_id, position, kind, weight_kg, reps, rir, completed) VALUES (?,?,?,?,?,?,?,1)', [uid(), we, j + 1, s.kind, s.weight, s.reps, s.rir]); }
     }

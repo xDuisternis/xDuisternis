@@ -24,7 +24,7 @@ export default function Backups() {
   const csv = (id: string, f: (d: Db) => Promise<string>) => run(id, async () => shareText(`troya-${id}-${today}.csv`, await f(db), 'text/csv'));
   const restore = async (b: PickedBackup) => {
     const n = b.data.tables.workouts?.length ?? 0, d = new Date(b.data.exportedAt).toLocaleDateString('es-ES');
-    if (!(await confirm({ title: `Restaurar la copia del ${d}`, body: `Contiene ${plural(n, 'sesión', 'sesiones')} y ${plural(b.photos, 'foto')}. Reemplazará todos los datos actuales.${Platform.OS === 'web' ? '' : ' Antes guardaré una copia de los de ahora.'}`, ok: 'Restaurar copia', danger: true }))) return;
+    if (!(await confirm({ title: `Restaurar la copia del ${d}`, body: `Contiene ${plural(n, 'sesión', 'sesiones')} y ${plural(b.photos, 'foto')}. Reemplazará todos los datos actuales.${Platform.OS === 'web' ? '' : ' Antes guardaré una copia de los de ahora, sin fotos.'}`, ok: 'Restaurar copia', danger: true }))) return;
     await saveAutoCopy(db, 'antes');
     rest.skip(); await b.apply(db); await ensurePlan(db, today); await reloadSettings(); bump(); toast(`Copia restaurada: ${num(n, 0)} sesiones`); router.replace('/');
   };

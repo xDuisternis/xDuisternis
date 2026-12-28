@@ -36,14 +36,15 @@ const cases = {
   'Entrenamiento completo, temporizador y persistencia': async (t) => {
     const { p } = t;
     await t.go(R); await t.tap('Comenzar entrenamiento'); await t.see('Última vez'); await t.see('Hoy');
-    await t.fill('peso', '61,5'); await t.fill('repeticiones', '7'); await p.getByRole('radio', { name: 'RIR 1', exact: true }).click();
+    await t.fill('peso', '61,5'); await t.fill('repeticiones', '7'); await t.see('Completar 61,5 kg × 7');
     // Un peso largo se ve entero incluso en la pantalla más estrecha.
     const size = p.viewportSize(); await p.setViewportSize({ width: 320, height: 568 }); await t.fill('peso', '172,25'); await p.waitForTimeout(200);
     assert.ok(await p.getByRole('textbox', { name: 'peso', exact: true }).evaluate((e) => e.scrollWidth <= e.clientWidth), 'el peso cabe'); await t.shot('peso-largo');
     await p.setViewportSize(size);
     await t.fill('peso', '61,5');
     await t.shot('en-vivo');
-    await t.tap('Completar 61,5 kg × 7'); await t.see('61,5 kg × 7'); await t.see(/^1 de |· 1 de /);
+    // Un solo toque: el RIR completa la serie.
+    await t.btn('Completar con RIR 1'); await t.see('61,5 kg × 7'); await t.see('Hecha'); await t.see(/^1 de |· 1 de /);
     // Temporizador: corre, se pausa y se omite.
     const left = async () => Number((await p.getByLabel(/^Descanso: quedan/).getAttribute('aria-label')).match(/\d+/)[0]);
     const a = await left(); assert.ok(a > 100, 'arranca solo'); await p.waitForTimeout(2200); const b = await left(); assert.ok(a - b >= 2 && a - b <= 4, `descuenta en tiempo real (${a}→${b})`);
@@ -59,6 +60,44 @@ const cases = {
     await t.go('/historial'); await t.see('Pecho y espalda A'); await p.reload(); await t.see('Pecho y espalda A');
     // En la siguiente sesión aparece lo de hoy como referencia.
     await t.go(R); await t.tap('Comenzar entrenamiento'); await t.see(/Última vez, hoy/); await t.see(/61,5 kg × 7/);
+  },
+  'Corregir, desmarcar y deshacer a mitad de sesión': async (t) => {
+    const { p } = t; await t.go(R); await t.tap('Comenzar entrenamiento'); await t.see('Última vez');
+    await t.fill('peso', '60'); await t.fill('repeticiones', '8'); await t.btn('Completar con RIR 2'); await t.see('60 kg × 8');
+    // El descanso no tapa el botón de la siguiente serie.
+    const bar = await p.getByLabel(/^Descanso: quedan/).boundingBox(), go = await p.getByText(/^Completar /).last().boundingBox(); assert.ok(go.y >= bar.y + bar.height, 'el descanso queda por encima del botón');
+    // Corregir una serie ya hecha sin salir de la pantalla.
+    await p.getByRole('button', { name: /^Serie 1/ }).click(); await t.see('Corregir serie 1'); await t.fill('repeticiones', '9'); await p.getByRole('radio', { name: 'RIR 1', exact: true }).click(); await t.shot('corregir'); await t.tap('Guardar serie 1'); await t.see('60 kg × 9'); await p.getByRole('button', { name: /^Deshacer: serie corregida/i }).waitFor();
+    await p.reload(); await t.see('60 kg × 9');
+    // Deshacer devuelve la corrección y después la propia serie.
+    await p.getByRole('button', { name: /^Deshacer: serie corregida/i }).click(); await t.see('60 kg × 8');
+    await p.getByRole('button', { name: /^Deshacer: serie completada/i }).click(); await t.see(/· 0 de /);
+    // Desmarcar y eliminar.
+    await t.btn('Completar con RIR 2'); await t.see(/· 1 de /); await p.getByRole('button', { name: /^Serie 1/ }).click(); await t.tap('Desmarcar'); await t.see(/· 0 de /);
+  },
+  'Plan Heavy: propuesta, activar, deshacer y volver atrás': async (t) => {
+    const { p } = t, series = async () => { await t.go(R); await t.see(/· \d+ series ·/); return Number((await p.getByText(/· \d+ series ·/).last().innerText()).match(/(\d+) series/)[1]); };
+    const before = await series(); await t.go('/heavy'); await t.see('Qué cambia en tu semana'); await p.getByRole('button', { name: /^Pecho y espalda A: de \d+ a \d+ series/ }).click(); await t.see('Press banca'); await t.shot('propuesta');
+    assert.equal(await series(), before, 'mirar la propuesta no cambia nada');
+    await t.go('/heavy'); await t.tap('Activar plan Heavy'); await t.see('Plan Heavy activado'); await t.see('Volver a mi plan anterior'); await t.shot('activo');
+    const heavy = await series(); assert.ok(heavy < before, `menos series (${before}→${heavy})`);
+    await t.go('/heavy'); await t.tap('Volver a mi plan anterior'); await t.see('Plan anterior recuperado'); assert.equal(await series(), before, 'vuelve la rutina de antes');
+    await t.go('/perfil'); await p.getByRole('button', { name: /Deshacer último cambio/ }).click(); await t.see(/^Deshecho: /); assert.equal(await series(), heavy, 'deshacer también vale para el plan');
+    // Descarga: menos series hoy, rutina intacta.
+    await t.go('/heavy'); await t.tap('Empezar descarga'); await t.see('Semana de descarga'); await t.go(R); await t.tap('Comenzar entrenamiento'); await t.see(/Semana de descarga: menos series/); await t.see('Descarga'); await t.shot('descarga');
+    assert.equal(await series(), heavy, 'la rutina no cambia'); await t.go('/entrenar'); await t.tap('Terminar la descarga'); await t.see('Descarga terminada');
+  },
+  'Exportar, borrar una sesión, deshacer y volver a importar el CSV': async (t) => {
+    const { p } = t; const csv = (name, body) => ({ name, mimeType: 'text/csv', buffer: Buffer.isBuffer(body) ? body : Buffer.from(body) });
+    await t.go(R); await t.tap('Comenzar entrenamiento'); await t.see('Última vez'); await t.fill('peso', '63,5'); await t.fill('repeticiones', '7'); await t.btn('Completar con RIR 1'); await t.see(/· 1 de /); await t.tap('Terminar'); await t.tap('Guardar entrenamiento'); await p.waitForURL(/sesion/); await t.see('63,5 kg × 7');
+    // Corregir una serie de una sesión cerrada.
+    await p.getByRole('button', { name: /^Corregir serie 1/ }).first().click(); await t.fill('Repeticiones', '8'); await t.tap('Guardar'); await t.see('63,5 kg × 8'); await t.see('Serie corregida'); await t.shot('sesion');
+    const url = p.url().split('?')[0]; await t.go('/ajustes/copias'); const out = await t.download('Entrenamientos (CSV)'); assert.match(out.body.toString(), /63\.5,8,1/);
+    const json = await t.download('Todos los datos (JSON)'); assert.ok(JSON.parse(json.body.toString()).tables.workouts.length > 0, 'el JSON trae las sesiones');
+    await p.goto(url); await t.see('63,5 kg × 8'); await t.btn('Eliminar sesión'); await t.tap('Eliminar sesión'); await t.see('Sesión eliminada'); await t.tap('Deshacer'); await t.see(/^Deshecho: /); await p.goto(url); await t.see('63,5 kg × 8');
+    await t.btn('Eliminar sesión'); await t.tap('Eliminar sesión'); await t.see('Sesión eliminada');
+    await t.go('/ajustes/importar'); await t.file('Elegir archivo CSV', csv(out.name, out.body)); await t.see('Es un CSV de TROYA. Las sesiones que ya tengas no se duplican.'); await t.shot('importar-csv'); await t.tap('Importar 1 sesión'); await t.see('1 sesión importada'); await t.see('Pecho y espalda A');
+    await t.go('/ajustes/importar'); await t.file('Elegir archivo CSV', csv('medidas.csv', 'fecha;medida;valor\n03/02/2025;cintura;101,5\n04/02/2025;peso;91,2\n')); await t.tap('Importar 2 registros'); await t.see('2 registros importados'); await t.go('/medidas'); await t.see(/91,2/);
   },
   'Tecleo y toques más rápidos que la pantalla': async (t) => {
     const { p } = t; await t.go(R); await t.tap('Comenzar entrenamiento'); await t.see('Última vez');
@@ -84,10 +123,10 @@ const cases = {
   },
   'Nutrición: alimento, propio, borrado y persistencia': async (t) => {
     const { p } = t;
-    await t.go('/alimentos?comida=comida'); await p.getByPlaceholder('Buscar alimento').fill('arroz blanco'); await t.tap(/^Arroz blanco largo, cocido$/); await t.fill('Cantidad', '200'); await t.see('260'); await t.shot('racion'); await p.getByText('Añadir', { exact: true }).last().click();
+    await t.go('/alimentos?comida=comida'); await p.getByPlaceholder('Buscar alimento').fill('arroz blanco'); await t.tap(/^Arroz blanco largo, cocido$/); await t.fill('Cantidad', '200'); await t.see('260'); await t.shot('racion'); await p.getByText('Añadir', { exact: true }).last().click(); await t.see(/^Añadido a/);
     await t.go('/nutricion'); await t.see(/^260/); await p.reload(); await t.see('Arroz blanco largo, cocido'); await t.shot('dia');
     await t.go('/alimentos?comida=cena'); await t.tap('Crear alimento'); await t.fill('Nombre', 'Mi batido'); await t.fill('Calorías', '100'); await t.fill('Proteína', '20'); await t.fill('Carbohidratos', '3'); await t.fill('Grasas', '1'); await t.tap('Guardar alimento');
-    await t.see('Cantidad'); await t.fill('Cantidad', '100'); await p.getByText('Añadir', { exact: true }).last().click(); await t.go('/nutricion'); await t.see('Mi batido'); await t.see(/360/);
+    await t.see('Cantidad'); await t.fill('Cantidad', '100'); await p.getByText('Añadir', { exact: true }).last().click(); await t.see(/^Añadido a/); await t.go('/nutricion'); await t.see('Mi batido'); await t.see(/360/);
   },
   'Peso, cintura, objetivos y unidades': async (t) => {
     const { p } = t;
@@ -112,7 +151,7 @@ const cases = {
     const { p } = t;
     await t.go('/registrar'); await t.fill('Peso', '76,2'); await t.tap('Guardar'); await t.see('Medidas guardadas');
     await t.go('/ajustes/copias'); const z = await t.download('Crear copia'); assert.match(z.name, /troya.*\.(zip|json)$/); // En el navegador la copia es JSON; el ZIP de Android se prueba en tests/services.test.ts
-    const csv = await t.download('Peso y medidas'); assert.match(csv.body.toString(), /76[.,]2/);
+    const csv = await t.download('Peso y medidas (CSV)'); assert.match(csv.body.toString(), /76[.,]2/);
     await t.go('/ajustes/privacidad'); await t.tap('Borrar todos mis datos'); await t.tap('Continuar'); await t.tap('Borrar definitivamente'); await t.see('Datos borrados'); await t.go('/medidas'); await t.gone(/76,2/);
     await t.go('/ajustes/copias'); await t.file('Elegir copia', { name: z.name, mimeType: 'application/json', buffer: z.body }); await t.tap('Restaurar copia'); await t.see(/Copia restaurada/); await t.go('/medidas'); await t.see(/76,2/);
     await t.go('/ajustes/copias'); await t.file('Elegir copia', { name: 'rota.zip', mimeType: 'application/zip', buffer: Buffer.from('PKbasura') }); await p.waitForTimeout(800); await t.go('/medidas'); await t.see(/76,2/);
@@ -134,7 +173,7 @@ const cases = {
 };
 
 // Las pantallas se reparten en tres tandas que corren a la vez.
-const SCREENS = ['/', '/entrenar', '/nutricion', '/evolucion', '/perfil', '/historial', '/calendario', '/semana', '/rutinas', R, '/ejercicios', '/ejercicio/press-banca-barra', '/alimentos', '/fotos', '/comparar', '/registrar', '/medidas', '/estadisticas', '/objetivos', '/entrenador', ...['datos', 'descansos', 'recordatorios', 'privacidad', 'importar', 'copias', 'ia', 'acerca', 'actividad'].map((a) => `/ajustes/${a}`)];
+const SCREENS = ['/', '/entrenar', '/nutricion', '/evolucion', '/perfil', '/historial', '/calendario', '/semana', '/rutinas', R, '/ejercicios', '/ejercicio/press-banca-barra', '/alimentos', '/fotos', '/comparar', '/registrar', '/medidas', '/estadisticas', '/volumen', '/heavy', '/objetivos', '/entrenador', ...['datos', 'descansos', 'recordatorios', 'privacidad', 'importar', 'copias', 'ia', 'acerca', 'actividad'].map((a) => `/ajustes/${a}`)];
 for (const k of [0, 1, 2]) cases[`Pantallas a 320 × 568 sin desbordes (${k + 1} de 3)`] = async (t) => {
   const { p } = t; await p.setViewportSize({ width: 320, height: 568 });
   for (const x of SCREENS.filter((_, i) => i % 3 === k)) {

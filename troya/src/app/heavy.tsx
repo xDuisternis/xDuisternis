@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { exerciseMap } from '../db/exercises';
 import { applyHeavy, previewHeavy, revertHeavy, type HeavyChange } from '../db/heavy';
 import { getTemplate } from '../db/plan';
@@ -13,7 +13,7 @@ import { DeloadCard } from '../features/Deload';
 import { useUndo } from '../features/Undo';
 import { planText } from '../domain/planText';
 import { useData, useQuery, useUnits } from '../hooks/data';
-import { IconCheck, IconFlame, IconNext } from '../ui/icons';
+import { IconCheck, IconDown, IconFlame, IconNext, IconUp } from '../ui/icons';
 import { Button, Card, Group, Loading, Note, Screen, Section, Segmented, Stepper, T, useDialog } from '../ui/kit';
 import { C, S } from '../ui/theme';
 
@@ -25,7 +25,7 @@ const RULES = [
 ];
 const MICRO = [{ id: '0', label: 'No tengo' }, { id: '0.5', label: '0,5 kg' }, { id: '1', label: '1 kg' }, { id: '1.25', label: '1,25 kg' }] as const;
 export default function HeavyScreen() {
-  const { db, today, bump, settings: { heavy }, setSetting, reloadSettings } = useData(), u = useUnits(), { toast } = useDialog(), { offer } = useUndo(), [busy, setBusy] = useState(false);
+  const { db, today, bump, settings: { heavy }, setSetting, reloadSettings } = useData(), u = useUnits(), { toast } = useDialog(), { offer } = useUndo(), [busy, setBusy] = useState(false), [open, setOpen] = useState<string | null>(null);
   const { data } = useQuery(async (d) => ({ p: await previewHeavy(d), exs: await exerciseMap(d), days: await getTemplate(d) }));
   if (!data) return <Loading />;
   const { p, exs, days } = data, run = async (f: () => Promise<unknown>, text: string) => { setBusy(true); try { await f(); await reloadSettings(); bump(); offer(text); } catch { toast('No se ha podido cambiar el plan. Todo sigue como estaba.'); } finally { setBusy(false); } };
@@ -51,9 +51,17 @@ export default function HeavyScreen() {
         <T v="small">Referencia con esta intensidad: de {lo} a {hi} series útiles por músculo y semana. Las de ayuda valen media.{TRACKED_MUSCLES.some((m) => (b.get(m) ?? 0) < lo) ? ' En rojizo, los que se quedarían cortos: añade una serie si son prioritarios para ti.' : ''}</T>
       </Section>
 
-      {pending && p.routines.map((r) => r.changes.some((c) => !sameSets(c.before, c.after)) && (
-        <Section key={r.routine.id} title={r.routine.name}><Group>{r.changes.map((c, i) => <Change key={c.id} c={c} first={!i} kg={u.kg} />)}</Group></Section>
-      ))}
+      {pending && (
+        <Section title="Ejercicio a ejercicio"><Group>
+          {p.routines.filter((r) => r.changes.some((c) => !sameSets(c.before, c.after))).map((r, i) => { const on = open === r.routine.id, n = (k: 'before' | 'after') => r.changes.reduce((a, c) => a + c[k].filter((s) => isWorking(s.kind)).length, 0), I = on ? IconUp : IconDown; return (
+            <View key={r.routine.id} style={{ borderTopWidth: i ? 1 : 0, borderColor: C.lineSoft }}>
+              <Pressable onPress={() => setOpen(on ? null : r.routine.id)} accessibilityRole="button" accessibilityState={{ expanded: on }} accessibilityLabel={`${r.routine.name}: de ${n('before')} a ${n('after')} series`} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: S.md, minHeight: 60, paddingHorizontal: S.lg, paddingVertical: S.sm, backgroundColor: pressed ? C.raised : 'transparent' })}>
+                <View style={{ flex: 1 }}><T v="strong">{r.routine.name}</T><T v="small">De {n('before')} a {n('after')} series</T></View><I size={18} color={C.muted} />
+              </Pressable>
+              {on && r.changes.map((c) => <Change key={c.id} c={c} kg={u.kg} />)}
+            </View>); })}
+        </Group></Section>
+      )}
 
       <Section title="Microcarga">
         <T v="small">Salto total más pequeño que puedes añadir a una barra o máquina. Con pesos bajos, subir 2,5 kg de golpe es demasiado: las propuestas usarán estos discos.</T>
@@ -68,11 +76,11 @@ export default function HeavyScreen() {
     </Screen>
   );
 }
-const text = (sets: PlanSet[], kg: (n: number) => string) => planText(sets.filter((s) => isWorking(s.kind)), kg);
-const Change = ({ c, first, kg }: { c: HeavyChange; first: boolean; kg: (n: number) => string }) => {
+const text = (sets: PlanSet[], kg: (n: number) => string) => planText(sets.filter((s) => isWorking(s.kind)), kg).replace(/ · peso por ajustar/g, '');
+const Change = ({ c, kg }: { c: HeavyChange; kg: (n: number) => string }) => {
   const same = sameSets(c.before, c.after);
   return (
-    <View style={{ padding: S.md, paddingHorizontal: S.lg, gap: 4, borderTopWidth: first ? 0 : 1, borderColor: C.lineSoft }}>
+    <View style={{ padding: S.md, paddingHorizontal: S.lg, gap: 4, borderTopWidth: 1, borderColor: C.lineSoft }}>
       <T v="strong">{c.exercise.name}</T>
       {same ? <T v="small">Sin cambios</T> : <View style={{ flexDirection: 'row', gap: S.md }}><View style={{ flex: 1 }}><T v="small">Ahora</T><T v="small">{text(c.before, kg)}</T></View><View style={{ flex: 1.15 }}><T v="small" c={C.gold}>Heavy</T><T v="small" c={C.text}>{text(c.after, kg)}</T></View></View>}
     </View>

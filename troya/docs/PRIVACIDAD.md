@@ -5,7 +5,8 @@
 | Entrenamientos, medidas, comidas, objetivos, pasos | SQLite en el almacenamiento privado de la app | No |
 | Fotos | Carpeta privada, sin EXIF ni ubicación. No aparecen en la galería | No |
 | Clave de Hevy y código de la IA | Almacén de claves de Android (cifrado) | Solo al servicio correspondiente |
-| Copias de seguridad | Donde tú las guardes. **No van cifradas** | Solo si las compartes |
+| Copias que exportas (ZIP, JSON, CSV) | Donde tú las guardes. **No van cifradas** | Solo si las compartes |
+| Copias automáticas | Carpeta privada de la app, sin fotos: las diez últimas | No |
 
 La app no incluye analítica, publicidad, informes de errores ni cuentas.
 
@@ -17,6 +18,6 @@ La app no incluye analítica, publicidad, informes de errores ni cuentas.
 
 **Copia automática de Android:** desactivada, para que nada llegue a Google Drive sin que lo sepas.
 
-**Borrado:** *Perfil → Privacidad → Borrar todos mis datos* elimina base de datos, fotos y claves. Desinstalar la app también.
+**Borrado:** *Perfil → Privacidad → Borrar todos mis datos* elimina base de datos, fotos, copias automáticas y claves. Desinstalar la app también.
 
 **Repositorio público:** tu perfil (`config/perfil.local.json`), la firma (`credentials/`), los `.env` y los APK están excluidos de Git. El APK sí lleva dentro tu perfil inicial: no lo publiques.

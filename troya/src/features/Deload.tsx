@@ -11,7 +11,7 @@ import { C, S } from '../ui/theme';
 import { useUndo } from './Undo';
 
 /** Descarga en curso, recomendada o próxima. Se propone y se decide aquí: la rutina nunca se modifica. */
-export function DeloadCard({ always = false }: { always?: boolean }) {
+export function DeloadCard({ always = false, dueOnly = false }: { always?: boolean; dueOnly?: boolean }) {
   const { db, today, bump, settings: { heavy }, setSetting } = useData(), { offer } = useUndo(), { data } = useQuery((d) => deloadState(d, today), [today]);
   if (!data) return null;
   const { active, signal } = data, due = signal.level === 'due';
@@ -23,7 +23,7 @@ export function DeloadCard({ always = false }: { always?: boolean }) {
       <Button small kind="secondary" title="Terminar la descarga" onPress={async () => { await endDeload(db, today); bump(); offer('Descarga terminada'); }} />
     </Card>
   );
-  if (!always && (signal.level === 'none' || (heavy.snooze && heavy.snooze > today))) return null;
+  if (!always && (signal.level === 'none' || (dueOnly && !due) || (heavy.snooze && heavy.snooze > today))) return null;
   return (
     <Card tone={due ? 'warn' : undefined} style={{ gap: S.md }}>
       <View style={{ flexDirection: 'row', gap: S.md, alignItems: 'center' }}><IconFeather size={22} color={due ? C.terracotta : C.steel} /><T v="heading" style={{ flex: 1 }}>{due ? 'Te toca una semana de descarga' : signal.level === 'soon' ? 'Se acerca una descarga' : 'No necesitas descargar'}</T></View>

@@ -8,7 +8,7 @@ import { tap } from '../ui/haptics';
 import { IconCheck, IconPause, IconPlay, IconReset, IconSkip } from '../ui/icons';
 import { Button, T } from '../ui/kit';
 import { C, R, S } from '../ui/theme';
-import { rirText, setReady } from './SetEditor';
+import { rirText, setReady, useTight } from './SetEditor';
 
 /** El descanso ocupa su propia franja en el panel inferior: ni tapa el ejercicio ni esconde el botón de completar. */
 export function RestPanel() {
@@ -38,19 +38,19 @@ export function RestPanel() {
 const RIR = ['Fallo', '1', '2', '3', '4', '5+'];
 /** Acción principal de la sesión, siempre en el mismo sitio. Tocar las repeticiones que quedaban completa la serie de una vez. */
 export function SetDock({ s, n, mode, onComplete, onRir }: { s: WorkoutSet; n: string; mode: LoadMode; onComplete: (rir?: number) => void; onRir: (rir: number | null) => void }) {
-  const u = useUnits(), ready = setReady(s, mode), load = `${s.weight != null ? `${u.kg(s.weight)} × ` : ''}${s.reps}`;
+  const u = useUnits(), tight = useTight(), ready = setReady(s, mode), load = `${s.weight != null ? `${u.kg(s.weight)} × ` : ''}${s.reps}`;
   const missing = s.weight == null && mode !== 'bodyweight' ? 'Indica el peso' : 'Indica las repeticiones';
   return (
     <View style={{ gap: S.sm }}>
       {s.kind !== 'warmup' && (
         <View style={{ gap: 6 }}>
-          <T v="small" c={C.text} numberOfLines={1}>{s.completed ? 'Repeticiones que te quedaban' : '¿Cuántas te quedaban? Toca y serie hecha'}{s.rirMin != null ? <T v="small"> · objetivo {rirText(s)}</T> : null}</T>
+          <T v="small" c={C.text} numberOfLines={1}>{s.completed ? 'Repeticiones que te quedaban' : (tight ? '¿Cuántas te quedaban?' : '¿Cuántas te quedaban? Toca y serie hecha')}{s.rirMin != null ? <T v="small"> · objetivo {rirText(s)}</T> : null}</T>
           <View style={{ flexDirection: 'row', gap: 6 }}>
             {RIR.map((t, v) => {
               const on = s.completed && s.rir === v, goal = s.rirMin != null && v >= s.rirMin && v <= (s.rirMax ?? s.rirMin);
               return (
                 <Pressable key={t} disabled={!ready} onPress={() => { tap(); if (s.completed) onRir(on ? null : v); else onComplete(v); }} accessibilityRole={s.completed ? 'radio' : 'button'} accessibilityLabel={s.completed ? `RIR ${v}` : `Completar con RIR ${v}`} accessibilityState={s.completed ? { checked: on } : { disabled: !ready }}
-                  style={({ pressed }) => ({ flex: v === 0 ? 1.25 : 1, height: 56, borderRadius: R.md, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: on || goal ? C.gold : C.raised, backgroundColor: on || pressed ? C.gold : C.raised, opacity: ready ? 1 : 0.45 })}>
+                  style={({ pressed }) => ({ flex: v === 0 ? 1.25 : 1, height: tight ? 48 : 56, borderRadius: R.md, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: on || goal ? C.gold : C.raised, backgroundColor: on || pressed ? C.gold : C.raised, opacity: ready ? 1 : 0.45 })}>
                   {({ pressed }) => <T v={v === 0 ? 'strong' : 'title'} c={on || pressed ? C.onBronze : goal ? C.gold : C.text} maxFontSizeMultiplier={1.1}>{t}</T>}
                 </Pressable>
               );
@@ -58,7 +58,7 @@ export function SetDock({ s, n, mode, onComplete, onRir }: { s: WorkoutSet; n: s
           </View>
         </View>
       )}
-      <Button kind={s.completed ? 'done' : s.kind === 'warmup' ? 'primary' : 'secondary'} icon={IconCheck} disabled={!ready} onPress={() => onComplete()} title={!ready ? missing : s.completed ? `Guardar serie ${n}` : `Completar ${load}`} />
+      <Button small={tight} kind={s.completed ? 'done' : s.kind === 'warmup' ? 'primary' : 'secondary'} icon={IconCheck} disabled={!ready} onPress={() => onComplete()} title={!ready ? missing : s.completed ? `Guardar serie ${n}` : `Completar ${load}`} />
     </View>
   );
 }

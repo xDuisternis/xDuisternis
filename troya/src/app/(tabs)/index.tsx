@@ -47,7 +47,7 @@ export default function Home() {
       </View>
       {d && v && (
         <>
-          <DeloadCard />
+          <DeloadCard dueOnly />
           <Pressable onPress={() => router.push('/entrenador')} accessibilityRole="button" style={{ flexDirection: 'row', gap: S.md }}>
             <View style={{ width: 3, borderRadius: 2, backgroundColor: v.head.tone === 'warn' ? C.terracotta : v.head.tone === 'good' ? C.patina : C.bronze }} />
             <T style={{ flex: 1, fontSize: 17, lineHeight: 25 }}>{v.head.text}</T>
