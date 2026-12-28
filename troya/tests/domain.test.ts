@@ -5,10 +5,11 @@ import { fromDisplay, num, parseNum, signed, toDisplay } from '../src/domain/for
 import { goalProgress } from '../src/domain/goals';
 import { hevyKey, parseHevyCsv, parseHevyDate } from '../src/domain/hevyCsv';
 import { calorieAdvice, macroKcal, macrosMismatch, portion, sumMacros } from '../src/domain/nutrition';
-import { e1rm, muscleLoad, personalRecords, sessionPoints, weekOverWeek, weeklySummary, weeklyTrend } from '../src/domain/stats';
+import { muscleLoad } from '../src/domain/volume';
+import { e1rm, personalRecords, sessionPoints, weekOverWeek, weeklySummary, weeklyTrend } from '../src/domain/stats';
 import type { Goal, SetFact } from '../src/domain/types';
 
-const fact = (o: Partial<SetFact>): SetFact => ({ workoutId: 'a', date: '2026-01-05', exerciseId: 'x', machineId: null, exerciseName: 'X', primary: ['pecho'], secondary: ['triceps'], loadMode: 'total', kind: 'normal', weight: 100, reps: 5, rir: null, ...o });
+const fact = (o: Partial<SetFact>): SetFact => ({ workoutId: 'a', date: '2026-01-05', exerciseId: 'x', machineId: null, exerciseName: 'X', primary: ['pecho'], secondary: ['triceps'], loadMode: 'total', compound: true, kind: 'normal', weight: 100, load: o.weight ?? 100, reps: 5, rir: null, slot: null, deload: false, ...o });
 
 test('fechas: semana de lunes a domingo, cambios de hora y años bisiestos', () => {
   expect(weekday('2026-01-05')).toBe(1); expect(weekday('2026-01-11')).toBe(7); expect(weekStart('2026-01-11')).toBe('2026-01-05');
@@ -20,8 +21,8 @@ test('números en español y unidades', () => {
   expect(parseNum('72,5')).toBe(72.5); expect(parseNum('72.')).toBe(72); expect(parseNum('')).toBeNull(); expect(parseNum('1,2,3')).toBeNull(); expect(parseNum('-4')).toBeNull();
   expect(fromDisplay(toDisplay(72.5, 'lb'), 'lb')).toBeCloseTo(72.5, 2);
 });
-test('1RM estimado: solo donde es fiable', () => {
-  expect(e1rm(100, 1)).toBe(100); expect(e1rm(100, 5)).toBeCloseTo(114.6, 1); expect(e1rm(100, 15)).toBeNull(); expect(e1rm(0, 5)).toBeNull(); expect(e1rm(100, 5, 2)!).toBeGreaterThan(e1rm(100, 5)!);
+test('1RM estimado: crece con las repeticiones, enlaza a partir de 12 y no inventa más allá de 30', () => {
+  expect(e1rm(100, 1)).toBe(100); expect(e1rm(100, 5)).toBeCloseTo(114.6, 1); expect(e1rm(8, 15)!).toBeCloseTo(12.1, 1); expect(e1rm(100, 13)!).toBeGreaterThan(e1rm(100, 12)!); expect(e1rm(100, 13)! / e1rm(100, 12)!).toBeLessThan(1.03); expect(e1rm(100, 31)).toBeNull(); expect(e1rm(0, 5)).toBeNull(); expect(e1rm(100, 5, 2)!).toBeGreaterThan(e1rm(100, 5)!);
 });
 test('volumen: sin calentamientos y mancuernas contadas por dos', () => {
   const f = [fact({ kind: 'warmup', weight: 40, reps: 10 }), fact({}), fact({ loadMode: 'per_hand', weight: 20, reps: 10 })];
@@ -50,8 +51,11 @@ test('peso: compara medias semanales y no proyecta con pocos datos', () => {
 });
 test('objetivos: progreso, plazo previsto y fecha solo con tendencia real', () => {
   const g: Goal = { id: 'g', position: 1, title: '', metric: 'peso', startValue: 80, targetValue: 76, status: 'active', note: '', achievedAt: null };
-  expect(goalProgress(g, 79, [], '2026-01-01', [0.3, 0.5])).toMatchObject({ ratio: 0.25, left: 3, etaDate: null, planWeeks: [6, 10] });
-  expect(goalProgress(g, 81, [], '2026-01-01').ratio).toBe(0); expect(goalProgress(g, 76, [], '2026-01-01').reached).toBe(true);
+  const at = (...v: number[]) => v.map((value, i) => ({ date: addDays('2026-01-01', i - v.length + 1), value }));
+  expect(goalProgress(g, at(79), '2026-01-01', [0.3, 0.5])).toMatchObject({ ratio: 0.25, left: 3, etaDate: null, planWeeks: [6, 10] });
+  expect(goalProgress(g, at(81), '2026-01-01').ratio).toBe(0); expect(goalProgress(g, at(76, 75.8), '2026-01-01').reached).toBe(true);
+  // Un pesaje suelto por debajo de la meta no la da por cumplida.
+  expect(goalProgress(g, at(79.2, 79, 78.9, 76), '2026-01-01')).toMatchObject({ reached: false }); expect(goalProgress(g, at(76), '2026-01-01')).toMatchObject({ reached: false, almost: true });
 });
 test('nutrición: raciones, sumas, coherencia y ajuste de calorías', () => {
   expect(portion({ kcal: 165, protein: 31, fat: 3.6, carbs: 0 }, 200)).toMatchObject({ kcal: 330, protein: 62 });

@@ -1,4 +1,4 @@
-import { detectFatigue, lowerLoad, recommend, type ProgressionInput } from '../src/domain/progression';
+import { detectFatigue, isStalled, lowerLoad, matchGroups, raiseBy, recommend, type ProgressionInput } from '../src/domain/progression';
 import type { DoneSet, PlanSet, SessionLog, SetKind } from '../src/domain/types';
 
 const plan = (n: number, a: number, b: number, w: number | null, kind: SetKind = 'normal', rirMin = 1): PlanSet[] => Array.from({ length: n }, () => ({ kind, repMin: a, repMax: b, weight: w, rirMin, rirMax: 2 }));
@@ -77,9 +77,38 @@ describe('contexto', () => {
   test('sin peso definido pide determinarlo y no inventa una carga', () => expect(run({ plan: plan(3, 10, 15, null) })[0]).toMatchObject({ action: 'start', to: null }));
   test('más de 3 semanas parado → vuelve con menos carga', () => expect(run({ history: [log(done(60, [12, 12, 12]), { date: '2025-12-01' })] })[0]).toMatchObject({ action: 'decrease', code: 'long_break' }));
   test('caída brusca entre series → más descanso, misma carga', () => expect(run({ history: [log(done(60, [12, 8, 6]))] })[0]).toMatchObject({ action: 'hold', code: 'drop_off' }));
-  test('4 sesiones estancadas → propone descarga', () => {
+  test('4 sesiones estancadas → avisa sin bajar el peso de la rutina, y la cuenta empieza de cero tras una descarga', () => {
     const h = Array.from({ length: 4 }, (_, i) => log(done(60, [10, 9, 9]), { date: `2026-01-0${4 - i}` }));
-    expect(run({ history: h })[0]).toMatchObject({ action: 'decrease', code: 'stagnation' });
+    expect(run({ history: h })[0]).toMatchObject({ action: 'hold', to: 60, code: 'stagnation' });
+    expect(run({ history: h, since: '2026-01-02' })[0].code).toBe('in_range');
+    expect(isStalled(h.map((x) => x.sets))).toBe(true); expect(isStalled(h.slice(0, 3).map((x) => x.sets))).toBe(false);
+  });
+  test('pesos mezclados: no sube hasta completar todas con el de referencia', () => {
+    expect(run({ history: [log([...done(60, [12, 12]), ...done(57.5, [12])])] })[0]).toMatchObject({ action: 'hold', to: 60, code: 'uneven' });
+    expect(run({ history: [log([...done(62.5, [12]), ...done(60, [12, 12])])] })[0].action).toBe('increase');
+  });
+  test('lejos del fallo → mismo peso y más repeticiones, según las que sobraban', () => {
+    const [a] = run({ history: [log(done(60, [8, 8, 8], 4))] }); expect(a).toMatchObject({ action: 'hold', code: 'too_easy' }); expect(a.repGoals).toEqual([10, 10, 10]);
+  });
+  test('una serie marcada «al fallo» cuenta como RIR 0', () => expect(run({ plan: plan(1, 6, 8, 60), history: [log(done(60, [8], null, 'failure'))] })[0].code).toBe('too_hard'));
+  test('«al fallo» en una sesión etiquetada se queda en su puesto', () => {
+    const p = [...plan(1, 6, 8, 80, 'top'), ...plan(1, 8, 10, 72.5, 'backoff')];
+    const g = matchGroups(p, [...done(80, [7], 0, 'failure'), ...done(72.5, [9], 1, 'backoff')]);
+    expect(g.map((x) => x.done.map((d) => d.weight))).toEqual([[80], [72.5]]);
+  });
+});
+
+describe('microcarga y peso corporal', () => {
+  test('con discos pequeños el salto es proporcional; sin ellos o en cargas altas, el del ejercicio', () => {
+    expect(raiseBy(60, 2.5, 0, 0)).toBe(2.5); expect(raiseBy(60, 2.5, 0, 0.5)).toBe(1.5); expect(raiseBy(20, 2.5, 0, 1)).toBe(1); expect(raiseBy(120, 2.5, 0, 0.5)).toBe(2.5);
+    expect(run({ microKg: 1.25, plan: plan(2, 12, 15, 10), history: [log(done(10, [15, 15], 2))] })[0]).toMatchObject({ action: 'increase', to: 11.25 });
+  });
+  test('el lastre se juzga con el cuerpo: +5 kg en dominadas no es un salto del 50 %', () => {
+    expect(run({ role: 'accessory', plan: plan(3, 6, 8, 5), history: [log(done(5, [8, 8, 8], 1))] })[0].code).toBe('big_jump');
+    expect(run({ role: 'accessory', plan: plan(3, 6, 8, 5), bodyKg: 70, history: [log(done(5, [8, 8, 8], 1))] })[0]).toMatchObject({ action: 'increase', to: 7.5 });
+  });
+  test('sin lastre que quitar no inventa una bajada', () => {
+    expect(lowerLoad(0, 2.5, 0.06, 70)).toBe(0); expect(run({ plan: plan(3, 6, 8, 0), bodyKg: 70, history: [log(done(0, [4, 3, 3], 0))] })[0]).toMatchObject({ action: 'hold', to: 0, code: 'below_range' });
   });
   test('los calentamientos no cuentan', () => {
     expect(run({ history: [log([...done(20, [15], null, 'warmup'), ...done(60, [12, 12, 12])])] })[0]).toMatchObject({ action: 'increase', to: 62.5 });

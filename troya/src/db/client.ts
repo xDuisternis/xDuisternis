@@ -5,19 +5,15 @@ import { today } from '../domain/dates';
 import { migrate } from './migrations';
 import { ensurePlan } from './plan';
 import { seedDatabase } from './seed';
-import { serialTx, type Db, type Param } from './types';
+import { queuedDb, type Db, type Param } from './types';
 
 export const DB_NAME = 'troya.db';
-const adapt = (d: SQLiteDatabase): Db => {
-  const exec = (sql: string) => d.execAsync(sql);
-  return {
-    exec,
-    run: async (sql, p: Param[] = []) => { await d.runAsync(sql, p); },
-    all: <T,>(sql: string, p: Param[] = []) => d.getAllAsync<T>(sql, p),
-    get: <T,>(sql: string, p: Param[] = []) => d.getFirstAsync<T>(sql, p),
-    tx: serialTx(() => exec('BEGIN IMMEDIATE'), () => exec('COMMIT'), () => exec('ROLLBACK')),
-  };
-};
+const adapt = (d: SQLiteDatabase): Db => queuedDb({
+  exec: (sql) => d.execAsync(sql),
+  run: async (sql, p: Param[] = []) => { await d.runAsync(sql, p); },
+  all: <T,>(sql: string, p: Param[] = []) => d.getAllAsync<T>(sql, p),
+  get: <T,>(sql: string, p: Param[] = []) => d.getFirstAsync<T>(sql, p),
+});
 
 let opening: Promise<Db> | null = null;
 /** Abre la base de datos una sola vez: aplica migraciones, siembra los datos iniciales y completa el calendario. */

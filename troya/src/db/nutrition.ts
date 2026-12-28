@@ -2,6 +2,7 @@ import { normalize } from '../domain/format';
 import type { MealId } from '../domain/nutrition';
 import type { Macros } from '../domain/types';
 import { nowISO, uid, type Db } from './types';
+import { undoable } from './undo';
 
 export interface Food extends Macros { id: string; name: string; brand: string; servingG: number | null; source: 'usda' | 'user' | 'off'; sourceRef: string; barcode: string | null; favorite: boolean }
 export interface MealEntry extends Macros { id: string; date: string; meal: MealId; foodId: string | null; name: string; grams: number | null }
@@ -38,8 +39,8 @@ export async function saveEntry(db: Db, e: Omit<MealEntry, 'id'> & { id?: string
   if (e.id) await db.run('UPDATE meal_entries SET meal = ?, name = ?, grams = ?, kcal = ?, protein = ?, fat = ?, carbs = ? WHERE id = ?', [e.meal, e.name, e.grams, e.kcal, e.protein, e.fat, e.carbs, e.id]);
   else await db.run('INSERT INTO meal_entries (id, date, meal, food_id, name, grams, kcal, protein, fat, carbs, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)', [uid(), e.date, e.meal, e.foodId, e.name, e.grams, e.kcal, e.protein, e.fat, e.carbs, nowISO()]);
 }
-export const deleteEntry = (db: Db, id: string) => db.run('DELETE FROM meal_entries WHERE id = ?', [id]);
-export const copyMeals = (db: Db, from: string, to: string, meal?: MealId) => db.tx(async () => {
+export const deleteEntry = (db: Db, id: string) => undoable(db, 'Comida eliminada', (db) => db.run('DELETE FROM meal_entries WHERE id = ?', [id]));
+export const copyMeals = (db: Db, from: string, to: string, meal?: MealId) => undoable(db, 'Comidas copiadas', async (db) => {
   for (const e of await entriesOf(db, from)) if (!meal || e.meal === meal) await db.run('INSERT INTO meal_entries (id, date, meal, food_id, name, grams, kcal, protein, fat, carbs, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)', [uid(), to, e.meal, e.foodId, e.name, e.grams, e.kcal, e.protein, e.fat, e.carbs, nowISO()]);
 });
 export async function dayTotals(db: Db, from: string, to: string): Promise<{ date: string; total: Macros }[]> {

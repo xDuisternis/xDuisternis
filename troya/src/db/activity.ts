@@ -20,7 +20,7 @@ export async function importSteps(db: Db, days: { date: string; steps: number }[
   if (!real.length) return false;
   const old = new Map((await stepsBetween(db, real[0].date, real[real.length - 1].date)).map((d) => [d.date, d]));
   const changed = real.filter((d) => { const o = old.get(d.date); return !o || o.steps !== Math.round(d.steps) || o.source !== 'health'; });
-  if (changed.length) await db.tx(async () => { for (const d of changed) await saveSteps(db, d.date, d.steps, 'health'); });
+  if (changed.length) await db.tx(async (db) => { for (const d of changed) await saveSteps(db, d.date, d.steps, 'health'); });
   return changed.length > 0;
 }
 

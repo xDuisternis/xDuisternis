@@ -1,5 +1,6 @@
 import type { PlanSet, SetKind } from '../domain/types';
 import { uid, type Db } from './types';
+import { undoable } from './undo';
 
 export interface RoutineSet extends PlanSet { id: string; position: number }
 export interface RoutineExercise { id: string; routineId: string; exerciseId: string; machineId: string | null; position: number; restSeconds: number; notes: string; sets: RoutineSet[] }
@@ -31,7 +32,7 @@ export async function insertSet(db: Db, reId: string, position: number, s: PlanS
 }
 export async function createRoutine(db: Db, name: string, copyFrom?: Routine): Promise<string> {
   const id = uid();
-  await db.tx(async () => {
+  await db.tx(async (db) => {
     const p = await db.get<{ p: number }>('SELECT COALESCE(MAX(position), 0) + 1 AS p FROM routines');
     await db.run('INSERT INTO routines (id, name, position) VALUES (?,?,?)', [id, name.trim(), p!.p]);
     for (const e of copyFrom?.exercises ?? []) {
@@ -48,29 +49,29 @@ export const renameRoutine = async (db: Db, id: string, name: string) => {
   await db.run('UPDATE week_template SET title = ? WHERE routine_id = ?', [name.trim(), id]);
 };
 /** Se archiva en lugar de borrarse para que el historial conserve su referencia. */
-export const archiveRoutine = (db: Db, id: string, today: string) => db.tx(async () => {
+export const archiveRoutine = (db: Db, id: string, today: string) => undoable(db, 'Rutina eliminada', async (db) => {
   await db.run('UPDATE routines SET archived = 1 WHERE id = ?', [id]);
   await db.run("UPDATE week_template SET kind = 'rest', routine_id = NULL, title = 'Descanso' WHERE routine_id = ?", [id]);
   await db.run("DELETE FROM plan_days WHERE routine_id = ? AND status = 'planned' AND date >= ?", [id, today]);
 });
 export async function addRoutineExercise(db: Db, routineId: string, exerciseId: string, restSeconds: number, sets: PlanSet[]): Promise<string> {
   const id = uid();
-  await db.tx(async () => {
+  await db.tx(async (db) => {
     const p = await db.get<{ p: number }>('SELECT COALESCE(MAX(position), 0) + 1 AS p FROM routine_exercises WHERE routine_id = ?', [routineId]);
     await db.run('INSERT INTO routine_exercises (id, routine_id, exercise_id, position, rest_seconds) VALUES (?,?,?,?,?)', [id, routineId, exerciseId, p!.p, restSeconds]);
     for (let i = 0; i < sets.length; i++) await insertSet(db, id, i + 1, sets[i]);
   });
   return id;
 }
-export const removeRoutineExercise = (db: Db, id: string) => db.run('DELETE FROM routine_exercises WHERE id = ?', [id]);
+export const removeRoutineExercise = (db: Db, id: string) => undoable(db, 'Ejercicio quitado de la rutina', (db) => db.run('DELETE FROM routine_exercises WHERE id = ?', [id]));
 /** Cambia el ejercicio de un hueco conservando series y repeticiones; el peso se vacía porque no es comparable. */
-export const replaceRoutineExercise = (db: Db, id: string, exerciseId: string) => db.tx(async () => {
+export const replaceRoutineExercise = (db: Db, id: string, exerciseId: string) => undoable(db, 'Ejercicio sustituido en la rutina', async (db) => {
   await db.run('UPDATE routine_exercises SET exercise_id = ?, machine_id = NULL WHERE id = ?', [exerciseId, id]);
   await db.run('UPDATE routine_sets SET weight_kg = NULL WHERE routine_exercise_id = ?', [id]);
   await db.run("UPDATE recommendations SET status = 'expired' WHERE routine_exercise_id = ? AND status = 'pending'", [id]);
 });
 export async function moveRoutineExercise(db: Db, routineId: string, id: string, dir: -1 | 1) {
-  await db.tx(async () => {
+  await db.tx(async (db) => {
     const ids = (await db.all<{ id: string }>('SELECT id FROM routine_exercises WHERE routine_id = ? ORDER BY position', [routineId])).map((r) => r.id);
     const i = ids.indexOf(id), j = i + dir;
     if (i < 0 || j < 0 || j >= ids.length) return;
@@ -80,10 +81,10 @@ export async function moveRoutineExercise(db: Db, routineId: string, id: string,
 }
 export const updateRoutineExercise = (db: Db, id: string, p: { restSeconds: number; notes: string; machineId: string | null }) =>
   db.run('UPDATE routine_exercises SET rest_seconds = ?, notes = ?, machine_id = ? WHERE id = ?', [p.restSeconds, p.notes, p.machineId, id]);
-export const saveRoutineSets = (db: Db, reId: string, sets: PlanSet[]) => db.tx(async () => {
+export const saveRoutineSets = (db: Db, reId: string, sets: PlanSet[]) => undoable(db, 'Series de la rutina', async (db) => {
   await db.run('DELETE FROM routine_sets WHERE routine_exercise_id = ?', [reId]);
   for (let i = 0; i < sets.length; i++) await insertSet(db, reId, i + 1, sets[i]);
 });
 /** Aplica los descansos generales (básicos y aislamientos) a todas las rutinas. */
-export const applyRestDefaults = (db: Db, compound: number, isolation: number) =>
-  db.run('UPDATE routine_exercises SET rest_seconds = CASE (SELECT compound FROM exercises e WHERE e.id = exercise_id) WHEN 1 THEN ? ELSE ? END', [compound, isolation]);
+export const applyRestDefaults = (db: Db, compound: number, isolation: number) => undoable(db, 'Descansos generales', (db) =>
+  db.run('UPDATE routine_exercises SET rest_seconds = CASE (SELECT compound FROM exercises e WHERE e.id = exercise_id) WHEN 1 THEN ? ELSE ? END', [compound, isolation]));

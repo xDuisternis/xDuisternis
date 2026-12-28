@@ -1,4 +1,4 @@
--- Generado por npm run db:initial. Versión del esquema: 2
+-- Generado por npm run db:initial. Versión del esquema: 3
 CREATE TRIGGER tr_body_metrics_del AFTER DELETE ON body_metrics BEGIN INSERT OR REPLACE INTO tombstones VALUES ('body_metrics', OLD.id, strftime('%Y-%m-%dT%H:%M:%fZ','now')); END;
 
 CREATE TRIGGER tr_body_metrics_ins AFTER INSERT ON body_metrics WHEN NEW.updated_at IS NULL BEGIN UPDATE body_metrics SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = NEW.id; END;
@@ -10,6 +10,12 @@ CREATE TRIGGER tr_daily_activity_del AFTER DELETE ON daily_activity BEGIN INSERT
 CREATE TRIGGER tr_daily_activity_ins AFTER INSERT ON daily_activity WHEN NEW.updated_at IS NULL BEGIN UPDATE daily_activity SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = NEW.id; END;
 
 CREATE TRIGGER tr_daily_activity_upd AFTER UPDATE ON daily_activity WHEN NEW.updated_at IS OLD.updated_at BEGIN UPDATE daily_activity SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = NEW.id; END;
+
+CREATE TRIGGER tr_deloads_del AFTER DELETE ON deloads BEGIN INSERT OR REPLACE INTO tombstones VALUES ('deloads', OLD.id, strftime('%Y-%m-%dT%H:%M:%fZ','now')); END;
+
+CREATE TRIGGER tr_deloads_ins AFTER INSERT ON deloads WHEN NEW.updated_at IS NULL BEGIN UPDATE deloads SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = NEW.id; END;
+
+CREATE TRIGGER tr_deloads_upd AFTER UPDATE ON deloads WHEN NEW.updated_at IS OLD.updated_at BEGIN UPDATE deloads SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = NEW.id; END;
 
 CREATE TRIGGER tr_exercise_aliases_del AFTER DELETE ON exercise_aliases BEGIN INSERT OR REPLACE INTO tombstones VALUES ('exercise_aliases', OLD.id, strftime('%Y-%m-%dT%H:%M:%fZ','now')); END;
 
@@ -117,6 +123,8 @@ CREATE TABLE body_metrics (id TEXT PRIMARY KEY, date TEXT NOT NULL, metric TEXT 
 
 CREATE TABLE daily_activity (id TEXT PRIMARY KEY, steps INTEGER NOT NULL CHECK (steps >= 0), source TEXT NOT NULL CHECK (source IN ('health','manual')), updated_at TEXT);
 
+CREATE TABLE deloads (id TEXT PRIMARY KEY, start_date TEXT NOT NULL, end_date TEXT NOT NULL CHECK (end_date >= start_date), reason TEXT NOT NULL DEFAULT '', updated_at TEXT);
+
 CREATE TABLE exercise_aliases (id TEXT PRIMARY KEY, exercise_id TEXT NOT NULL REFERENCES exercises(id) ON DELETE CASCADE, updated_at TEXT);
 
 CREATE TABLE exercises (
@@ -166,6 +174,12 @@ CREATE TABLE settings (id TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT
 
 CREATE TABLE tombstones (table_name TEXT NOT NULL, row_id TEXT NOT NULL, deleted_at TEXT NOT NULL, PRIMARY KEY (table_name, row_id));
 
+CREATE TABLE undo_rows (step_id INTEGER NOT NULL REFERENCES undo_steps(id) ON DELETE CASCADE, table_name TEXT NOT NULL, row_id TEXT NOT NULL, before TEXT, PRIMARY KEY (step_id, table_name, row_id)) WITHOUT ROWID;
+
+CREATE TABLE undo_state (id INTEGER PRIMARY KEY CHECK (id = 1), step_id INTEGER);
+
+CREATE TABLE undo_steps (id INTEGER PRIMARY KEY AUTOINCREMENT, label TEXT NOT NULL, created_at TEXT NOT NULL);
+
 CREATE TABLE week_template (id INTEGER PRIMARY KEY CHECK (id BETWEEN 1 AND 7), kind TEXT NOT NULL, routine_id TEXT REFERENCES routines(id) ON DELETE SET NULL, title TEXT NOT NULL, updated_at TEXT);
 
 CREATE TABLE workout_exercises (
@@ -183,7 +197,7 @@ CREATE TABLE workout_sets (
 CREATE TABLE workouts (
   id TEXT PRIMARY KEY, routine_id TEXT REFERENCES routines(id) ON DELETE SET NULL, title TEXT NOT NULL, status TEXT NOT NULL CHECK (status IN ('active','completed')),
   date TEXT NOT NULL, started_at TEXT, ended_at TEXT, notes TEXT NOT NULL DEFAULT '', effort INTEGER CHECK (effort BETWEEN 1 AND 10),
-  source TEXT NOT NULL DEFAULT 'app' CHECK (source IN ('app','seed','hevy_csv','hevy_api')), external_key TEXT UNIQUE, updated_at TEXT);
+  source TEXT NOT NULL DEFAULT 'app' CHECK (source IN ('app','seed','hevy_csv','hevy_api')), external_key TEXT UNIQUE, updated_at TEXT, deload INTEGER NOT NULL DEFAULT 0);
 
 CREATE INDEX ix_me_date ON meal_entries(date);
 

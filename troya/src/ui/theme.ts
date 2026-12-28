@@ -1,9 +1,13 @@
-/** Carbón, mármol y bronce. La pátina (bronce oxidado) marca lo conseguido; la terracota, lo que pide atención. */
+/**
+ * Carbón, mármol y bronce, con contraste para leer de un vistazo entre series.
+ * Cada estado tiene su color y nunca va solo: siempre lleva icono y palabra.
+ * Pátina = hecho · oro = récord · acero = descarga · terracota = atención.
+ */
 export const C = {
-  bg: '#0B0B0C', surface: '#151516', raised: '#1E1E20', line: '#2B2A2C', lineSoft: '#1F1F21',
-  text: '#F1ECE2', muted: '#A39D92', faint: '#7C776E',
-  bronze: '#C28D50', gold: '#E3BC7E', bronzeDim: '#3A2C1C', onBronze: '#17100A',
-  patina: '#74B49C', patinaDim: '#1C2D27', terracotta: '#DE7B5B', terracottaDim: '#351E17',
+  bg: '#0A0A0B', surface: '#151516', raised: '#222226', line: '#2E2D30', lineSoft: '#1F1F21',
+  text: '#F7F3EA', muted: '#BDB6AA', faint: '#8C867C',
+  bronze: '#C9944F', gold: '#F0C987', bronzeDim: '#3A2A12', onBronze: '#17100A',
+  patina: '#7FCBAC', patinaDim: '#14291F', steel: '#A3BFDA', steelDim: '#182431', terracotta: '#F2997A', terracottaDim: '#351E17',
   /** Colores de gráfica validados sobre `surface` (contraste y daltonismo). */
   chartA: '#B9803F', chartB: '#3FA287',
 } as const;

@@ -68,6 +68,40 @@ export async function createBackup(db: Db, withPhotos: boolean): Promise<void> {
   await Sharing.shareAsync(out.uri, { mimeType: 'application/zip', dialogTitle: 'Guardar copia de TROYA' });
 }
 
+/** Solo los datos, sin fotos, en un JSON que se puede leer, guardar y volver a importar. */
+export async function exportJson(db: Db) { await shareText(`troya-datos-${today()}.json`, JSON.stringify(await exportData(db), null, 1), 'application/json'); }
+
+// ───────── Copias automáticas ─────────
+// Se guardan dentro de la app: cubren un error o un borrado, no la pérdida del teléfono.
+export const AUTO_KEEP = 10;
+export interface AutoCopy { name: string; at: Date; reason: 'auto' | 'antes'; bytes: number }
+const AUTO = /^(auto|antes)-(\d+)\.json$/;
+const autoFiles = () => dir('copias').list().filter((f): f is File => f instanceof File && AUTO.test(f.name));
+export function listAutoCopies(): AutoCopy[] {
+  if (web) return [];
+  return autoFiles().map((f) => { const m = AUTO.exec(f.name)!; return { name: f.name, reason: m[1] as AutoCopy['reason'], at: new Date(Number(m[2])), bytes: f.size ?? 0 }; }).sort((a, b) => b.at.getTime() - a.at.getTime());
+}
+/** Escribe primero un archivo provisional y después lo renombra: una copia a medias nunca sustituye a una buena. */
+export async function saveAutoCopy(db: Db, reason: AutoCopy['reason'] = 'auto') {
+  if (web) return;
+  const tmp = new File(dir('copias'), 'provisional.tmp'); if (tmp.exists) tmp.delete();
+  await tmp.write(JSON.stringify(await exportData(db)));
+  await tmp.move(new File(dir('copias'), `${reason}-${Date.now()}.json`));
+  for (const kind of ['auto', 'antes'] as const) listAutoCopies().filter((c) => c.reason === kind).slice(kind === 'auto' ? AUTO_KEEP : 2).forEach((c) => new File(dir('copias'), c.name).delete());
+}
+/** Una al día como mucho. */
+export async function dailyCopy(db: Db) {
+  if (web) return;
+  const last = listAutoCopies().find((c) => c.reason === 'auto');
+  if (!last || Date.now() - last.at.getTime() > 20 * 3600_000) await saveAutoCopy(db);
+}
+export async function openAutoCopy(name: string): Promise<PickedBackup> {
+  const data = validateBackup(parseBackupJson(await new File(dir('copias'), name).text()));
+  return { data, photos: 0, apply: (db) => restoreData(db, data) };
+}
+/** Al borrar todos los datos también desaparecen las copias internas. */
+export function removeAutoCopies() { if (web) return; for (const n of ['copias', 'copias-actualizacion']) { dir(n).delete(); dir(n); } }
+
 /** Borra las fotos que ya no pertenecen a ningún registro, por ejemplo tras restaurar otra copia. */
 async function removeOrphans(db: Db) {
   const keep = new Set((await db.all<{ file_name: string }>('SELECT file_name FROM photos')).map((p) => p.file_name)), { referencePhoto } = await loadSettings(db);

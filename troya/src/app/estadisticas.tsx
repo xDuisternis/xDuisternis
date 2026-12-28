@@ -5,20 +5,19 @@ import { exerciseMap, listMachines } from '../db/exercises';
 import { listWorkouts, setFacts } from '../db/workouts';
 import { addDays, diffDays, RANGE_LABEL, RANGES, rangeStart, shortDate, weekStart, type Range } from '../domain/dates';
 import { num, plural, signed } from '../domain/format';
-import { muscleLoad, personalRecords, RECORD_LABEL, sessionPoints, weeklySummary } from '../domain/stats';
+import { personalRecords, RECORD_LABEL, sessionPoints, weeklySummary } from '../domain/stats';
 import { ALL_MUSCLES, MUSCLE_LABEL } from '../domain/types';
-import { normalizeLevels } from '../features/muscles';
+import { scoreSets, volumeRules } from '../domain/volume';
 import { useData, useQuery, useUnits } from '../hooks/data';
-import { BodyMap } from '../ui/BodyMap';
 import { BarChart, LineChart } from '../ui/charts';
-import { Bar, Card, Chip, Empty, Group, Loading, Note, Row, Screen, Section, Segmented, T } from '../ui/kit';
+import { Card, Chip, Empty, Group, Loading, Note, Row, Screen, Section, Segmented, T } from '../ui/kit';
 import { C, S } from '../ui/theme';
 
 type Tab = 'fuerza' | 'volumen' | 'frecuencia' | 'records';
 /** Orden en que se ofrecen los ejercicios de referencia. */
 const KEY = ['press-banca-barra', 'jalon-pecho', 'remo', 'hack-squat', 'press-hombro', 'press-militar', 'elevacion-lateral'];
 export default function Stats() {
-  const { today, settings } = useData(), u = useUnits(), [tab, setTab] = useState<Tab>('fuerza'), [range, setRange] = useState<Range>('3M'), [sel, setSel] = useState<string | null>(null), [met, setMet] = useState<'e1rm' | 'peso' | 'reps'>('e1rm'), [vm, setVm] = useState<'sets' | 'volume' | 'reps'>('sets');
+  const { today, settings } = useData(), u = useUnits(), [tab, setTab] = useState<Tab>('fuerza'), [range, setRange] = useState<Range>('3M'), [sel, setSel] = useState<string | null>(null), [met, setMet] = useState<'e1rm' | 'peso' | 'reps'>('e1rm'), [vm, setVm] = useState<'useful' | 'sets' | 'volume' | 'reps'>('useful');
   const { data } = useQuery(async (d) => ({ facts: await setFacts(d), exs: await exerciseMap(d), machines: new Map((await listMachines(d)).map((m) => [m.id, m.name])), ws: await listWorkouts(d, { limit: 5000 }) }));
   const from = rangeStart(range, today), start = data?.ws[data.ws.length - 1]?.date ?? today, realFrom = from > start ? from : start;
   const v = useMemo(() => {
@@ -28,14 +27,15 @@ export default function Stats() {
     const rank = (id: string) => { const i = KEY.findIndex((k) => id.startsWith(k)); return i < 0 ? 99 : i; };
     const lifts = [...keys.entries()].map(([k, x]) => ({ k, ...x, name: `${data.exs.get(x.ex)!.name}${x.mc ? ` · ${data.machines.get(x.mc)}` : ''}` })).sort((a, b) => rank(a.ex) - rank(b.ex) || b.n.size - a.n.size);
     const weeks = Math.min(52, Math.max(1, Math.ceil((diffDays(today, weekStart(realFrom)) + 1) / 7)));
-    return { lifts, load: muscleLoad(data.facts, from, today), weeks, summary: weeklySummary(data.facts, data.ws, today, weeks), records: personalRecords(data.facts).filter((r) => r.date >= from).reverse(), workouts: data.ws.filter((w) => w.date >= from) };
-  }, [data, from, realFrom, today]);
+    const useful = new Map<string, number>();
+    for (const s of scoreSets(data.facts, volumeRules(settings.heavy.on))) { const k = weekStart(s.f.date); useful.set(k, (useful.get(k) ?? 0) + s.value); }
+    return { lifts, weeks, summary: weeklySummary(data.facts, data.ws, today, weeks).map((s) => ({ ...s, useful: useful.get(s.week) ?? 0 })), records: personalRecords(data.facts).filter((r) => r.date >= from).reverse(), workouts: data.ws.filter((w) => w.date >= from) };
+  }, [data, from, realFrom, today, settings.heavy.on]);
   if (!data || !v) return <Loading />;
   const lift = v.lifts.find((l) => l.k === sel) ?? v.lifts[0], pts = lift ? sessionPoints(data.facts, lift.ex, lift.mc).filter((p) => p.date >= from) : [];
   const series = pts.flatMap((p) => { const x = met === 'e1rm' ? p.bestE1rm : met === 'peso' ? p.topWeight : p.reps; return x == null ? [] : [{ date: p.date, value: met === 'reps' ? x : u.toW(x) }]; });
   const wk = v.summary.map((s) => ({ key: s.week, label: shortDate(s.week).split(' ').slice(0, 2).join(' '), detail: `semana del ${shortDate(s.week)}`, value: vm === 'volume' ? u.toW(s.volume) : s[vm] }));
-  const load = ALL_MUSCLES.map((m) => ({ m, l: v.load.get(m) })).filter((x) => x.l && (x.l.direct > 0 || x.l.indirect > 0)).sort((a, b) => b.l!.effective - a.l!.effective), top = Math.max(1, ...load.map((x) => x.l!.effective)), wks = Math.max(1, v.weeks);
-  const levels = normalizeLevels(Object.fromEntries(load.map((x) => [x.m, x.l!.effective])));
+  const wks = Math.max(1, v.weeks);
   const days = Object.fromEntries(ALL_MUSCLES.map((m) => [m, new Set(data.facts.filter((f) => f.date >= from && f.kind !== 'warmup' && f.primary.includes(m)).map((f) => f.date)).size]));
   const none = !data.facts.length;
   return (
@@ -60,15 +60,11 @@ export default function Stats() {
       {!none && tab === 'volumen' && (
         <>
           <View style={{ gap: S.md }}>
-            <Segmented value={vm} onChange={setVm} options={[{ id: 'sets', label: 'Series' }, { id: 'volume', label: 'Peso total' }, { id: 'reps', label: 'Repeticiones' }]} />
-            <Card><BarChart label="Trabajo semanal" data={wk} unit={vm === 'volume' ? u.w : vm === 'sets' ? 'series' : 'reps'} /></Card>
-            <Note>Hacer más volumen no equivale a progresar. Compáralo con la pestaña Fuerza antes de sacar conclusiones. El calentamiento no cuenta.</Note>
+            <Segmented value={vm} onChange={setVm} options={[{ id: 'useful', label: 'Útiles' }, { id: 'sets', label: 'Series' }, { id: 'volume', label: 'Peso' }, { id: 'reps', label: 'Reps' }]} />
+            <Card><BarChart label="Trabajo semanal" data={wk} unit={vm === 'volume' ? u.w : vm === 'sets' ? 'series' : vm === 'useful' ? 'útiles' : 'reps'} /></Card>
+            <Note>Hacer más volumen no equivale a progresar. Compáralo con la pestaña Fuerza antes de sacar conclusiones. El calentamiento no cuenta, y en los ejercicios con el propio peso se suma el del cuerpo.</Note>
           </View>
-          <Section title="Series efectivas por músculo">
-            <View style={{ flexDirection: 'row', justifyContent: 'center' }}><BodyMap levels={levels} side="front" height={220} /><BodyMap levels={levels} side="back" height={220} /></View>
-            {load.map(({ m, l }) => <View key={m} style={{ gap: 5 }}><View style={{ flexDirection: 'row', alignItems: 'baseline' }}><T v="strong" style={{ flex: 1 }}>{MUSCLE_LABEL[m]}</T><T v="strong">{num(l!.effective / wks, 1)}</T><T v="small"> por semana</T></View><Bar ratio={l!.effective / top} height={5} /><T v="small">{plural(l!.direct, 'serie directa', 'series directas')} · {num(l!.indirect, 0)} como ayuda en el periodo</T></View>)}
-            <T v="small">Se cuenta como efectiva una serie de 5 a 30 repeticiones con RIR 4 o menos; si no hay RIR, se da por válida. El trabajo de ayuda vale media serie.</T>
-          </Section>
+          <Group><Row first title="Volumen y fatiga" sub="Series útiles por músculo, reparto y recuperación" onPress={() => router.push('/volumen')} /></Group>
         </>
       )}
       {!none && tab === 'frecuencia' && (

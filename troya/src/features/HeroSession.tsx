@@ -2,15 +2,17 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { activeDeload } from '../db/deloads';
 import { exerciseMap } from '../db/exercises';
 import { movePlanDay } from '../db/plan';
 import { countSets, estimateMinutes, getRoutine } from '../db/routines';
 import { activeWorkout, startWorkout, todaySession } from '../db/workouts';
 import { dayName, diffDays, relativeDay } from '../domain/dates';
 import { duration, plural } from '../domain/format';
+import { deloadSets } from '../domain/heavy';
 import { useData, useQuery } from '../hooks/data';
 import { BodyMap } from '../ui/BodyMap';
-import { IconPlay } from '../ui/icons';
+import { IconFeather, IconPlay } from '../ui/icons';
 import { Button, T, useDialog } from '../ui/kit';
 import { C, R, S } from '../ui/theme';
 import { bestSide, muscleLevels } from './muscles';
@@ -32,11 +34,12 @@ export function HeroSession() {
   const { db, today, bump } = useData(); const { start, busy } = useStart(); const { toast } = useDialog();
   const { data } = useQuery(async (d) => {
     const active = await activeWorkout(d), s = await todaySession(d, today);
-    const id = active ? active.routineId : s.plan?.routineId, routine = id ? await getRoutine(d, id) : null;
-    return { active, s, routine, levels: routine ? muscleLevels(routine.exercises, await exerciseMap(d)) : {} };
+    const id = active ? active.routineId : s.plan?.routineId, full = id ? await getRoutine(d, id) : null, deload = active ? active.deload : !!(await activeDeload(d, today));
+    const routine = full && deload ? { ...full, exercises: full.exercises.map((e) => ({ ...e, sets: deloadSets(e.sets, 2.5) })) } : full;
+    return { active, s, routine, deload, levels: routine ? muscleLevels(routine.exercises, await exerciseMap(d)) : {} };
   }, [today]);
   if (!data) return <View style={{ height: 308, borderRadius: R.lg, backgroundColor: C.surface }} />;
-  const { active, s, routine, levels } = data, p = s.plan;
+  const { active, s, routine, levels, deload } = data, p = s.plan;
   const now = !!active || s.when === 'today' || s.when === 'missed';
   const when = active ? 'En curso' : !p ? 'Sin sesiones pendientes' : s.when === 'today' ? 'Hoy' : s.when === 'missed' ? `Pendiente del ${dayName(p.date)}` : `${s.when === 'done' ? 'Hoy ya has entrenado. Siguiente' : 'Siguiente'}: ${diffDays(p.date, today) === 1 ? 'mañana' : diffDays(p.date, today) < 7 ? dayName(p.date) : relativeDay(p.date, today)}`;
   return (
@@ -50,6 +53,7 @@ export function HeroSession() {
       <View style={{ padding: S.lg, gap: S.lg, minHeight: 308, justifyContent: 'space-between' }}>
         <View style={{ width: '64%', gap: S.sm }}>
           <T v="label" c={C.gold}>{when}</T>
+          {deload && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><IconFeather size={15} color={C.steel} /><T v="label" c={C.steel}>Descarga</T></View>}
           <T v="title" style={{ fontSize: 32, lineHeight: 39 }}>{active?.title ?? p?.title ?? 'Semana completa'}</T>
           {routine && <T v="label" style={{ lineHeight: 22 }}>{duration(estimateMinutes(routine))} aprox.{'\n'}{plural(routine.exercises.length, 'ejercicio')}{'\n'}{plural(countSets(routine), 'serie')}</T>}
         </View>

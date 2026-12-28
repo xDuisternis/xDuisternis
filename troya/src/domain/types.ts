@@ -13,7 +13,7 @@ export const TRACKED_MUSCLES: Muscle[] = ['pecho', 'espalda', 'hombro', 'hombro_
 
 export type SetKind = 'normal' | 'top' | 'backoff' | 'warmup' | 'drop' | 'rest_pause' | 'failure';
 export const SET_KIND_LABEL: Record<SetKind, string> = {
-  normal: 'Normal', top: 'Principal', backoff: 'Descarga', warmup: 'Calentamiento', drop: 'Drop set', rest_pause: 'Rest-pause', failure: 'Al fallo',
+  normal: 'Normal', top: 'Principal', backoff: 'Back-off', warmup: 'Calentamiento', drop: 'Drop set', rest_pause: 'Rest-pause', failure: 'Al fallo',
 };
 
 /** total: peso completo · per_hand: peso de cada mancuerna · bodyweight: solo el lastre añadido */
@@ -32,7 +32,8 @@ export interface Exercise {
 export interface Machine { id: string; exerciseId: string; name: string }
 
 export interface PlanSet { kind: SetKind; repMin: number; repMax: number; weight: number | null; rirMin: number; rirMax: number }
-export interface DoneSet { kind: SetKind; weight: number | null; reps: number | null; rir: number | null }
+/** `load` es lo que se mueve de verdad: en dominadas o fondos, el cuerpo más el lastre. Si falta, vale `weight`. */
+export interface DoneSet { kind: SetKind; weight: number | null; reps: number | null; rir: number | null; load?: number | null }
 export type Technique = 'good' | 'poor' | null;
 /** Una sesión pasada de un ejercicio concreto en un equipo concreto. */
 export interface SessionLog { workoutId: string; date: string; sets: DoneSet[]; technique: Technique; discomfort: number; effort: number | null }
@@ -40,8 +41,16 @@ export interface SessionLog { workoutId: string; date: string; sets: DoneSet[]; 
 /** Serie registrada junto a los datos que necesitan las estadísticas. */
 export interface SetFact {
   workoutId: string; date: string; exerciseId: string; machineId: string | null; exerciseName: string;
-  primary: Muscle[]; secondary: Muscle[]; loadMode: LoadMode; kind: SetKind; weight: number; reps: number; rir: number | null;
+  primary: Muscle[]; secondary: Muscle[]; loadMode: LoadMode; compound: boolean; kind: SetKind; weight: number; reps: number; rir: number | null;
+  /** Peso movido, con la parte del cuerpo que se levanta. */
+  load: number;
+  /** Hueco de la rutina: el banco pesado del lunes y el ligero del jueves no se comparan entre sí. */
+  slot: string | null;
+  /** Hecha en una semana de descarga: no cuenta para récords, tendencias ni progresión. */
+  deload: boolean;
 }
+/** Parte del peso corporal que se levanta en cada repetición. En ejercicios de tronco no es comparable y se ignora. */
+export const bodyShare = (e: { id: string; loadMode: LoadMode; compound: boolean }) => (e.loadMode !== 'bodyweight' || !e.compound ? 0 : e.id === 'flexiones' ? 0.64 : 1);
 
 export type BodyMetric = 'peso' | 'cintura' | 'pecho' | 'brazo_relajado' | 'brazo_contraido' | 'muslo' | 'cadera';
 export const BODY_METRICS: { id: BodyMetric; label: string; unit: 'kg' | 'cm'; hint: string; min: number; max: number }[] = [

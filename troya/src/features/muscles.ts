@@ -1,14 +1,14 @@
 import type { Exercise, Muscle, SetKind } from '../domain/types';
 import { BACK_ONLY } from '../ui/BodyMap';
 
-/** Intensidad relativa de cada músculo en una sesión: una serie cuenta 1 para el principal y 0,35 para el secundario. */
+/** Intensidad relativa de cada músculo en una sesión: una serie entera para el principal y media para los que ayudan. */
 export function muscleLevels(items: { exerciseId: string; sets: { kind: SetKind }[] }[], exercises: Map<string, Exercise>): Partial<Record<Muscle, number>> {
   const raw: Partial<Record<Muscle, number>> = {};
   for (const i of items) {
     const e = exercises.get(i.exerciseId); if (!e) continue;
     const n = i.sets.filter((s) => s.kind !== 'warmup').length;
     for (const m of e.primary) raw[m] = (raw[m] ?? 0) + n;
-    for (const m of e.secondary) raw[m] = (raw[m] ?? 0) + n * 0.35;
+    for (const m of e.secondary) raw[m] = (raw[m] ?? 0) + n * 0.5;
   }
   return normalizeLevels(raw);
 }

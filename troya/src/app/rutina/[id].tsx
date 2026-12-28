@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native';
 import { ensureMachine, exerciseMap, listMachines } from '../../db/exercises';
 import { addRoutineExercise, countSets, estimateMinutes, getRoutine, moveRoutineExercise, removeRoutineExercise, renameRoutine, replaceRoutineExercise, saveRoutineSets, updateRoutineExercise, type RoutineExercise } from '../../db/routines';
 import { duration, plural } from '../../domain/format';
+import { planText } from '../../domain/planText';
 import { SET_KIND_LABEL, type Exercise, type Machine, type PlanSet, type SetKind } from '../../domain/types';
 import { ExercisePicker } from '../../features/ExercisePicker';
 import { useStart } from '../../features/HeroSession';
@@ -14,12 +15,6 @@ import { Button, Chip, Field, IconBtn, Loading, NumField, Screen, Section, Sheet
 import { PoseThumb } from '../../ui/PoseView';
 import { C, R, S } from '../../ui/theme';
 
-/** «2 × 8–12 · 60 kg» por cada bloque de series iguales. */
-export function planText(sets: PlanSet[], kg: (n: number) => string) {
-  const g: { s: PlanSet; n: number }[] = [];
-  for (const s of sets) { const l = g[g.length - 1]; if (l && l.s.kind === s.kind && l.s.repMin === s.repMin && l.s.repMax === s.repMax && l.s.weight === s.weight) l.n++; else g.push({ s, n: 1 }); }
-  return g.map(({ s, n }) => `${n} × ${s.repMin === s.repMax ? s.repMin : `${s.repMin}–${s.repMax}`} · ${s.weight == null ? 'peso por ajustar' : kg(s.weight)}`).join('\n');
-}
 export default function RoutineScreen() {
   const { id } = useLocalSearchParams<{ id: string }>(), { db, bump } = useData(), u = useUnits(), { confirm } = useDialog(), { start, busy } = useStart();
   const { data } = useQuery(async (d) => ({ r: await getRoutine(d, id), exs: await exerciseMap(d), machines: await listMachines(d) }), [id]);
@@ -77,8 +72,15 @@ function EditExercise({ re, ex, machines, onClose, onSave, onSwap, onRemove }: {
         <Button small kind="secondary" icon={IconPlus} title="Añadir serie" onPress={() => setSets([...sets, sets[sets.length - 1] ?? { kind: 'normal', repMin: 8, repMax: 12, weight: null, rirMin: ex.rirMin, rirMax: ex.rirMax }])} />
       </Section>
       <View>
-        <Stepper label="RIR objetivo mínimo" value={sets[0]?.rirMin ?? 1} step={1} max={5} onChange={(n) => setSets(sets.map((s) => ({ ...s, rirMin: n, rirMax: Math.max(n, s.rirMax) })))} />
-        <Stepper label="RIR objetivo máximo" value={sets[0]?.rirMax ?? 2} step={1} max={5} onChange={(n) => setSets(sets.map((s) => ({ ...s, rirMax: n, rirMin: Math.min(n, s.rirMin) })))} />
+        {[...new Set(sets.filter((s) => s.kind !== 'warmup').map((s) => s.kind))].map((k, _, ks) => {
+          const at = sets.find((s) => s.kind === k)!, name = ks.length > 1 ? ` · ${SET_KIND_LABEL[k].toLowerCase()}` : '', all = (p: (s: PlanSet) => Partial<PlanSet>) => setSets(sets.map((s) => (s.kind === k ? { ...s, ...p(s) } : s)));
+          return (
+            <View key={k}>
+              <Stepper label={`RIR mínimo${name}`} value={at.rirMin} step={1} max={5} onChange={(n) => all((s) => ({ rirMin: n, rirMax: Math.max(n, s.rirMax) }))} />
+              <Stepper label={`RIR máximo${name}`} value={at.rirMax} step={1} max={5} onChange={(n) => all((s) => ({ rirMax: n, rirMin: Math.min(n, s.rirMin) }))} />
+            </View>
+          );
+        })}
         <Stepper label="Descanso" value={secs} step={15} min={15} max={600} format={(n) => `${n} s`} onChange={setSecs} />
       </View>
       <View style={{ gap: S.sm }}><T v="label">Equipo</T>{machines.length > 0 && <Wrap><Chip label="Sin especificar" on={!mc && !mn} onPress={() => { setMc(null); setMn(''); }} />{machines.map((m) => <Chip key={m.id} label={m.name} on={mc === m.id && !mn} onPress={() => { setMc(m.id); setMn(''); }} />)}</Wrap>}<Field label="Otro equipo" value={mn} onChangeText={setMn} placeholder="Marca o zona del gimnasio" maxLength={40} /></View>

@@ -1,5 +1,5 @@
 import { addDays, diffDays, weekStart } from './dates';
-import type { DoneSet, LoadMode, Measurement, Muscle, SetFact, SetKind } from './types';
+import type { DoneSet, LoadMode, Measurement, SetFact, SetKind } from './types';
 
 export const isWorking = (k: SetKind) => k !== 'warmup';
 
@@ -7,26 +7,32 @@ export const isWorking = (k: SetKind) => k !== 'warmup';
 export const setVolume = (weight: number, reps: number, mode: LoadMode) => weight * reps * (mode === 'per_hand' ? 2 : 1);
 
 /**
- * 1RM estimado (media de Epley y Brzycki, contando las repeticiones en reserva si se registraron).
- * Por encima de 12 repeticiones totales la estimación deja de ser fiable y se devuelve null.
+ * 1RM estimado. Hasta 12 repeticiones, media de Epley y Brzycki; de 13 a 30, la curva de Wathan, que enlaza con la anterior
+ * y permite seguir la tendencia de los aislamientos. Por encima de 12 es solo orientativo.
  */
 export function e1rm(weight: number, reps: number, rir: number | null = null): number | null {
   const r = reps + (rir ?? 0);
-  if (weight <= 0 || reps < 1 || r > 12) return null;
+  if (weight <= 0 || reps < 1 || r > 30) return null;
   if (r === 1) return weight;
-  return (weight * (1 + r / 30) + (weight * 36) / (37 - r)) / 2;
+  return r <= 12 ? (weight * (1 + r / 30) + (weight * 36) / (37 - r)) / 2 : weight / (0.488 + 0.538 * Math.exp(-0.075 * r));
 }
 /** Para comparar sesiones se ignora el RIR: los datos importados no lo tienen y mezclarlo falsearía la tendencia. */
-export const bestE1rm = (sets: { weight: number | null; reps: number | null; kind: SetKind }[]) =>
+export const bestE1rm = (sets: DoneSet[]) =>
   sets.reduce<number | null>((best, s) => {
     if (!isWorking(s.kind) || s.weight == null || s.reps == null) return best;
-    const v = e1rm(s.weight, s.reps);
+    const v = e1rm(s.load ?? s.weight, s.reps);
     return v != null && (best == null || v > best) ? v : best;
   }, null);
 
-/** Serie que probablemente estimula crecimiento: de trabajo, 5–30 repeticiones y a 4 o menos del fallo. */
-export const isEffective = (f: { kind: SetKind; reps: number; rir: number | null }) =>
-  isWorking(f.kind) && f.reps >= 5 && f.reps <= 30 && (f.rir == null || f.rir <= 4);
+/**
+ * Series comparables con la última sesión: las del mismo hueco de la rutina, más las que no lo indican (importadas).
+ * Las de otro hueco conocido y las de semanas de descarga quedan fuera.
+ */
+export function comparable(facts: SetFact[], exerciseId: string, machineId?: string | null): SetFact[] {
+  const mine = facts.filter((f) => f.exerciseId === exerciseId && !f.deload && isWorking(f.kind) && (machineId === undefined || f.machineId === machineId));
+  const slot = mine[mine.length - 1]?.slot;
+  return slot ? mine.filter((f) => f.slot === slot || f.slot == null) : mine;
+}
 
 export interface SessionPoint {
   workoutId: string; date: string; topWeight: number; bestE1rm: number | null; volume: number; sets: number; reps: number; bestSet: { weight: number; reps: number };
@@ -35,7 +41,7 @@ export interface SessionPoint {
 export function sessionPoints(facts: SetFact[], exerciseId: string, machineId?: string | null): SessionPoint[] {
   const map = new Map<string, SetFact[]>();
   for (const f of facts) {
-    if (f.exerciseId !== exerciseId || !isWorking(f.kind) || (machineId !== undefined && f.machineId !== machineId)) continue;
+    if (f.exerciseId !== exerciseId || f.deload || !isWorking(f.kind) || (machineId !== undefined && f.machineId !== machineId)) continue;
     const list = map.get(f.workoutId);
     if (list) list.push(f); else map.set(f.workoutId, [f]);
   }
@@ -43,24 +49,10 @@ export function sessionPoints(facts: SetFact[], exerciseId: string, machineId?: 
     const best = s.reduce((a, b) => (b.weight > a.weight || (b.weight === a.weight && b.reps > a.reps) ? b : a));
     return {
       workoutId, date: s[0].date, topWeight: best.weight, bestE1rm: bestE1rm(s), sets: s.length,
-      reps: s.reduce((a, b) => a + b.reps, 0), volume: s.reduce((a, b) => a + setVolume(b.weight, b.reps, b.loadMode), 0),
+      reps: s.reduce((a, b) => a + b.reps, 0), volume: s.reduce((a, b) => a + setVolume(b.load, b.reps, b.loadMode), 0),
       bestSet: { weight: best.weight, reps: best.reps },
     };
   }).sort((a, b) => a.date.localeCompare(b.date));
-}
-
-export interface MuscleLoad { direct: number; indirect: number; effective: number; volume: number }
-/** Series por músculo. Las directas cuentan 1 y las secundarias 0,5 en las series efectivas estimadas. */
-export function muscleLoad(facts: SetFact[], from: string, to: string): Map<Muscle, MuscleLoad> {
-  const out = new Map<Muscle, MuscleLoad>();
-  const get = (m: Muscle) => { let v = out.get(m); if (!v) out.set(m, (v = { direct: 0, indirect: 0, effective: 0, volume: 0 })); return v; };
-  for (const f of facts) {
-    if (f.date < from || f.date > to || !isWorking(f.kind)) continue;
-    const eff = isEffective(f);
-    for (const m of f.primary) { const v = get(m); v.direct++; v.volume += setVolume(f.weight, f.reps, f.loadMode); if (eff) v.effective++; }
-    for (const m of f.secondary) { const v = get(m); v.indirect++; if (eff) v.effective += 0.5; }
-  }
-  return out;
 }
 
 export interface WeekSummary { week: string; workouts: number; sets: number; volume: number; reps: number }
@@ -71,7 +63,7 @@ export function weeklySummary(facts: SetFact[], workoutDates: { id: string; date
   for (const w of workoutDates) { const s = at(w.date); if (s) s.workouts++; }
   for (const f of facts) {
     const s = at(f.date);
-    if (s && isWorking(f.kind)) { s.sets++; s.reps += f.reps; s.volume += setVolume(f.weight, f.reps, f.loadMode); }
+    if (s && isWorking(f.kind)) { s.sets++; s.reps += f.reps; s.volume += setVolume(f.load, f.reps, f.loadMode); }
   }
   return out;
 }
@@ -80,38 +72,53 @@ export type RecordType = 'peso' | 'e1rm' | 'reps';
 export interface PersonalRecord { exerciseId: string; machineId: string | null; exerciseName: string; type: RecordType; value: number; previous: number; weight: number; reps: number; date: string; workoutId: string }
 export const RECORD_LABEL: Record<RecordType, string> = { peso: 'Peso máximo', e1rm: 'Mejor 1RM estimado', reps: 'Más repeticiones con el mismo peso' };
 
-/**
- * Recorre el historial en orden y devuelve cada marca que superó a la anterior.
- * La primera sesión de un ejercicio solo fija la referencia: no es un récord.
- */
+/** Lo mejor hecho hasta ahora en un ejercicio y equipo. */
+export interface Bests { weight: number; e1rm: number; repsAt: Map<number, number>; sets: number }
+export const noBests = (): Bests => ({ weight: 0, e1rm: 0, repsAt: new Map(), sets: 0 });
+/** Las series encadenadas llegan ya fatigadas: no fijan marcas. */
+export const countsForRecord = (s: { kind: SetKind; reps: number | null }) => isWorking(s.kind) && s.kind !== 'drop' && (s.reps ?? 0) >= 1;
+export function addToBests(b: Bests, s: DoneSet) {
+  if (!countsForRecord(s)) return;
+  const w = s.weight ?? 0;
+  b.sets++; b.weight = Math.max(b.weight, w); b.e1rm = Math.max(b.e1rm, e1rm(s.load ?? w, s.reps!) ?? 0);
+  b.repsAt.set(w, Math.max(b.repsAt.get(w) ?? 0, s.reps!));
+}
+export interface NewRecord { type: RecordType; value: number; previous: number }
+/** Marcas que supera una serie. Sin historial no hay récord: la primera sesión solo fija la referencia. */
+export function recordsIn(b: Bests, s: DoneSet): NewRecord[] {
+  if (!b.sets || !countsForRecord(s)) return [];
+  const w = s.weight ?? 0, est = e1rm(s.load ?? w, s.reps!) ?? 0, out: NewRecord[] = [];
+  if (w > b.weight) out.push({ type: 'peso', value: w, previous: b.weight });
+  if (b.e1rm > 0 && est > b.e1rm + 0.05) out.push({ type: 'e1rm', value: est, previous: b.e1rm });
+  // Más repeticiones con un peso ya usado, salvo que con más peso ya se hicieran tantas o más.
+  const before = b.repsAt.get(w), beaten = Math.max(0, ...[...b.repsAt].filter(([x]) => x > w).map(([, r]) => r));
+  if (before != null && s.reps! > before && s.reps! > beaten) out.push({ type: 'reps', value: s.reps!, previous: before });
+  return out;
+}
+/** Récords de una sesión en curso, serie a serie: cada una compite también con las anteriores del mismo día. */
+export function liveRecords(prior: Bests, sets: (DoneSet & { id: string })[]): Map<string, NewRecord[]> {
+  const b: Bests = { ...prior, repsAt: new Map(prior.repsAt) }, out = new Map<string, NewRecord[]>();
+  for (const s of sets) { const r = recordsIn(b, s); if (r.length) out.set(s.id, r); if (prior.sets) addToBests(b, s); }
+  return out;
+}
+
+/** Marcas que superaron a las anteriores, de la más reciente a la más antigua: como mucho una de cada tipo por sesión y ejercicio. */
 export function personalRecords(facts: SetFact[]): PersonalRecord[] {
-  const byEx = new Map<string, SetFact[]>();
+  const byEx = new Map<string, Map<string, SetFact[]>>();
   for (const f of facts) {
-    if (!isWorking(f.kind) || f.reps < 1) continue;
-    const k = `${f.exerciseId}|${f.machineId ?? ''}`;
-    const l = byEx.get(k); if (l) l.push(f); else byEx.set(k, [f]);
+    if (f.deload || !countsForRecord(f)) continue;
+    const k = `${f.exerciseId}|${f.machineId ?? ''}`, ex = byEx.get(k) ?? new Map<string, SetFact[]>(); byEx.set(k, ex);
+    const l = ex.get(f.workoutId); if (l) l.push(f); else ex.set(f.workoutId, [f]);
   }
   const out: PersonalRecord[] = [];
-  for (const list of byEx.values()) {
-    const sessions = new Map<string, SetFact[]>();
-    for (const f of list) { const l = sessions.get(f.workoutId); if (l) l.push(f); else sessions.set(f.workoutId, [f]); }
-    const ordered = [...sessions.values()].sort((a, b) => a[0].date.localeCompare(b[0].date));
-    let maxW = 0, maxE = 0; const repsAt = new Map<number, number>();
-    ordered.forEach((s, i) => {
-      const f0 = s[0];
-      const push = (type: RecordType, value: number, previous: number, x: SetFact) =>
-        out.push({ exerciseId: f0.exerciseId, machineId: f0.machineId, exerciseName: f0.exerciseName, type, value, previous, weight: x.weight, reps: x.reps, date: f0.date, workoutId: f0.workoutId });
-      const heavy = s.reduce((a, b) => (b.weight > a.weight || (b.weight === a.weight && b.reps > a.reps) ? b : a));
-      const est = s.map((x) => ({ x, v: e1rm(x.weight, x.reps) ?? 0 })).reduce((a, b) => (b.v > a.v ? b : a));
-      if (i > 0) {
-        if (heavy.weight > maxW) push('peso', heavy.weight, maxW, heavy);
-        if (est.v > maxE + 0.05 && maxE > 0) push('e1rm', est.v, maxE, est.x);
-        const gains = s.filter((x) => x.weight > 0 && (repsAt.get(x.weight) ?? Infinity) < x.reps).sort((a, b) => b.weight - a.weight || b.reps - a.reps);
-        if (gains[0]) push('reps', gains[0].reps, repsAt.get(gains[0].weight)!, gains[0]);
-      }
-      maxW = Math.max(maxW, heavy.weight); maxE = Math.max(maxE, est.v);
-      for (const x of s) repsAt.set(x.weight, Math.max(repsAt.get(x.weight) ?? 0, x.reps));
-    });
+  for (const sessions of byEx.values()) {
+    const b = noBests();
+    for (const s of [...sessions.values()].sort((x, y) => x[0].date.localeCompare(y[0].date))) {
+      const top = new Map<RecordType, { r: NewRecord; f: SetFact }>();
+      for (const f of s) for (const r of recordsIn(b, f)) { const c = top.get(r.type); if (!c || (r.type === 'reps' ? f.weight > c.f.weight || (f.weight === c.f.weight && r.value > c.r.value) : r.value > c.r.value)) top.set(r.type, { r, f }); }
+      for (const { r, f } of top.values()) out.push({ exerciseId: f.exerciseId, machineId: f.machineId, exerciseName: f.exerciseName, ...r, weight: f.weight, reps: f.reps, date: f.date, workoutId: f.workoutId });
+      s.forEach((f) => addToBests(b, f));
+    }
   }
   return out.sort((a, b) => b.date.localeCompare(a.date));
 }
@@ -126,10 +133,10 @@ export function weekOverWeek(ms: Measurement[], ref: string): { current: number;
   return { current: mean(now), previous: mean(prev), delta: mean(now) - mean(prev) };
 }
 
-/** Ritmo semanal por regresión lineal. Exige al menos 4 mediciones en 10 días o más. */
-export function weeklyTrend(ms: Measurement[], ref: string, days = 28): number | null {
+/** Ritmo semanal por regresión lineal. Exige al menos `min` mediciones repartidas en 10 días o más. */
+export function weeklyTrend(ms: Measurement[], ref: string, days = 28, min = 4): number | null {
   const pts = ms.filter((m) => { const d = diffDays(ref, m.date); return d >= 0 && d <= days; });
-  if (pts.length < 4) return null;
+  if (pts.length < min) return null;
   const xs = pts.map((p) => diffDays(p.date, ref)), ys = pts.map((p) => p.value);
   if (Math.max(...xs) - Math.min(...xs) < 10) return null;
   const mx = mean(xs), my = mean(ys);

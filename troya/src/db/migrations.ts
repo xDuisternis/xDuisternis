@@ -1,4 +1,5 @@
 import type { Db } from './types';
+import { installUndo } from './undo';
 
 /** Tablas de la primera versión. Congelada: V1 crea sus disparadores a partir de esta lista. */
 const V1_TABLES = [
@@ -6,7 +7,7 @@ const V1_TABLES = [
   'workouts', 'plan_days', 'workout_exercises', 'workout_sets', 'recommendations', 'body_metrics', 'photos', 'goals', 'foods', 'meal_entries',
 ] as const;
 /** Tablas con datos del usuario: se exportan, se restauran y registran cambios para una futura sincronización. */
-export const DATA_TABLES = [...V1_TABLES, 'daily_activity'] as const;
+export const DATA_TABLES = [...V1_TABLES, 'daily_activity', 'deloads'] as const;
 /** Anotan cuándo cambia o se borra cada fila. */
 const triggers = (t: string) => `
 CREATE TRIGGER tr_${t}_ins AFTER INSERT ON ${t} WHEN NEW.updated_at IS NULL BEGIN UPDATE ${t} SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = NEW.id; END;
@@ -84,11 +85,22 @@ CREATE TABLE daily_activity (id TEXT PRIMARY KEY, steps INTEGER NOT NULL CHECK (
 ${triggers('daily_activity')}
 `;
 
+/** 1.2.0: semanas de descarga y registro para deshacer los últimos cambios. Este último es local: no se exporta. */
+const V3 = `
+ALTER TABLE workouts ADD COLUMN deload INTEGER NOT NULL DEFAULT 0;
+CREATE TABLE deloads (id TEXT PRIMARY KEY, start_date TEXT NOT NULL, end_date TEXT NOT NULL CHECK (end_date >= start_date), reason TEXT NOT NULL DEFAULT '', updated_at TEXT);
+${triggers('deloads')}
+CREATE TABLE undo_steps (id INTEGER PRIMARY KEY AUTOINCREMENT, label TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE undo_rows (step_id INTEGER NOT NULL REFERENCES undo_steps(id) ON DELETE CASCADE, table_name TEXT NOT NULL, row_id TEXT NOT NULL, before TEXT, PRIMARY KEY (step_id, table_name, row_id)) WITHOUT ROWID;
+CREATE TABLE undo_state (id INTEGER PRIMARY KEY CHECK (id = 1), step_id INTEGER);
+INSERT INTO undo_state VALUES (1, NULL);
+`;
+
 /**
  * Cada actualización de la app añade un elemento al final; los anteriores no se tocan nunca.
  * Se aplican en orden y dentro de una transacción: si una falla, la base de datos queda como estaba.
  */
-export const MIGRATIONS: string[] = [V1, V2];
+export const MIGRATIONS: string[] = [V1, V2, V3];
 export const SCHEMA_VERSION = MIGRATIONS.length;
 
 export const schemaVersion = async (db: Db) => (await db.get<{ user_version: number }>('PRAGMA user_version'))!.user_version;
@@ -99,6 +111,7 @@ export async function migrate(db: Db, opts: { beforeUpgrade?: (from: number) => 
   const from = await schemaVersion(db);
   if (from > list.length) throw new Error('Estos datos los creó una versión más reciente de TROYA. Actualiza la aplicación para abrirlos.');
   if (from > 0 && from < list.length) await opts.beforeUpgrade?.(from);
-  for (let v = from; v < list.length; v++) await db.tx(async () => { await db.exec(list[v]); await db.exec(`PRAGMA user_version = ${v + 1}`); });
+  for (let v = from; v < list.length; v++) await db.tx(async (db) => { await db.exec(list[v]); await db.exec(`PRAGMA user_version = ${v + 1}`); });
+  if (list === MIGRATIONS) await installUndo(db, DATA_TABLES);
   return { from, to: list.length };
 }

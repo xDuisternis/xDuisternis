@@ -100,3 +100,28 @@ export function BarChart({ data, unit, decimals = 0, height = 170, reference, la
     </View>
   );
 }
+
+/** Tendencia de un vistazo, sin ejes: los registros como puntos, la media como línea y la meta discontinua. Las cifras van al lado, en texto. */
+export function MiniTrend({ data, smooth, target, height = 64, label, color = C.chartA }: { data: Pt[]; smooth?: Pt[]; target?: number; height?: number; label: string; color?: string }) {
+  const [w, setW] = useState(0), main = smooth ?? data;
+  const g = useMemo(() => {
+    if (!w || data.length < 2) return null;
+    const first = data[0].date, span = Math.max(1, diffDays(data[data.length - 1].date, first)), x = (d: string) => 6 + (diffDays(d, first) / span) * (w - 12);
+    const vs = [...data, ...main].map((p) => p.value); let lo = Math.min(...vs), hi = Math.max(...vs); const room = hi - lo || 1;
+    const near = target != null && target >= lo - room * 2 && target <= hi + room * 2; if (near) { lo = Math.min(lo, target); hi = Math.max(hi, target); }
+    const y = scaleLinear().domain([lo, hi === lo ? lo + 1 : hi]).range([height - 7, 7]);
+    return { x, y, near, path: line<Pt>().x((p) => x(p.date)).y((p) => y(p.value)).curve(curveMonotoneX)(main) ?? '' };
+  }, [w, data, main, target, height]);
+  return (
+    <View accessible accessibilityRole="image" accessibilityLabel={label} onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ height }}>
+      {g && (
+        <Svg width={w} height={height}>
+          {g.near && <SvgLine x1={0} x2={w} y1={g.y(target!)} y2={g.y(target!)} stroke={C.muted} strokeWidth={1.5} strokeDasharray="5 4" />}
+          {smooth && data.length < 60 && data.map((d) => <Circle key={d.date} cx={g.x(d.date)} cy={g.y(d.value)} r={2} fill={C.faint} />)}
+          <Path d={g.path} stroke={color} strokeWidth={2} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          <Circle cx={g.x(main[main.length - 1].date)} cy={g.y(main[main.length - 1].value)} r={4.5} fill={color} stroke={C.surface} strokeWidth={2} />
+        </Svg>
+      )}
+    </View>
+  );
+}

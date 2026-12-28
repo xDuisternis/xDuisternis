@@ -6,20 +6,23 @@ import { listWorkouts, pendingAdvice } from '../../db/workouts';
 import { relativeDay, shortDate } from '../../domain/dates';
 import { duration, plural } from '../../domain/format';
 import { AdviceList } from '../../features/Advice';
+import { DeloadCard } from '../../features/Deload';
 import { HeroSession, useStart } from '../../features/HeroSession';
 import { bestSide, muscleLevels } from '../../features/muscles';
 import { useData, useQuery } from '../../hooks/data';
+
 import { BodyMap } from '../../ui/BodyMap';
-import { IconCalendar, IconChart, IconHistory, IconList, IconPlay, IconPlus } from '../../ui/icons';
+import { IconCalendar, IconChart, IconFlame, IconGauge, IconHistory, IconList, IconPlay, IconPlus } from '../../ui/icons';
 import { Button, Empty, Group, IconBtn, Row, Screen, Section, T, useDialog } from '../../ui/kit';
 import { C, R, S } from '../../ui/theme';
 
 export default function Train() {
-  const { today } = useData(), { start, busy } = useStart(), { confirm } = useDialog();
+  const { today, settings } = useData(), { start, busy } = useStart(), { confirm } = useDialog();
   const { data } = useQuery(async (db) => ({ routines: await listRoutines(db), exs: await exerciseMap(db), recent: await listWorkouts(db, { limit: 300 }), advice: await pendingAdvice(db) }));
   return (
     <Screen title="Entrenar" back={false} right={<IconBtn icon={IconCalendar} label="Calendario" onPress={() => router.push('/calendario')} />}>
       <HeroSession />
+      <DeloadCard />
       {data && data.advice.length > 0 && <Section title="Ajustes propuestos"><AdviceList items={data.advice} /></Section>}
       <Section title="Rutinas" right={<Button small kind="ghost" title="Gestionar" onPress={() => router.push('/rutinas')} />}>
         {data?.routines.map((r) => {
@@ -40,7 +43,9 @@ export default function Train() {
         {data && (data.recent.length ? <Group>{data.recent.slice(0, 4).map((w, i) => <Row key={w.id} first={!i} title={w.title} sub={`${shortDate(w.date)} · ${plural(w.exercises, 'ejercicio')} · ${plural(w.sets, 'serie')}`} onPress={() => router.push(`/sesion/${w.id}`)} />)}</Group> : <Empty text="Aquí aparecerán tus sesiones." />)}
       </Section>
       <Group>
-        <Row first icon={IconChart} title="Estadísticas" sub="Fuerza, volumen, frecuencia y récords" onPress={() => router.push('/estadisticas')} />
+        <Row first icon={IconFlame} title="Plan Heavy" sub={settings.heavy.on ? 'Activo: pocas series, muy intensas' : 'Propuesta de alta intensidad y bajo volumen'} onPress={() => router.push('/heavy')} />
+        <Row icon={IconGauge} title="Volumen y fatiga" sub="Series útiles, reparto y recuperación" onPress={() => router.push('/volumen')} />
+        <Row icon={IconChart} title="Estadísticas" sub="Fuerza, volumen, frecuencia y récords" onPress={() => router.push('/estadisticas')} />
         <Row icon={IconList} title="Biblioteca de ejercicios" onPress={() => router.push('/ejercicios')} />
         <Row icon={IconHistory} title="Importar historial de Hevy" onPress={() => router.push('/ajustes/importar')} />
       </Group>

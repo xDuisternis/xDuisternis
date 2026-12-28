@@ -23,14 +23,14 @@ export default function Goals() {
     <Screen title="Objetivos" right={<Button small kind="ghost" icon={IconPlus} title="Añadir" onPress={() => setEd({ metric: 'peso' })} />}>
       <View style={{ gap: S.md }}>
         {data?.goals.map((g) => {
-          const ms = data.ms.filter((x) => x.metric === g.metric), cur = ms[ms.length - 1]?.value ?? null, p = goalProgress(g, cur, ms, today, settings.lossRate), on = g.status === 'active';
+          const ms = data.ms.filter((x) => x.metric === g.metric), p = goalProgress(g, ms, today, g.metric === 'peso' ? settings.lossRate : undefined), on = g.status === 'active', track = on || (g.metric === 'cintura' && g.status === 'pending');
           return (
             <Card key={g.id} tone={on ? 'bronze' : undefined} style={{ gap: S.md }}>
-              <View><T v="small" c={on ? C.gold : C.muted}>{on ? 'Objetivo actual' : g.status === 'achieved' ? `Conseguido el ${shortDate(g.achievedAt!)}` : 'Más adelante'}</T><T v="heading">{g.title}</T><T v="small">{f(g.metric, g.startValue)} → {f(g.metric, g.targetValue)}</T></View>
-              {on && <><Bar ratio={p.ratio} /><T v="label">{num(p.ratio * 100, 0)} % · {p.reached ? 'alcanzado' : `quedan ${f(g.metric, p.left)}`}{!p.reached && p.etaDate ? ` · a tu ritmo actual, hacia el ${shortDate(p.etaDate)}` : !p.reached && p.planWeeks ? ` · entre ${p.planWeeks[0]} y ${p.planWeeks[1]} semanas al ritmo previsto` : ''}</T></>}
+              <View><T v="small" c={on ? C.gold : C.muted}>{on ? 'Objetivo actual' : track ? 'En paralelo' : g.status === 'achieved' ? `Conseguido el ${shortDate(g.achievedAt!)}` : 'Más adelante'}</T><T v="heading">{g.title}</T><T v="small">{f(g.metric, g.startValue)} → {f(g.metric, g.targetValue)}</T></View>
+              {track && <><Bar ratio={p.ratio} color={p.reached ? C.patina : C.bronze} /><T v="label">{num(p.ratio * 100, 0)} % · {p.reached ? 'alcanzado' : p.almost ? 'lo rozas: confírmalo con otra medición' : `quedan ${f(g.metric, p.left)}`}{p.left > 0 && p.etaDate ? ` · a tu ritmo actual, hacia el ${shortDate(p.etaDate)}` : p.left > 0 && p.planWeeks ? ` · entre ${p.planWeeks[0]} y ${p.planWeeks[1]} semanas al ritmo previsto` : ''}</T></>}
               {g.note ? <T v="small">{g.note}</T> : null}
               <Wrap>
-                {on && p.reached && <Chip on label="Confirmar y pasar al siguiente" onPress={() => act(achieveGoal(db, g.id, today))} />}
+                {track && p.reached && <Chip on label={on ? 'Confirmar y pasar al siguiente' : 'Confirmar objetivo'} onPress={() => act(achieveGoal(db, g.id, today))} />}
                 {!on && <Chip label="Activar" onPress={() => act(activateGoal(db, g.id))} />}
                 <Chip label="Editar" onPress={() => setEd(g)} />
                 {!on && <Chip label="Eliminar" onPress={async () => { if (await confirm({ title: `Eliminar «${g.title}»`, ok: 'Eliminar objetivo', danger: true })) await act(deleteGoal(db, g.id)); }} />}

@@ -68,7 +68,7 @@ async function firstRun(db: Db, c: SeedConfig) {
 export async function seedDatabase(db: Db, config: SeedConfig) {
   const s = await loadSettings(db);
   if (s.catalogVersion >= CATALOG_VERSION && s.seededAt) return;
-  await db.tx(async () => {
+  await db.tx(async (db) => {
     if (s.catalogVersion < CATALOG_VERSION) { await syncCatalog(db); await saveSetting(db, 'catalogVersion', CATALOG_VERSION); }
     if (!s.seededAt) await firstRun(db, config);
   });

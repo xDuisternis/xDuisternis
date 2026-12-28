@@ -15,6 +15,10 @@ const V = StyleSheet.create({
   hero: { fontFamily: F.display, fontSize: 38, lineHeight: 46, color: C.text },
   title: { fontFamily: F.display, fontSize: 28, lineHeight: 34, color: C.text },
   heading: { fontFamily: F.heading, fontSize: 21, lineHeight: 26, color: C.text },
+  // Jerarquía de sala: la carga en curso manda, las series hechas se leen a un metro y el reloj desde el banco.
+  load: { fontFamily: F.display, fontSize: 52, lineHeight: 62, color: C.text, fontVariant: ['tabular-nums'] },
+  clock: { fontFamily: F.display, fontSize: 48, lineHeight: 57, color: C.text, fontVariant: ['tabular-nums'] },
+  mark: { fontFamily: F.display, fontSize: 27, lineHeight: 33, color: C.text, fontVariant: ['tabular-nums'] },
   figure: { fontFamily: F.heading, fontSize: 30, lineHeight: 36, color: C.text, fontVariant: ['tabular-nums'] },
   strong: { fontFamily: F.semi, fontSize: 16, lineHeight: 22, color: C.text },
   body: { fontFamily: F.body, fontSize: 16, lineHeight: 23, color: C.text },
@@ -53,8 +57,8 @@ export const Section = ({ title, right, children, gap = S.md }: { title?: string
     {children}
   </View>
 );
-export const Card = ({ children, style, tone }: { children: ReactNode; style?: StyleProp<ViewStyle>; tone?: 'bronze' }) => (
-  <View style={[{ backgroundColor: C.surface, borderRadius: R.lg, padding: S.lg }, tone === 'bronze' && { borderWidth: 1, borderColor: C.bronzeDim }, style]}>{children}</View>
+export const Card = ({ children, style, tone }: { children: ReactNode; style?: StyleProp<ViewStyle>; tone?: 'bronze' | 'steel' | 'warn' }) => (
+  <View style={[{ backgroundColor: C.surface, borderRadius: R.lg, padding: S.lg }, tone === 'bronze' && { borderWidth: 1, borderColor: C.bronzeDim }, tone === 'steel' && { backgroundColor: C.steelDim }, tone === 'warn' && { backgroundColor: C.terracottaDim }, style]}>{children}</View>
 );
 /** Lista agrupada: filas separadas por una línea fina, sin una tarjeta por elemento. */
 export const Group = ({ children }: { children: ReactNode }) => <View style={{ backgroundColor: C.surface, borderRadius: R.lg, overflow: 'hidden' }}>{children}</View>;
@@ -73,12 +77,12 @@ export function Row({ title, sub, icon: I, right, onPress, onLongPress, first, d
 }
 
 // ───────── Botones ─────────
-export function Button({ title, onPress, kind = 'primary', icon: I, disabled, loading, small, style }: { title: string; onPress: () => void; kind?: 'primary' | 'secondary' | 'ghost' | 'danger'; icon?: Icon; disabled?: boolean; loading?: boolean; small?: boolean; style?: StyleProp<ViewStyle> }) {
-  const color = kind === 'primary' ? C.onBronze : kind === 'danger' ? C.terracotta : kind === 'ghost' ? C.gold : C.text;
+export function Button({ title, onPress, kind = 'primary', icon: I, disabled, loading, small, style }: { title: string; onPress: () => void; kind?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'done'; icon?: Icon; disabled?: boolean; loading?: boolean; small?: boolean; style?: StyleProp<ViewStyle> }) {
+  const color = kind === 'primary' ? C.onBronze : kind === 'done' ? '#0B1F16' : kind === 'danger' ? C.terracotta : kind === 'ghost' ? C.gold : C.text;
   return (
     <Pressable onPress={() => { tap(); onPress(); }} disabled={disabled || loading} accessibilityRole="button" accessibilityState={{ disabled: !!disabled }} hitSlop={small ? 6 : 0}
       style={({ pressed }) => [{ minHeight: small ? 40 : 52, borderRadius: R.md, paddingHorizontal: small ? S.md : S.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: S.sm, opacity: disabled ? 0.4 : 1,
-        backgroundColor: kind === 'primary' ? (pressed ? C.gold : C.bronze) : kind === 'secondary' ? (pressed ? C.line : C.raised) : kind === 'danger' ? C.terracottaDim : pressed ? C.raised : 'transparent' }, style]}>
+        backgroundColor: kind === 'primary' ? (pressed ? C.gold : C.bronze) : kind === 'done' ? (pressed ? C.text : C.patina) : kind === 'secondary' ? (pressed ? C.line : C.raised) : kind === 'danger' ? C.terracottaDim : pressed ? C.raised : 'transparent' }, style]}>
       {loading ? <ActivityIndicator color={color} /> : <>{I && <I size={small ? 16 : 19} color={color} strokeWidth={2.2} />}<Text maxFontSizeMultiplier={1.25} numberOfLines={1} style={{ fontFamily: small ? F.semi : F.heading, fontSize: small ? 15 : 20, color, flexShrink: 1 }}>{title}</Text></>}
     </Pressable>
   );
@@ -112,8 +116,8 @@ export const Toggle = ({ value, onChange, label }: { value: boolean; onChange: (
 export const Empty = ({ text, action, onPress }: { text: string; action?: string; onPress?: () => void }) => (
   <View style={{ paddingVertical: S.lg, gap: S.md, alignItems: 'flex-start' }}><T c={C.muted}>{text}</T>{action && onPress && <Button small kind="secondary" title={action} onPress={onPress} />}</View>
 );
-export const Note = ({ children, tone = 'info' }: { children: ReactNode; tone?: 'info' | 'warn' | 'good' }) => (
-  <View style={{ borderRadius: R.md, padding: S.md, backgroundColor: tone === 'warn' ? C.terracottaDim : tone === 'good' ? C.patinaDim : C.surface }}><T v="small" c={tone === 'info' ? C.muted : C.text}>{children}</T></View>
+export const Note = ({ children, tone = 'info' }: { children: ReactNode; tone?: 'info' | 'warn' | 'good' | 'steel' }) => (
+  <View style={{ borderRadius: R.md, padding: S.md, backgroundColor: tone === 'warn' ? C.terracottaDim : tone === 'good' ? C.patinaDim : tone === 'steel' ? C.steelDim : C.surface }}><T v="small" c={tone === 'info' ? C.muted : C.text}>{children}</T></View>
 );
 
 // ───────── Entradas ─────────
@@ -171,22 +175,30 @@ export function Sheet({ open, onClose, title, children, scroll = true }: { open:
     </Modal>
   );
 }
+export interface ToastOpts { action?: string; onPress?: () => void; /** Arriba cuando la acción principal está abajo */ top?: boolean }
 interface Ask { title: string; body?: string; ok: string; danger?: boolean; cancel?: string | null }
-const DialogCtx = createContext<{ confirm: (a: Ask) => Promise<boolean>; toast: (s: string) => void }>({ confirm: async () => false, toast: () => undefined });
+const DialogCtx = createContext<{ confirm: (a: Ask) => Promise<boolean>; toast: (s: string, o?: ToastOpts) => void }>({ confirm: async () => false, toast: () => undefined });
 export const useDialog = () => useContext(DialogCtx);
 export function DialogProvider({ children }: { children: ReactNode }) {
   const [ask, setAsk] = useState<(Ask & { done: (v: boolean) => void }) | null>(null);
-  const [msg, setMsg] = useState<string | null>(null);
+  const [msg, setMsg] = useState<(ToastOpts & { text: string }) | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const i = useSafeAreaInsets();
   const confirm = useCallback((a: Ask) => new Promise<boolean>((done) => setAsk({ ...a, done })), []);
-  const toast = useCallback((s: string) => { setMsg(s); if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => setMsg(null), 3200); }, []);
+  const toast = useCallback((text: string, o: ToastOpts = {}) => { setMsg({ ...o, text }); if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => setMsg(null), o.action ? 6000 : 3200); }, []);
   const [ctx] = useState({ confirm, toast });
   const close = (v: boolean) => { ask?.done(v); setAsk(null); };
   return (
     <DialogCtx.Provider value={ctx}>
       {children}
-      {msg && <View pointerEvents="none" accessibilityLiveRegion="polite" style={{ position: 'absolute', left: S.lg, right: S.lg, bottom: i.bottom + 84, alignItems: 'center' }}><View style={{ backgroundColor: C.text, borderRadius: R.md, paddingHorizontal: S.lg, paddingVertical: S.md }}><T v="label" c={C.bg}>{msg}</T></View></View>}
+      {msg && (
+        <View pointerEvents="box-none" accessibilityLiveRegion="polite" style={{ position: 'absolute', left: S.lg, right: S.lg, ...(msg.top ? { top: i.top + 60 } : { bottom: i.bottom + 84 }), alignItems: 'center' }}>
+          <View pointerEvents={msg.action ? 'auto' : 'none'} style={{ backgroundColor: C.text, borderRadius: R.md, paddingLeft: S.lg, paddingRight: msg.action ? S.xs : S.lg, minHeight: 46, flexDirection: 'row', alignItems: 'center', gap: S.sm }}>
+            <T v="label" c={C.bg} style={{ flexShrink: 1, paddingVertical: S.sm }}>{msg.text}</T>
+            {msg.action && <Pressable onPress={() => { tap(); setMsg(null); msg.onPress?.(); }} accessibilityRole="button" accessibilityLabel={msg.action} style={{ minHeight: 46, paddingHorizontal: S.md, justifyContent: 'center' }}><T v="strong" c="#7A4A12">{msg.action}</T></Pressable>}
+          </View>
+        </View>
+      )}
       {ask && (
         <Modal transparent visible animationType="fade" onRequestClose={() => close(false)} statusBarTranslucent navigationBarTranslucent>
           <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'center', padding: S.xl }}>

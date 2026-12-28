@@ -38,7 +38,10 @@ export const rest = {
     store = db;
     const r = await db.get<{ value: string }>("SELECT value FROM settings WHERE id = 'restTimer'");
     const s = r ? (JSON.parse(r.value) as Rest | null) : null;
-    if (s && (s.pausedLeft != null || s.endsAt > Date.now())) commit(s);
+    if (!s) return;
+    if (s.pausedLeft != null || s.endsAt > Date.now()) commit(s);
+    // Terminó con la app cerrada: se muestra como terminado, sin volver a avisar.
+    else if (Date.now() - s.endsAt < 600_000) { state = s; subs.forEach((f) => f()); }
   },
 };
 const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };

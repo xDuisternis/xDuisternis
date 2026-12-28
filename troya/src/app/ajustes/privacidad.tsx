@@ -6,7 +6,7 @@ import { wipeData } from '../../db/backup';
 import { ensurePlan } from '../../db/plan';
 import { seedDatabase } from '../../db/seed';
 import { useData } from '../../hooks/data';
-import { removeAllPhotos } from '../../services/files';
+import { removeAllPhotos, removeAutoCopies } from '../../services/files';
 import { setSecret } from '../../services/secrets';
 import { rest } from '../../services/restTimer';
 import { IconTrash } from '../../ui/icons';
@@ -19,6 +19,7 @@ const POLICY = [
   ['Qué sale del teléfono', 'Nada por defecto. Solo si tú lo pides: el texto o código que buscas en Open Food Facts, la lectura de tu cuenta de Hevy con tu clave, y un resumen sin fotos ni notas si conectas tu propia IA.'],
   ['Claves', 'La clave de Hevy y el código de tu servidor de IA se cifran con el almacén de claves de Android. No se incluyen en las copias.'],
   ['Copias de seguridad', 'El archivo que exportas no va cifrado. Guárdalo en un lugar de confianza.'],
+  ['Copias automáticas', 'TROYA guarda una copia diaria de tus datos, sin fotos, en la misma zona privada. No salen del teléfono y se borran con el resto de tus datos.'],
   ['Si desinstalas TROYA', 'Android borra todo lo guardado. Haz antes una copia de seguridad.'],
 ];
 export default function Privacy() {
@@ -26,7 +27,7 @@ export default function Privacy() {
   const wipe = async () => {
     if (!(await confirm({ title: 'Borrar todos mis datos', body: 'Se eliminarán entrenamientos, medidas, comidas, fotos y ajustes de este teléfono. Haz antes una copia si quieres conservarlos.', ok: 'Continuar', danger: true }))) return;
     if (!(await confirm({ title: '¿Seguro del todo?', body: 'Esta acción no se puede deshacer. TROYA volverá a su estado inicial.', ok: 'Borrar definitivamente', danger: true }))) return;
-    try { rest.skip(); await wipeData(db); removeAllPhotos(); await setSecret('hevy_api_key', ''); await setSecret('coach_token', ''); await seedDatabase(db, seedConfig); await ensurePlan(db, today); await reloadSettings(); bump(); toast('Datos borrados'); router.replace('/'); } catch { toast('No se han podido borrar los datos.'); }
+    try { rest.skip(); await wipeData(db); removeAllPhotos(); removeAutoCopies(); await setSecret('hevy_api_key', ''); await setSecret('coach_token', ''); await seedDatabase(db, seedConfig); await ensurePlan(db, today); await reloadSettings(); bump(); toast('Datos borrados'); router.replace('/'); } catch { toast('No se han podido borrar los datos.'); }
   };
   return (
     <Screen title="Privacidad y permisos">

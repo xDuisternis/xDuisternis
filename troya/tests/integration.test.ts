@@ -230,8 +230,8 @@ describe('El Entrenador', () => {
     const db = await freshDb(); await train(db, MON, A, { [BENCH]: { reps: [8, 7, 7], rir: 2 }, 'jalon-pecho': { reps: [12, 12, 12], rir: 2 } });
     await train(db, '2026-01-12', A, { [BENCH]: { reps: [8, 8, 8], rir: 2 }, 'jalon-pecho': { reps: [12, 12, 12], rir: 2 } });
     const d = await loadCoachData(db, '2026-01-12');
-    expect(SUGGESTED_QUESTIONS.map((q) => answer(q, d).intent)).toEqual(['weight', 'progress', 'strength', 'neglected', 'sets', 'goal', 'improve', 'nutrition', 'energy']);
-    expect(answer('¿Cuántas series he hecho esta semana?', d).text).toMatch(/6 series de trabajo en 1 sesión/); expect(answer('¿He progresado esta semana?', d).text).toMatch(/^Sí/);
+    expect(SUGGESTED_QUESTIONS.map((q) => answer(q, d).intent)).toEqual(['weight', 'progress', 'strength', 'neglected', 'sets', 'deload', 'goal', 'improve', 'nutrition', 'energy']);
+    expect(answer('¿Cuántas series he hecho esta semana?', d).text).toMatch(/6 series de trabajo, 6 útiles, en 1 sesión/); expect(answer('¿He progresado esta semana?', d).text).toMatch(/^Sí/);
     expect(answer('¿Cómo va mi press banca?', d).points[0]).toMatch(/Press banca/); expect(answer('¿Capital de Francia?', d).intent).toBe('unknown');
     expect(buildInsights(d).find((i) => i.id === `reps-${BENCH}`)!.title).toBe('Press banca: 2 repeticiones más'); expect(headline(d).tone).toBe('good');
   });
@@ -241,14 +241,14 @@ describe('El Entrenador', () => {
     expect(headline(d).tone).toBe('info'); expect((await loadSettings(db)).targets.kcal).toBe(2100);
   });
   test('avisa de piernas olvidadas y de cintura al alza sin alarmar', async () => {
-    const db = await freshDb(); await train(db, MON, LEGS, { 'hack-squat': { reps: [10, 10, 10], weight: 60 } }); await saveMetric(db, '2026-01-10', 'cintura', 90); await saveMetric(db, '2026-01-20', 'cintura', 91.5);
-    const ids = buildInsights(await loadCoachData(db, '2026-01-20')); expect(ids.find((i) => i.id === 'legs')!.title).toMatch(/15 días sin entrenar piernas/); expect(ids.find((i) => i.id === 'waist-up')!.body).toMatch(/Repite la medición/);
+    const db = await freshDb(); await train(db, MON, LEGS, { 'hack-squat': { reps: [10, 10, 10], weight: 60 } }); for (const [d, v] of [['2026-01-06', 90], ['2026-01-13', 90.6], ['2026-01-20', 91.5]] as const) await saveMetric(db, d, 'cintura', v);
+    const ids = buildInsights(await loadCoachData(db, '2026-01-20')); expect(ids.find((i) => i.id === 'legs')!.title).toMatch(/15 días sin entrenar piernas/); expect(ids.find((i) => i.id === 'waist-up')!.body).toMatch(/en ayunas y en el mismo punto/);
   });
 });
 
 describe('pasos y gasto', () => {
   test('pasar de la 1.0 a la 1.1 conserva todo y añade los pasos', async () => {
-    const db = openNodeDb(); await migrate(db, { migrations: MIGRATIONS.slice(0, 1) }); await saveMetric(db, MON, 'peso', 70);
+    const db = openNodeDb(); await migrate(db, { migrations: MIGRATIONS.slice(0, 1) }); await db.run("INSERT INTO body_metrics (id, date, metric, value) VALUES ('m1', ?, 'peso', 70)", [MON]);
     await db.run("INSERT INTO workouts (id, title, status, date, source) VALUES ('w1', 'Sesión', 'completed', ?, 'app')", [MON]);
     const backup = jest.fn(async () => undefined);
     expect(await migrate(db, { beforeUpgrade: backup })).toEqual({ from: 1, to: MIGRATIONS.length }); expect(backup).toHaveBeenCalledWith(1);

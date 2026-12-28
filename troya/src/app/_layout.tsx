@@ -14,6 +14,7 @@ import { StartError } from '../features/StartError';
 import { DataProvider, useData } from '../hooks/data';
 import { onNotificationUrl, setupNotifications, syncReminders } from '../services/notifications';
 import { rest } from '../services/restTimer';
+import { dailyCopy } from '../services/files';
 import { syncSteps } from '../services/stepSync';
 import { DialogProvider, Loading } from '../ui/kit';
 import { C } from '../ui/theme';
@@ -24,10 +25,12 @@ const theme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: C.bg, c
 /** Tareas ligadas a la vida de la app: ocultar la carga, recuperar el descanso y abrir avisos. */
 function Lifecycle() {
   const { db, settings, version, bump, today } = useData();
-  const { timer, reminders, health } = settings;
+  const { timer, reminders, health, autoBackup } = settings;
   useEffect(() => { void SplashScreen.hideAsync().catch(() => undefined); void setupNotifications().catch(() => undefined); void rest.restore(db); return onNotificationUrl((url) => router.push(url)); }, [db]);
   useEffect(() => rest.configure(timer), [timer]);
   useEffect(() => { const t = setTimeout(() => void syncReminders(db).catch(() => undefined), 1500); return () => clearTimeout(t); }, [db, reminders, version]);
+  // Copia interna diaria, cuando la portada ya está lista.
+  useEffect(() => { if (!autoBackup) return; const t = setTimeout(() => void dailyCopy(db).catch(() => undefined), 6000); return () => clearTimeout(t); }, [db, autoBackup, today]);
   // Pasos: al abrir la app y cada vez que se vuelve a ella.
   useEffect(() => {
     if (!health.steps) return;

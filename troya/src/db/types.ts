@@ -5,19 +5,38 @@ export interface Db {
   run(sql: string, params?: Param[]): Promise<void>;
   all<T>(sql: string, params?: Param[]): Promise<T[]>;
   get<T>(sql: string, params?: Param[]): Promise<T | null>;
-  /** Todo o nada. Las transacciones se ejecutan de una en una. */
-  tx<T>(fn: () => Promise<T>): Promise<T>;
+  /**
+   * Todo o nada. Dentro solo vale el `Db` que recibe la función: el de fuera espera a que termine la transacción.
+   * Una transacción dentro de otra es un punto de guardado: si falla, solo se deshace esa parte.
+   */
+  tx<T>(fn: (db: Db) => Promise<T>): Promise<T>;
 }
-/** Cola que serializa transacciones: SQLite no admite anidarlas y dos guardados simultáneos se mezclarían. */
-export function serialTx(begin: () => Promise<void>, commit: () => Promise<void>, rollback: () => Promise<void>) {
+export type RawDb = Omit<Db, 'tx'>;
+
+/**
+ * Cola única de escritura sobre una conexión. Sin ella, una escritura suelta lanzada mientras hay una transacción abierta
+ * entra en esa transacción y desaparece si se deshace.
+ */
+export function queuedDb(raw: RawDb): Db {
   let tail: Promise<unknown> = Promise.resolve();
-  return <T>(fn: () => Promise<T>): Promise<T> => {
-    const job = tail.then(async () => {
-      await begin();
-      try { const r = await fn(); await commit(); return r; } catch (e) { await rollback(); throw e; }
-    });
-    tail = job.catch(() => undefined);
-    return job;
+  const queue = <T>(job: () => Promise<T>): Promise<T> => { const p = tail.then(job); tail = p.catch(() => undefined); return p; };
+  const inner = (depth: number): Db => ({
+    ...raw,
+    tx: async (fn) => {
+      const sp = `sp${depth}`;
+      await raw.exec(`SAVEPOINT ${sp}`);
+      try { const r = await fn(inner(depth + 1)); await raw.exec(`RELEASE ${sp}`); return r; } catch (e) { await raw.exec(`ROLLBACK TO ${sp}; RELEASE ${sp}`); throw e; }
+    },
+  });
+  return {
+    exec: (sql) => queue(() => raw.exec(sql)),
+    run: (sql, p) => queue(() => raw.run(sql, p)),
+    all: <T,>(sql: string, p?: Param[]) => tail.then(() => raw.all<T>(sql, p)),
+    get: <T,>(sql: string, p?: Param[]) => tail.then(() => raw.get<T>(sql, p)),
+    tx: (fn) => queue(async () => {
+      await raw.exec('BEGIN IMMEDIATE');
+      try { const r = await fn(inner(1)); await raw.exec('COMMIT'); return r; } catch (e) { await raw.exec('ROLLBACK').catch(() => undefined); throw e; }
+    }),
   };
 }
 let last = 0;
