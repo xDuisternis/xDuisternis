@@ -35,7 +35,7 @@ const R = '/rutina/rutina-pecho-espalda-a';
 const cases = {
   'Entrenamiento completo, temporizador y persistencia': async (t) => {
     const { p } = t;
-    await t.go(R); await t.tap('Comenzar entrenamiento'); await t.see('Última vez'); await t.see('Hoy');
+    await t.go(R); await t.tap('Comenzar entrenamiento'); await t.see(/^Última( vez|:)/); await t.see('Hoy');
     await t.fill('peso', '61,5'); await t.fill('repeticiones', '7'); await t.see('Completar 61,5 kg × 7');
     // Un peso largo se ve entero incluso en la pantalla más estrecha.
     const size = p.viewportSize(); await p.setViewportSize({ width: 320, height: 568 }); await t.fill('peso', '172,25'); await p.waitForTimeout(200);
@@ -61,10 +61,10 @@ const cases = {
     // Con sesiones aún por hacer esta semana no se juzga el reparto entre torso y pierna.
     const left7 = (new Date().getDay() + 6) % 7 < 4; await t.go('/volumen'); await t.see('Tren superior y pierna'); if (left7) await t.see('Aún te quedan sesiones esta semana.');
     // En la siguiente sesión aparece lo de hoy como referencia.
-    await t.go(R); await t.tap('Comenzar entrenamiento'); await t.see(/Última vez, hoy/); await t.see(/61,5 kg × 7/);
+    await t.go(R); await t.tap('Comenzar entrenamiento'); await t.see(/^Última( vez,|:) hoy/); await t.see(/61,5 kg × 7/);
   },
   'Corregir, desmarcar y deshacer a mitad de sesión': async (t) => {
-    const { p } = t; await t.go(R); await t.tap('Comenzar entrenamiento'); await t.see('Última vez');
+    const { p } = t; await t.go(R); await t.tap('Comenzar entrenamiento'); await t.see(/^Última( vez|:)/);
     await t.fill('peso', '60'); await t.fill('repeticiones', '8'); await t.btn('Completar con RIR 2'); await t.see('60 kg × 8');
     // El descanso no tapa el botón de la siguiente serie.
     const bar = await p.getByLabel(/^Descanso: quedan/).boundingBox(), go = await p.getByText(/^Completar /).last().boundingBox(); assert.ok(go.y >= bar.y + bar.height, 'el descanso queda por encima del botón');
@@ -91,7 +91,7 @@ const cases = {
   },
   'Exportar, borrar una sesión, deshacer y volver a importar el CSV': async (t) => {
     const { p } = t; const csv = (name, body) => ({ name, mimeType: 'text/csv', buffer: Buffer.isBuffer(body) ? body : Buffer.from(body) });
-    await t.go(R); await t.tap('Comenzar entrenamiento'); await t.see('Última vez'); await t.fill('peso', '63,5'); await t.fill('repeticiones', '7'); await t.btn('Completar con RIR 1'); await t.see(/· 1 de /); await t.tap('Terminar'); await t.tap('Guardar entrenamiento'); await p.waitForURL(/sesion/); await t.see('63,5 kg × 7');
+    await t.go(R); await t.tap('Comenzar entrenamiento'); await t.see(/^Última( vez|:)/); await t.fill('peso', '63,5'); await t.fill('repeticiones', '7'); await t.btn('Completar con RIR 1'); await t.see(/· 1 de /); await t.tap('Terminar'); await t.tap('Guardar entrenamiento'); await p.waitForURL(/sesion/); await t.see('63,5 kg × 7');
     // Corregir una serie de una sesión cerrada.
     await p.getByRole('button', { name: /^Corregir serie 1/ }).first().click(); await t.fill('Repeticiones', '8'); await t.tap('Guardar'); await t.see('63,5 kg × 8'); await t.see('Serie corregida'); await t.shot('sesion');
     const url = p.url().split('?')[0]; await t.go('/ajustes/copias'); const out = await t.download('Entrenamientos (CSV)'); assert.match(out.body.toString(), /63\.5,8,1/);
@@ -102,7 +102,7 @@ const cases = {
     await t.go('/ajustes/importar'); await t.file('Elegir archivo CSV', csv('medidas.csv', 'fecha;medida;valor\n03/02/2025;cintura;101,5\n04/02/2025;peso;91,2\n')); await t.tap('Importar 2 registros'); await t.see('2 registros importados'); await t.go('/medidas'); await t.see(/91,2/);
   },
   'Tecleo y toques más rápidos que la pantalla': async (t) => {
-    const { p } = t; await t.go(R); await t.tap('Comenzar entrenamiento'); await t.see('Última vez');
+    const { p } = t; await t.go(R); await t.tap('Comenzar entrenamiento'); await t.see(/^Última( vez|:)/);
     await p.getByRole('button', { name: 'Serie 2', exact: true }).click(); await t.see('Serie 2 de 3');
     // Todos los eventos en el mismo instante, sin dejar que se redibuje entre ellos.
     await p.evaluate(() => {
@@ -116,7 +116,7 @@ const cases = {
     await p.evaluate(() => { const b = document.querySelector('[aria-label="Subir peso"]'); for (let i = 0; i < 3; i++) b.click(); });
     await t.see('Completar 78,75 kg'); await t.see(/^78,75 kg × 6–8/);
     // Y queda guardado así.
-    await p.waitForTimeout(2500); await p.reload(); await t.see('Última vez'); await t.see(/^78,75 kg × 6–8/); assert.equal(await p.getByText(/^78,75 kg × 6–8/).count(), 2); await t.see(/72,5 kg × 7/);
+    await p.waitForTimeout(2500); await p.reload(); await t.see(/^Última( vez|:)/); await t.see(/^78,75 kg × 6–8/); assert.equal(await p.getByText(/^78,75 kg × 6–8/).count(), 2); await t.see(/72,5 kg × 7/);
   },
   'Importar CSV de Hevy sin duplicar': async (t) => {
     const f = { name: 'workouts.csv', mimeType: 'text/csv', buffer: Buffer.from(CSV) };
@@ -193,7 +193,7 @@ cases['Pasos y gasto: el entrenamiento cuenta y la comida solo sube si se activa
   const left = async () => { for (let a = -1, b = await read(); ; a = b, b = await read()) { if (a === b) return b; await p.waitForTimeout(250); } };
   await t.go('/nutricion'); await p.getByRole('button', { name: /^Gasto de hoy/ }).click(); await t.see('sin sesión'); await t.see('sin datos'); await t.see('Faltan tus pasos: el gasto real es mayor.'); const base = await left();
   await t.go('/ajustes/actividad'); await t.see(/no está disponible en este dispositivo/); await t.fill('Pasos de hoy', '10000'); await t.tap('Guardar'); await t.see('Pasos guardados');
-  await t.go(R); await t.tap('Comenzar entrenamiento'); await t.see('Última vez'); await t.tap(/^Completar /); await t.see(/· 1 de /); await t.tap('Terminar'); await t.tap('Guardar entrenamiento'); await p.waitForURL(/sesion/); await t.see(/^Unas \d+ kcal/);
+  await t.go(R); await t.tap('Comenzar entrenamiento'); await t.see(/^Última( vez|:)/); await t.tap(/^Completar /); await t.see(/· 1 de /); await t.tap('Terminar'); await t.tap('Guardar entrenamiento'); await p.waitForURL(/sesion/); await t.see(/^Unas \d+ kcal/);
   await t.go('/nutricion'); await p.getByRole('button', { name: /^Gasto de hoy/ }).click(); await t.see(/10\.000 · /); await t.see('1 sesión'); await t.see(/Entrenar no lo cambia/); await t.see(/déficit|superávit|equilibrio/); assert.equal(await left(), base, 'el objetivo no cambia por defecto'); await t.shot('gasto');
   await t.go('/ajustes/actividad'); await p.getByRole('switch', { name: 'Sumar ejercicio a mi comida' }).click(); await t.see(/Hoy: \d+ kcal/); await t.shot('actividad');
   await t.go('/nutricion'); await t.see(/Incluye \d+ kcal por tu ejercicio/); assert.ok((await left()) > base + 50, 'ahora sí sube');

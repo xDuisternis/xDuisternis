@@ -196,7 +196,7 @@ export function Field({ label, error, style, suffix, onFocus, onBlur, ...p }: Te
     <View style={[{ gap: 6 }, style]}>
       <T v="label">{label}</T>
       <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.055)', borderRadius: R.md, borderWidth: 1, borderColor: error ? C.rose : focus ? C.ember : C.edge, paddingHorizontal: 14 }}>
-        <TextInput accessibilityLabel={label} placeholderTextColor={C.faint} selectionColor={C.ember} maxFontSizeMultiplier={1.3} {...p} onFocus={(e) => { setFocus(true); onFocus?.(e); }} onBlur={(e) => { setFocus(false); onBlur?.(e); }} style={{ flex: 1, minWidth: 0, minHeight: 50, color: C.text, fontFamily: F.medium, fontSize: 17, textAlignVertical: p.multiline ? 'top' : 'center', paddingVertical: p.multiline ? S.md : 0 }} />
+        <TextInput accessibilityLabel={label} placeholderTextColor={C.faint} selectionColor="rgba(255,106,61,0.4)" cursorColor={C.ember} maxFontSizeMultiplier={1.3} {...p} onFocus={(e) => { setFocus(true); onFocus?.(e); }} onBlur={(e) => { setFocus(false); onBlur?.(e); }} style={{ flex: 1, minWidth: 0, minHeight: 50, color: C.text, fontFamily: F.medium, fontSize: 17, textAlignVertical: p.multiline ? 'top' : 'center', paddingVertical: p.multiline ? S.md : 0 }} />
         {suffix ? <T v="label">{suffix}</T> : null}
       </View>
       {error ? <T v="small" c={C.rose}>{error}</T> : null}

@@ -25,7 +25,7 @@ export function ExerciseList({ onPick, prefer, header }: { onPick: (e: Exercise)
         {header}
         <View style={{ marginHorizontal: S.lg, flexDirection: 'row', alignItems: 'center', gap: S.sm, backgroundColor: 'rgba(255,255,255,0.055)', borderWidth: 1, borderColor: C.edge, borderRadius: 18, paddingHorizontal: 14 }}>
           <IconSearch size={18} color={C.muted} />
-          <TextInput value={q} onChangeText={setQ} placeholder="Buscar ejercicio" accessibilityLabel="Buscar ejercicio" placeholderTextColor={C.faint} selectionColor={C.ember} style={{ flex: 1, minHeight: 48, color: C.text, fontFamily: F.medium, fontSize: 16 }} />
+          <TextInput value={q} onChangeText={setQ} placeholder="Buscar ejercicio" accessibilityLabel="Buscar ejercicio" placeholderTextColor={C.faint} selectionColor="rgba(255,106,61,0.4)" cursorColor={C.ember} style={{ flex: 1, minHeight: 48, color: C.text, fontFamily: F.medium, fontSize: 16 }} />
           {q ? <IconBtn icon={IconX} label="Borrar búsqueda" size={18} onPress={() => setQ('')} /> : null}
         </View>
         {!q && <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: S.sm, paddingHorizontal: S.lg }}><Chip label="Todos" on={!m} onPress={() => setM(null)} />{ALL_MUSCLES.filter((x) => data.some((e) => e.primary.includes(x))).map((x) => <Chip key={x} label={MUSCLE_LABEL[x]} on={m === x} onPress={() => setM(x)} />)}</ScrollView>}

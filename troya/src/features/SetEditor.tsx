@@ -27,9 +27,10 @@ function Dial({ label, value, onChange, step, decimals, unit, max, grow = 1 }: {
   return (
     <View style={{ flex: grow, minWidth: 0, borderRadius: 22, padding: 6, backgroundColor: 'rgba(8,8,13,0.55)', borderWidth: 1, borderColor: focus ? C.ember : 'rgba(255,255,255,0.05)' }}>
       <Pressable accessible={false} onPress={() => field.current?.focus()} style={{ paddingTop: tight ? 0 : 4, paddingBottom: tight ? 5 : 9 }}>
-        <TextInput ref={field} accessibilityLabel={label} value={t} placeholder="—" placeholderTextColor={C.faint} keyboardType="decimal-pad" selectTextOnFocus selectionColor={C.ember} maxFontSizeMultiplier={1} onLayout={(e) => setRoom(e.nativeEvent.layout.width)} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)}
+        {/* Sin foco no recibe el dedo: si no, Android se queda el gesto y no se puede deslizar a otro ejercicio desde la cifra. */}
+        <View pointerEvents={focus ? 'auto' : 'none'}><TextInput ref={field} accessibilityLabel={label} value={t} placeholder="—" placeholderTextColor={C.faint} keyboardType="decimal-pad" selectTextOnFocus selectionColor="rgba(255,106,61,0.4)" cursorColor={C.ember} maxFontSizeMultiplier={1} onLayout={(e) => setRoom(e.nativeEvent.layout.width)} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)}
           onChangeText={(s) => { const c = s.replace(decimals ? /[^\d.,]/g : /\D/g, '').slice(0, 6); setT(c); const n = parseNum(c); set(n == null ? null : Math.min(max, n)); }}
-          style={{ height: tight ? 46 : 62, padding: 0, textAlign: 'center', color: C.text, fontFamily: F.display, fontSize: size, fontVariant: ['tabular-nums'] }} />
+          style={{ height: tight ? 46 : 62, padding: 0, textAlign: 'center', color: C.text, fontFamily: F.display, fontSize: size, fontVariant: ['tabular-nums'] }} /></View>
         <T v="small" center numberOfLines={1} style={{ marginTop: tight ? -5 : -3 }}>{unit}</T>
       </Pressable>
       <View style={{ flexDirection: 'row', gap: 6 }}><Btn d={-step} /><Btn d={step} /></View>
@@ -44,11 +45,11 @@ export const setReady = (s: WorkoutSet, mode: LoadMode) => s.reps != null && s.r
 
 /** Serie en curso, o una ya hecha que se está corrigiendo. Se completa desde el panel de abajo. */
 export function SetEditor({ s, n, total, stepKg, mode, deload, onChange, onKind, onReopen, onDelete, children }: { s: WorkoutSet; n: string; total: number; stepKg: number; mode: LoadMode; deload: boolean; onChange: (p: Partial<WorkoutSet>) => void; onKind: () => void; onReopen: () => void; onDelete: () => void; children?: ReactNode }) {
-  const u = useUnits(), step = u.w === 'lb' ? (stepKg >= 2 ? 5 : 2.5) : stepKg, target = targetText(s, u.kg), tight = useTight();
+  const u = useUnits(), step = u.w === 'lb' ? (stepKg >= 2 ? 5 : 2.5) : stepKg, target = targetText(s, u.kg), tight = useTight(), { width } = useWindowDimensions();
   return (
     <View style={{ borderRadius: 28, padding: tight ? 10 : 12, paddingTop: tight ? 2 : 6, gap: tight ? 6 : 10, borderWidth: 1.5, borderColor: deload ? 'rgba(130,211,255,0.55)' : 'rgba(255,112,68,0.62)', backgroundColor: C.surface, backgroundImage: deload ? G.heroIce : G.hero, boxShadow: deload ? '0 10px 34px rgba(80,170,240,0.16)' : '0 10px 34px rgba(255,82,52,0.18)' }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.sm, paddingLeft: 6 }}>
-        <View style={{ flex: 1 }}><T v="heading" numberOfLines={1}>{s.completed ? `Corregir serie ${n}` : s.kind === 'warmup' ? 'Calentamiento' : `Serie ${n} de ${total}`}</T>{target ? <T v="small" numberOfLines={1}>{tight ? '' : 'Objetivo: '}{target}</T> : null}</View>
+        <View style={{ flex: 1 }}><T v="heading" numberOfLines={1}>{s.completed ? `Corregir serie ${n}` : s.kind === 'warmup' ? 'Calentamiento' : `Serie ${n} de ${total}`}</T>{target ? <T v="small" numberOfLines={1}>{width < 400 ? '' : 'Objetivo: '}{width < 350 ? target.replace(' reps', '') : target}</T> : null}</View>
         <Pressable onPress={onKind} accessibilityRole="button" accessibilityLabel={`Tipo de serie: ${SET_KIND_LABEL[s.kind]}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 48, paddingHorizontal: S.sm }}><T v="label" c={deload ? C.ice : C.emberText}>{SET_KIND_LABEL[s.kind]}</T><IconDown size={16} color={deload ? C.ice : C.emberText} /></Pressable>
       </View>
       <View style={{ flexDirection: 'row', gap: 8 }}>

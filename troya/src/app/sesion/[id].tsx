@@ -51,7 +51,7 @@ export default function SessionScreen() {
         <Rise><View style={[box, { borderRadius: 28, overflow: 'hidden', backgroundImage: w.deload ? G.heroIce : G.hero, borderColor: w.deload ? 'rgba(130,211,255,0.20)' : 'rgba(255,122,80,0.22)', flexDirection: 'row', alignItems: 'center', paddingLeft: 20, paddingRight: 8, paddingVertical: 18 }]}>
           <View style={{ flex: 1, gap: S.md }}>
             <View>{nueva ? <T v="heading">{w.title}</T> : null}<T v="label">{longDate(w.date).replace(/^./, (c) => c.toUpperCase())}</T></View>
-            <View><T v="hero">{m == null ? '—' : duration(m)}</T><T v="small">de entrenamiento</T></View>
+            <View><T v="hero" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{m == null ? '—' : duration(m)}</T><T v="small">de entrenamiento</T></View>
             <View style={{ gap: 6 }}>
               {w.deload && <Tag icon={IconFeather} label="Sesión de descarga" color={C.ice} bg={C.iceDim} />}
               <Tag icon={IconTrain} label={plural(w.exercises.length, 'ejercicio')} color={C.text} />{w.effort ? <Tag icon={IconGauge} label={`Esfuerzo ${w.effort}/10`} color={C.text} /> : null}{kcal ? <Tag icon={IconFlame} label={`Unas ${num(Math.round(kcal / 10) * 10, 0)} kcal`} color={C.text} /> : null}

@@ -271,7 +271,7 @@ export default function LiveScreen() {
             <View style={{ gap: S.sm }}>
               <View style={[box, { flexDirection: 'row', borderRadius: 18 }]}>
                 <View style={{ flex: 1, paddingHorizontal: tight ? 11 : 14, paddingVertical: tight ? 7 : 10 }}>
-                  <T v="small" numberOfLines={1}>Última vez{ctx?.last ? `, ${relativeDay(ctx.last.date, today)}` : ''}</T>
+                  <T v="small" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>{ctx?.last && width < 380 ? `Última: ${relativeDay(ctx.last.date, today)}` : `Última vez${ctx?.last ? `, ${relativeDay(ctx.last.date, today)}` : ''}`}</T>
                   <T v="strong" style={tight ? { fontSize: 13.5, lineHeight: 18 } : { lineHeight: 21 }}>{!ctx ? ' ' : ctx.last ? setsToText(ctx.last.sets.filter((s) => s.kind !== 'warmup'), (kg) => u.kg(kg)) : 'Sin registros en este equipo'}</T>
                 </View>
                 <View style={{ width: 1, backgroundColor: 'rgba(255,255,255,0.07)', marginVertical: 10 }} />
@@ -296,7 +296,7 @@ export default function LiveScreen() {
                     {s.id === active?.id
                       ? <SetEditor s={s} n={n} total={working.length} mode={ex.loadMode} stepKg={ex.incrementKg} deload={w.deload} onChange={(p) => patchSet(s.id, p)} onKind={() => { setKindOf(s.id); setSheet('kind'); }} onReopen={() => reopen(s.id)} onDelete={() => void removeSet(s.id)}>{barbell && !tight && !typing ? <PlatesStrip weight={s.weight} onPress={() => setSheet('plates')} /> : null}</SetEditor>
                       : <SetRow n={n} label={rowLabel(s, n)} state={setStateOf(s, { record: !!rec, deload: w.deload })} onPress={() => open(s.id)} load={`${s.weight == null ? '—' : u.kg(s.weight)} × ${s.completed ? s.reps : s.repMin == null ? s.reps ?? '—' : `${s.repMin}–${s.repMax}`}`}
-                          sub={rec ? RECORD_LABEL[rec[0].type] : kind} detail={s.kind === 'warmup' ? 'Calentamiento' : s.completed ? (s.rir == null ? 'Sin RIR' : `RIR ${s.rir}`) : s.rirMin == null ? undefined : `RIR ${rirText(s)}`} />}
+                          sub={rec ? (rec[0].type === 'reps' ? 'Más reps con ese peso' : RECORD_LABEL[rec[0].type]) : kind} detail={s.kind === 'warmup' ? 'Calentamiento' : s.completed ? (s.rir == null ? 'Sin RIR' : `RIR ${s.rir}`) : s.rirMin == null ? undefined : `RIR ${rirText(s)}`} />}
                   </View>
                 );
               })}

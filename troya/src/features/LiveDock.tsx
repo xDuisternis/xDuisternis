@@ -39,13 +39,13 @@ export function RestPanel() {
 const RIR = ['Fallo', '1', '2', '3', '4', '5+'];
 /** Acción principal de la sesión, siempre en el mismo sitio. Tocar las repeticiones que quedaban completa la serie de una vez. */
 export function SetDock({ s, n, mode, onComplete, onRir }: { s: WorkoutSet; n: string; mode: LoadMode; onComplete: (rir?: number) => void; onRir: (rir: number | null) => void }) {
-  const u = useUnits(), tight = useTight(), ready = setReady(s, mode), load = `${s.weight != null ? `${u.kg(s.weight)} × ` : ''}${s.reps}`;
+  const u = useUnits(), tight = useTight(), { width } = useWindowDimensions(), ready = setReady(s, mode), load = `${s.weight != null ? `${u.kg(s.weight)} × ` : ''}${s.reps}`;
   const missing = s.weight == null && mode !== 'bodyweight' ? 'Indica el peso' : 'Indica las repeticiones';
   return (
     <View style={{ gap: S.sm }}>
       {s.kind !== 'warmup' && (
         <View style={{ gap: 6 }}>
-          <T v="small" c={C.text} numberOfLines={1}>{s.completed ? 'Repeticiones que te quedaban' : (tight ? '¿Cuántas te quedaban?' : '¿Cuántas te quedaban? Toca y serie hecha')}{s.rirMin != null ? <T v="small"> · objetivo {rirText(s)}</T> : null}</T>
+          <T v="small" c={C.text} numberOfLines={1}>{s.completed ? 'Repeticiones que te quedaban' : (tight || width < 400 ? '¿Cuántas te quedaban?' : '¿Cuántas te quedaban? Toca y serie hecha')}{s.rirMin != null ? <T v="small"> · objetivo {rirText(s)}</T> : null}</T>
           <View style={{ flexDirection: 'row', gap: 6 }}>
             {RIR.map((t, v) => {
               const on = s.completed && s.rir === v, goal = s.rirMin != null && v >= s.rirMin && v <= (s.rirMax ?? s.rirMin);
