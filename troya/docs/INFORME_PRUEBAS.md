@@ -10,7 +10,7 @@ Versión 1.2.0 · 28 de diciembre de 2026
 | Lógica, base de datos y servicios (`npm test`) | 141 de 141 |
 | Servidor de IA (`cd backend && npm test`) | 4 de 4 |
 | Recorridos completos en navegador (`npm run e2e`) | 17 de 17 |
-| Pulsar los botones de 33 pantallas y de sus paneles | 1.319 pulsaciones sin errores |
+| Pulsar los botones de 33 pantallas y de sus paneles | 1.351 pulsaciones sin errores |
 | Pantallas a 320 × 568 | 31 sin desbordes ni textos cortados |
 | Compilación, firma y alineación a 16 KB del APK | Correctas |
 | Android | Probado en emulador con Android 12 y 15; falta un teléfono físico |
@@ -57,7 +57,7 @@ Emuladores con Android 12 y Android 15 de 64 bits, sin aceleración, instalando 
 | Instalar una versión encima de otra | Conserva los datos |
 | Barra inferior: las cinco pestañas, con toques reales | Correcto |
 | Empezar, continuar y descartar una sesión con toques reales | Correcto |
-| 600 toques y gestos al azar | Sin cierres en Android 12 y en Android 15 |
+| 600 toques y gestos al azar | Sin cierres en Android 12 y en Android 15, también en la 1.2.0 |
 
 **Pasos y gasto (1.1.0)**
 
@@ -76,11 +76,12 @@ La imagen de Android 12 no trae galería, gestor de archivos ni teclado, así qu
 
 **Heavy y rediseño (1.2.0)**
 
-| Comprobado con toques reales en Android 15 | Resultado |
+| Comprobado con toques reales, en Android 15 salvo que se indique | Resultado |
 |---|---|
 | Actualizar desde la 1.1.0 con un entrenamiento a medias | Conserva la sesión, la serie hecha y el descanso en marcha |
 | Completar una serie con un toque en su RIR | Correcto; el descanso arranca y no tapa la serie ni el botón |
 | Deshacer la última serie durante la sesión | Vuelve a estar pendiente y el descanso se cancela |
+| Actualizar desde la 1.1.0 en Android 12 con un historial importado de Hevy | Siguen todas las sesiones |
 | Teclear un peso | El teclado deja ver peso, repeticiones y *Listo* |
 | Matar la app con el descanso en marcha | Siguen la serie y la cuenta atrás |
 | Terminar: récord, series útiles y propuesta de carga | Correcto |
