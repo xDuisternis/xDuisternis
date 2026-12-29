@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>CreatorPulse RPG</title>
-<meta name="claude:search" content="Panel móvil para creadores que sigue Instagram, YouTube, TikTok y Facebook como si fuera un juego de rol: anillo de pulso en vivo, nivel, misiones, jefe semanal, racha y logros en forma de gema. Tiene una simulación en directo y un modo de datos reales con cifras puestas a mano, importadas, leídas de YouTube con vidIQ o enviadas por un backend propio. Incluye la guía de APIs, PWA y APK. Oscuro, estilo HUD. Social media dashboard, creator analytics, gamified stats.">
+<meta name="claude:search" content="Panel móvil para creadores que sigue Instagram, YouTube, TikTok y Facebook como si fuera un juego de rol: anillo de pulso en vivo, nivel, misiones, jefe semanal, racha y logros en forma de gema. Tiene una simulación en directo y un modo de datos reales con cifras puestas a mano, importadas, leídas en directo de YouTube con su API oficial o de las cuatro redes con un conector propio. Incluye la guía de APIs, PWA y APK. Oscuro, estilo HUD. Social media dashboard, creator analytics, gamified stats.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#09090B">
 <meta name="mobile-web-app-capable" content="yes">
@@ -488,11 +488,12 @@ const MIS = {
   post2: { g: 0, ic: 'grid', t: () => 'Publica en 2 redes distintas', v: s => K.filter(k => s.today.posts[k]).length, goal: () => 2, go: 'post' },
   guia:  { g: 0, ic: 'bookmark', t: () => 'Publica una guía', v: s => s.today.fmt.guia || 0, goal: () => 1, go: 'post' },
   prime: { g: 0, ic: 'clock', t: () => 'Publica en hora punta, de 18 a 22\u00a0h', v: s => s.today.prime, goal: () => 1, go: 'post' },
-  save:  { g: 1, ic: 'bookmark', t: g => `Consigue ${num(g)} guardados`, v: s => s.today.save, goal: () => nice(daily('save') * .7) },
-  share: { g: 1, ic: 'share', t: g => `Consigue ${num(g)} compartidos`, v: s => s.today.share, goal: () => nice(daily('share') * .7) },
-  com:   { g: 1, ic: 'chat', t: g => `Recibe ${num(g)} comentarios`, v: s => s.today.com, goal: () => nice(daily('com') * .75) },
+  save:  { g: 1, ic: 'bookmark', t: g => `Consigue ${pl(g, 'guardado', 'guardados')}`, v: s => s.today.save, goal: () => nice(daily('save') * .7) },
+  share: { g: 1, ic: 'share', t: g => `Consigue ${pl(g, 'compartido', 'compartidos')}`, v: s => s.today.share, goal: () => nice(daily('share') * .7) },
+  com:   { g: 1, ic: 'chat', t: g => `Recibe ${pl(g, 'comentario', 'comentarios')}`, v: s => s.today.com, goal: () => nice(daily('com') * .75) },
+  like:  { g: 1, ic: 'heart', t: g => `Consigue ${pl(g, 'like', 'likes')}`, v: s => s.today.like || 0, goal: () => nice(daily('like') * .75) },
   syn:   { g: 2, ic: 'link', t: g => `Mantén ${g} h de sinergia`, v: s => s.today.syn / 60, goal: () => 5 },
-  fol:   { g: 2, ic: 'user', t: g => `Gana ${num(g)} seguidores`, v: s => s.today.fol, goal: () => nice(daily('fol') * .75) },
+  fol:   { g: 2, ic: 'user', t: g => `Gana ${pl(g, 'seguidor', 'seguidores')}`, v: s => s.today.fol, goal: () => nice(daily('fol') * .75) },
   v:     { g: 2, ic: 'eye', t: g => `Llega a ${cmp(g)} vistas hoy`, v: s => s.today.v, goal: () => nice(daily('v') * .8) },
 };
 
@@ -593,7 +594,7 @@ function award(k, v, g) {
   const n = S.nets[k], syn = synX(), T = S.today, C = S.cnt;
   const p = { ret: v * n.rt * W.ret, share: g.share * W.share, save: g.save * W.save, fol: g.fol * W.fol, com: g.com * W.com, like: g.like * W.like };
   const xp = Object.values(p).reduce((a, b) => a + b) * size(n.f) * syn * streakX() * (isReal() ? 1 : SCN[S.sim.scn].xp);
-  n.xp += xp; S.xp += xp; T.v += v; T.xp += xp; for (const q of ['fol', 'save', 'share', 'com']) T[q] += g[q];
+  n.xp += xp; S.xp += xp; T.v += v; T.xp += xp; for (const q of ['fol', 'save', 'share', 'com']) T[q] += g[q]; T.like = (T.like || 0) + g.like;
   C.save += g.save; C.share += g.share; C.com += g.com; if (!isReal() || n.mk.ret) C.ret = Math.max(C.ret, n.rt);
   if (S.boss && !S.boss.down) { const w = BOSS[S.boss.i].weak; S.boss.hp -= ['ret', 'share', 'save', 'com'].reduce((s, q) => s + p[q] * (q === w ? 2 : 1), 0) * size(n.f) * syn; }
   return xp;
@@ -667,8 +668,14 @@ function respec() {
 }
 
 /* Misiones, racha y jefe */
+/* Con datos reales solo salen misiones que tus redes pueden medir */
+const pool = (g, not) => {
+  const A = Object.keys(MIS).filter(i => MIS[i].g === g && i !== not); if (!isReal()) return A.filter(i => i !== 'like');
+  const n = K.filter(seen), B = A.filter(i => ['save', 'share', 'com', 'like'].includes(i) ? n.some(k => S.nets[k].mk[i]) : ['post2', 'syn'].includes(i) ? n.length > 1 : true);
+  return B.length || not ? B : A.filter(i => i !== 'like');
+};
 function newMissions() {
-  S.mis = [0, 1, 2].map(g => { const id = pick(Object.keys(MIS).filter(i => MIS[i].g === g)); return { id, goal: MIS[id].goal(), ok: false, got: false, xp: missionXP(g) }; });
+  S.mis = [0, 1, 2].map(g => { const id = pick(pool(g)); return { id, goal: MIS[id].goal(), ok: false, got: false, xp: missionXP(g) }; });
   S.swap = 1;
 }
 const missionXP = g => nice([160, 220, 200][g] + S.lvl * 14);
@@ -719,8 +726,9 @@ function publish(nets, fmt) {
     if (S.en.n === 3) S.en.t = S.clock;
     S.en.n--; const sat = S.nets[k].bo.filter(b => b.post).length;
     if (!isReal()) { boost(k, 1 + (f.x - 1) * .6 ** sat * (isPrime() ? 1.2 : 1), f.h, f.sig, f.n); S.nets[k].bo.at(-1).post = true; }
-    S.cnt.posts++; S.cnt.pn[k] = 1; S.today.posts[k] = (S.today.posts[k] || 0) + 1; S.today.fmt[fmt] = (S.today.fmt[fmt] || 0) + 1;
-    if (isPrime()) S.today.prime++; if (h >= 3 && h < 5) S.cnt.owl++;
+    S.today.fmt[fmt] = (S.today.fmt[fmt] || 0) + 1;
+    if (!live(k)) { S.cnt.posts++; S.cnt.pn[k] = 1; S.today.posts[k] = (S.today.posts[k] || 0) + 1; if (isPrime()) S.today.prime++; }   // en directo ya se detecta sola
+    if (h >= 3 && h < 5) S.cnt.owl++;
     S.cnt.row = S.lastNet === k ? Math.max(S.cnt.row, (S.run = (S.run || 1) + 1)) : (S.run = 1, S.cnt.row); S.lastNet = k;
     log('post', k, `${f.n} publicada`.replace('Gancho publicada', 'Gancho publicado'));
   }
@@ -778,7 +786,7 @@ function demo(seed = 306) {
   delete S.ach.ace; S.last = Date.now(); quiet = false; rnd = Math.random;
 }
 function restart() {                                                      // conserva las cifras, borra la partida
-  const o = S; S = newState(o.clock); S.mode = o.mode; S.vid = o.vid; S.api = o.api; S.ytId = o.ytId; S.nets = o.nets; S.set = o.set; S.sim = o.sim; S.demo = false;
+  const o = S; S = newState(o.clock); S.mode = o.mode; S.api = o.api; S.fd = o.fd; S.nets = o.nets; S.set = o.set; S.sim = o.sim; S.demo = false;
   for (const k of K) { S.nets[k].xp = 0; S.nets[k].bo = []; }
   if (isReal()) bootReal(); else { quiet = true; spawnBoss(0); newMissions(); quiet = false; } UI.undo = null;
 }
@@ -822,9 +830,10 @@ function readings(rows, src) {
     }
     if (m.retention != null) { n.ret = n.rt = m.retention / 100; n.mk.ret = true; }
     const fol = first || m.followers == null ? 0 : Math.max(0, m.followers - n.f); if (m.followers != null) n.f = Math.round(m.followers);
-    const E = n.like + n.com + n.save + n.share, g = { like: v * n.like, com: v * n.com, save: v * n.save, share: v * n.share, fol };
+    const E = n.like + n.com + n.save + n.share, g = { like: v * n.like, com: v * n.com, save: v * n.save, share: v * n.share, fol }, real = {};
+    for (const [f, q] of [['total_likes', 'like'], ['total_comments', 'com'], ['total_saves', 'save'], ['total_shares', 'share']]) if (m[f] != null) { n['t' + q] = n['t' + q] || 0; g[q] = real[q] = first ? 0 : Math.max(0, m[f] - n['t' + q]); n['t' + q] = m[f]; }
     /* Historial: la lectura de 24 h reemplaza ese tramo; lo demás se reparte por el tiempo que ha pasado */
-    const day = m.views_24h != null; spread(n, hrs, day ? [0, fol, 0, 0, 0, 0] : [v, fol, v * E, g.save, g.share, g.com]);
+    const day = m.views_24h != null; spread(n, hrs, day ? [0, fol, 0, 0, 0, 0] : [v, fol, g.like + g.com + g.save + g.share, g.save, g.share, g.com]);
     n.r0 = Math.min(n.r0 || Infinity, S.clock - (day ? DAY : 0)); n.t1 = n.t1 || S.clock; n.rc = S.clock; n.par = day;
     const all = [0, 1, 2, 3, 4, 5], two = (n.rc - n.r0) / HOUR >= 47, old = all.map(f => (f === 1 ? (n.rc - n.t1) / HOUR >= 47 : two) ? win(n.h, f, 24, 48) : 0);
     if (day) { const V = m.views_24h / 24, fr = Math.max(.02, new Date(S.clock).getMinutes() / 60); while (n.h.length < 26) n.h.unshift([0, 0, 0, 0, 0, 0]); for (let j = 1; j <= 25; j++) { const c = n.h[n.h.length - j], q = V * (j === 1 ? fr : 1); c[0] = q; c[2] = q * E; c[3] = q * n.save; c[4] = q * n.share; c[5] = q * n.com; } }
@@ -839,12 +848,15 @@ function readings(rows, src) {
     const since = q => { const A = [...n.ss.filter(o => o[q] != null), last], t = now - DAY, i = A.findIndex(o => o.t > t), y = A[i], x = A[i - 1]; return last[q] - (x ? x[q] + (y[q] - x[q]) * (t - x.t) / (y.t - x.t) : y[q]); };   // ganado en 24 h, exacto entre lecturas
     cur[1] = since('gf'); if (day) cur[0] = m.views_24h; else if (n.acc != null && cur[0] > 0) { const q = since('acc') / cur[0]; for (const f of [0, 2, 3, 4, 5]) cur[f] *= q; }
     n.snap = [...cur, ...old]; if (!n.ss.length || now - n.ss.at(-1).t >= HOUR) n.ss.push({ ...last, s: cur });
-    if (m.total_views != null && !day) { const H = (now - n.t0) / HOUR; if (H >= 1) { n.base = Math.max(.01, n.acc / H); n.imp = H >= 48 ? clamp(n.snap[0] / 24 / n.base, .1, 8) : 1; } }
+    if (m.total_views != null && !day) { const H = (now - n.t0) / HOUR, P = n.est ? 24 : 0; if (H >= 1 || P) { n.base = Math.max(.01, ((n.est || 0) * P + n.acc) / (P + H)); n.imp = H >= 48 ? clamp(n.snap[0] / 24 / n.base, .1, 8) : 1; } }
     n.on = true; n.src = src; n.seen = now; n.hot = n.imp >= HOT;
-    if (!first) jobs.push([k, v, g]);
+    if (!first) jobs.push([k, v, g, real]);
   }
   if (!S.boot) bootReal();
-  for (const [k, v, g] of jobs) { const x = award(k, v, g); got += x; if (v >= 1 || g.fol) log('n', k, [v >= 1 && `+${num(v)} vistas`, g.fol && `+${pl(g.fol, 'seguidor', 'seguidores')}`].filter(Boolean).join(' y '), x); }
+  for (const [k, v, g, q] of jobs) {
+    const x = award(k, v, g), L = [v >= 1 && `+${pl(Math.round(v), 'vista', 'vistas')}`, q.like && `+${pl(q.like, 'like', 'likes')}`, q.com && `+${pl(q.com, 'comentario', 'comentarios')}`, q.save && `+${pl(q.save, 'guardado', 'guardados')}`, q.share && `+${pl(q.share, 'compartido', 'compartidos')}`, g.fol && `+${k === 'yt' ? pl(g.fol, 'suscriptor', 'suscriptores') : pl(g.fol, 'seguidor', 'seguidores')}`].filter(Boolean); got += x;
+    if (L.length) log('n', k, L.length > 1 ? L.slice(0, -1).join(', ') + ' y ' + L.at(-1) : L[0], x);
+  }
   if (S.boss && !S.boss.down && S.boss.hp <= 0) bossDown();
   levels(); missions(); achievements(); return got;
 }
@@ -878,6 +890,7 @@ const ICON = {
   bolt: '<path d="M13 3 5 13.5h6L10.5 21 19 10.5h-6z"/>', bookmark: '<path d="M7 4h10v16l-5-4-5 4z"/>',
   flame: '<path d="M12 3c.5 3.5 5.5 5.5 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2 1-3.2 2-4.2.3 1.5 1 2.2 1.8 2.5C10 8.5 10.5 5.5 12 3z"/>',
   share: '<path d="M4 12v7h16v-7M12 15V4M8 8l4-4 4 4"/>', chat: '<path d="M4 5h16v11h-9l-4 4v-4H4z"/>',
+  heart: '<path d="M12 20S3.5 15 3.5 8.9A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8.5 1.9C20.5 15 12 20 12 20z"/>',
   eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
   user: '<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c0-3.5 2.8-6 6.5-6s6.5 2.5 6.5 6M18.5 8v6M15.5 11h6"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>', grid: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
@@ -977,7 +990,7 @@ function chart() {
     <div class="chips">${Object.keys(MET).map(m => `<button class="chip" data-act="met" data-v="${m}" aria-pressed="${UI.met === m}">${MET[m]}</button>`).join('')}</div>
     <div class="card" style="margin-top:10px"><div class="seg">${Object.keys(RNG).map(q => `<button data-act="rng" data-v="${q}" aria-pressed="${UI.rng === q}">${q.replace('h', ' h').replace('d', ' d')}</button>`).join('')}</div>
     <p class="xs dim" style="margin-top:13px">${UI.at != null ? (UI.met === 'fol' ? 'Ganados hasta ' : '') + stamp(at) : UI.met === 'fol' ? 'Seguidores ganados, ' + lab.toLowerCase() : UI.rng === '24h' ? 'Última hora' : UI.rng === '7d' ? 'Últimas 6 h' : 'Últimas 24 h'}</p>
-    <div class="read" style="margin-top:7px">${K.map(k => `<button class="${k}" data-act="tog" data-v="${k}" aria-pressed="${!UI.off[k]}" aria-label="${NETS[k].n}: ${fmtV(D[k][at])}. Mostrar u ocultar">${ic(k)}<span class="n">${fmtV(D[k][at])}</span></button>`).join('')}</div>${body}${isReal() && UI.met !== 'fol' ? '<p class="xs dim" style="margin-top:8px">Las cifras de 24 h se reparten por igual entre sus horas.</p>' : ''}</div></section>`;
+    <div class="read" style="margin-top:7px">${K.map(k => `<button class="${k}" data-act="tog" data-v="${k}" aria-pressed="${!UI.off[k]}" aria-label="${NETS[k].n}: ${fmtV(D[k][at])}. Mostrar u ocultar">${ic(k)}<span class="n">${fmtV(D[k][at])}</span></button>`).join('')}</div>${body}${UI.met !== 'fol' && isReal() && K.some(k => S.nets[k].par) ? '<p class="xs dim" style="margin-top:8px">Las cifras de 24 h se reparten por igual entre sus horas.</p>' : ''}</div></section>`;
 }
 function spark(k) {
   const A = S.nets[k].h, o = lagB(k), p = Array.from({ length: 24 }, (_, i) => win(A, 0, o + 23 - i, o + 24 - i)), m = Math.max(1, ...p), q = p.map((v, i) => `${(i / 23 * 100).toFixed(1)} ${(38 - v / m * 32).toFixed(1)}`).join('L');
@@ -985,8 +998,9 @@ function spark(k) {
 }
 
 /* ═════════ 5 · VISTAS ═════════ */
-const SRC = { sim: 'Simulada', manual: 'Editada a mano', import: 'Importada', api: 'Desde tu API', vidiq: 'vidIQ' };
+const SRC = { sim: 'Simulada', manual: 'Editada a mano', import: 'Importada', api: 'Desde tu API', yt: 'En directo' };
 const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'Ahora mismo' : m < 60 ? `Hace ${m} min` : m < 1440 ? `Hace ${Math.round(m / 60)} h` : `Hace ${pl(Math.round(m / 1440), 'día', 'días')}`; };
+const live = k => isReal() && !!(S.fd && S.fd[k]) && (S.nets[k].src === 'yt' ? !!yc : S.nets[k].src === 'api' && S.api != null);   // llega sola, sin teclear nada
 const conn = k => !seen(k) ? 'Sin datos' : S.nets[k].on ? isReal() ? ago(S.nets[k].seen) : SRC[S.nets[k].src] : 'En pausa';
 const flag = r => ['com', 'rar', 'epi', 'leg', 'sec'].indexOf(r);
 const achP = a => clamp(a.v(S) / a.g, 0, 1);
@@ -1006,11 +1020,11 @@ function vTabs() {
 
 /* Siguiente jugada: una sola recomendación, la más valiosa ahora */
 function nextMove() {
-  if (isReal() && !K.some(seen)) return { ic: 'edit', t: 'Trae tus primeras cifras', s: 'A partir de ahí, cada mejora suma XP', b: 'Empezar', act: 'open', v: 'sim' };
+  if (isReal() && !K.some(seen)) return { ic: 'edit', t: inClaude ? 'Trae tus primeras cifras' : 'Conecta tu canal', s: 'Desde ahí, cada mejora suma XP', b: 'Empezar', act: 'open', v: 'sim' };
   const i = S.mis.findIndex(m => m.ok && !m.got);
   if (i >= 0) return { ic: 'check', t: 'Misión lista', s: MIS[S.mis[i].id].t(S.mis[i].goal), b: `+${num(S.mis[i].xp)} XP`, act: 'claim', v: i };
   if (S.enc) return { ic: ENC[S.enc.i].k || 'link', t: 'Evento en curso', s: ENC[S.enc.i].t, b: 'Decidir', act: 'open', v: 'enc' };
-  const old = isReal() && K.filter(k => seen(k) && S.nets[k].on && Date.now() - S.nets[k].seen > 20 * HOUR)[0];
+  const old = isReal() && K.filter(k => seen(k) && !live(k) && S.nets[k].on && Date.now() - S.nets[k].seen > 20 * HOUR)[0];
   if (old) return { ic: old, t: `Actualiza ${NETS[old].n}`, s: `Última lectura: ${ago(S.nets[old].seen).toLowerCase()}`, b: 'Actualizar', act: 'edit', v: old };
   const h = hotList(), c = !isReal() && K.filter(k => S.nets[k].on && !S.nets[k].hot && !S.nets[k].bo.some(b => b.post)).sort((a, b) => S.nets[b].imp - S.nets[a].imp)[0];
   if (S.en.n && c && h.length) return { ic: c, t: `Publica en ${NETS[c].n}`, s: `Le falta un ${num(Math.max(1, (HOT / S.nets[c].imp - 1) * 100))} % para subirte a ${mul(SYN[h.length + 1])}`, b: 'Publicar', act: 'postin', v: c };
@@ -1021,10 +1035,11 @@ function nextMove() {
   return { ic: 'flame', t: 'Todo hecho por hoy', s: 'Mañana habrá tres misiones nuevas', b: 'Racha', act: 'tab', v: 'rpg' };
 }
 function vNext() { const m = nextMove(); return `<button class="next" data-act="${m.act}" data-v="${m.v}">${ic(m.ic, 'gl')}<span>${esc(m.t)}<small>${esc(m.s)}</small></span><em>${m.b}</em></button>`; }
+const ORD = () => isReal() ? [...K.filter(seen), ...K.filter(k => !seen(k))] : K;                     // primero las redes con lecturas
 function vNets() {
-  return `<section class="sec" style="margin-top:24px"><div class="snap" id="car">${K.map(k => { const n = S.nets[k], s = stat(k); return `<button class="net ${k}${n.on ? '' : ' off'}" data-act="net" data-v="${k}"><span class="hd"><b>${ic(k)}${NETS[k].n}</b><span class="tag">${conn(k)}</span></span><span class="big">${seen(k) ? num(n.f) : '—'}</span> <span class="sm dim">${seen(k) ? 'seguidores' : 'toca para añadir'}</span>
+  return `<section class="sec" style="margin-top:24px"><div class="snap" id="car">${ORD().map(k => { const n = S.nets[k], s = stat(k); return `<button class="net ${k}${n.on ? '' : ' off'}" data-act="net" data-v="${k}"><span class="hd"><b>${ic(k)}${NETS[k].n}</b><span class="tag">${conn(k)}</span></span><span class="big">${seen(k) ? num(n.f) : '—'}</span> <span class="sm dim">${!seen(k) ? 'toca para añadir' : k === 'yt' ? 'suscriptores' : 'seguidores'}</span>
     <dl><div><dt>Vistas ${cov(k)} h</dt><dd>${seen(k) ? cmp(s.v) : '—'}</dd></div><div><dt>Interacción</dt><dd>${seen(k) && s.v ? est(k, 'er') + pct(s.er) : '—'}</dd></div><div><dt>${pace(k)[0]}</dt><dd>${pace(k)[1]}</dd></div></dl>${spark(k)}</button>`; }).join('')}</div>
-    <div class="dots">${K.map((k, i) => `<i class="${k}${i === UI.car ? ' on' : ''}"></i>`).join('')}</div></section>`;
+    <div class="dots">${ORD().map((k, i) => `<i class="${k}${i === UI.car ? ' on' : ''}"></i>`).join('')}</div></section>`;
 }
 const EVI = { hot: 'bolt', syn: 'link', lvl: 'gem', mis: 'check', boss: 'sword', ach: 'gem', post: 'plus', enc: 'bolt', sync: 'swap' };
 const feedLi = e => `<li data-k="${e.i}" class="${e.k || ''}">${ic(e.k || EVI[e.t] || 'pulse')}<span>${esc(e.m)}<small>${e.k ? NETS[e.k].n + ', ' : ''}${dayN(e.at) === dayN() ? hm(e.at) : 'día ' + dayN(e.at)}</small></span><span class="n">${e.x ? `+${num(e.x)} XP` : ''}</span></li>`;
@@ -1087,10 +1102,18 @@ function vSyn() {
 
 const modeSeg = () => `<div class="seg" style="margin-bottom:12px">${[['sim', 'Simulación'], ['real', 'Datos reales']].map(([v, t]) => `<button data-act="mode" data-v="${v}" aria-pressed="${S.mode === v}">${t}</button>`).join('')}</div>`;
 const inClaude = window.top !== window.self && !!window.claude;
+const ytUI = () => `<div class="ytf yt" style="margin-top:18px"><h3 class="hd" style="justify-content:flex-start;gap:8px;margin-bottom:10px"><span style="color:var(--yt)">${ic('yt')}</span>YouTube en directo</h3>${yc
+  ? `<button class="btn g w" data-act="ytoff">Desconectar</button>`
+  : `<div style="display:grid;gap:10px"><label>Tu canal<input class="yt-ch" style="margin-top:6px" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@tucanal" value="${esc(UI.yf || '')}"></label><label>Clave de API<input class="yt-key" type="password" style="margin-top:6px" autocomplete="off" placeholder="Pégala aquí"></label><button class="btn w" data-act="ytgo">Conectar mi canal</button><button class="btn g w" data-act="open" data-v="ytkey">Cómo sacar la clave gratis</button></div>`}
+  <p class="xs dim" style="margin-top:8px" role="status">${UI.yst || 'La clave se guarda solo en este dispositivo.'}</p></div>`;
+const apiUI = () => `<div class="apf" style="margin-top:26px"><h3 class="hd" style="margin-bottom:4px">Las cuatro redes a la vez</h3><p class="sm dim" style="margin-bottom:10px">Con tu conector, un servidor pequeño y gratuito que guarda los permisos por ti.</p>${S.api != null
+  ? `<div style="display:grid;gap:10px">${(UI.ferr || {}).tt === 'login' ? `<button class="btn w" data-act="ttin">${ic('tt')}Entrar en TikTok</button>` : ''}<button class="btn g w" data-act="apioff">Desconectar</button></div>`
+  : `<div style="display:grid;gap:10px"><label>Dirección del conector<input class="api-in" style="margin-top:6px" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://tu-conector.workers.dev"></label><label>Contraseña<input class="api-pw" type="password" style="margin-top:6px" autocomplete="off" placeholder="La que pusiste en PASS"></label><button class="btn w" data-act="api">Conectar en directo</button><button class="btn g w" data-act="open" data-v="conn">Cómo montar el conector</button></div>`}
+  <p class="xs dim" style="margin-top:8px" role="status">${UI.ast || 'También vale un backend propio como el de la guía de APIs.'}</p></div>`;
 const realUI = () => `<p class="sm dim" style="margin-bottom:6px">Subes de nivel con lo que creces entre una lectura y la siguiente. Lo que tu red no da, como guardados o retención, se estima y lleva el signo ≈.</p>
-  <div>${K.map(k => `<button class="ac ${k}" data-act="edit" data-v="${k}">${ic(k)}<span>${NETS[k].n}<small>${seen(k) ? `${ago(S.nets[k].seen)}, ${{ manual: 'a mano', import: 'importada', api: 'desde tu backend', vidiq: 'con vidIQ' }[S.nets[k].src]}` : 'Toca para poner tus cifras'}</small></span><span class="n">${seen(k) ? num(S.nets[k].f) : '—'}</span>${ic('next')}</button>`).join('')}</div>
-  ${inClaude ? `<div style="margin-top:12px"><button class="btn ${S.vid ? 'g ' : ''}w" data-act="vidiq">${ic('yt')}${S.vid ? 'Desconectar YouTube' : 'Conectar YouTube con vidIQ'}</button><p class="xs dim" style="margin-top:8px" role="status">${UI.vst || 'Lee suscriptores y vistas de tu canal cada 5 minutos, sin gastar créditos.'}</p>${(UI.chs || []).length > 1 ? `<div style="display:grid;gap:8px;margin-top:8px">${UI.chs.map(c => `<button class="opt" data-act="ytpick" data-v="${esc(c.id)}" aria-pressed="${S.ytId === c.id}">${esc(c.title)}</button>`).join('')}</div>` : ''}</div>`
-    : `<div style="margin-top:14px"><label>Dirección de tu backend<input class="api-in" style="margin-top:6px" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://tu-backend.example" value="${esc(S.api || '')}"></label><button class="btn ${S.api != null ? 'g ' : ''}w" style="margin-top:8px" data-act="${S.api != null ? 'apioff' : 'api'}">${S.api != null ? 'Desconectar' : 'Conectar en directo'}</button><p class="xs dim" style="margin-top:8px" role="status">${UI.ast || 'Déjala vacía si la app y el backend comparten dominio.'}</p></div>`}`;
+  <div>${K.map(k => `<button class="ac ${k}" data-act="edit" data-v="${k}">${ic(k)}<span>${NETS[k].n}<small>${(UI.ferr || {})[k] && !(k === 'yt' && yc) && !(UI.ferr[k] === 'off' && seen(k)) ? FERR[UI.ferr[k]] : seen(k) ? `${ago(S.nets[k].seen)}, ${{ manual: 'a mano', import: 'importada', api: 'desde tu backend', yt: 'en directo' }[S.nets[k].src]}` : 'Toca para poner tus cifras'}</small></span><span class="n">${seen(k) ? num(S.nets[k].f) : '—'}</span>${ic('next')}</button>`).join('')}</div>
+  ${inClaude ? '<p class="sm dim" style="margin-top:14px">Dentro de Claude esta página no puede salir a internet: pon tus cifras a mano. Para leer YouTube en directo, abre la app desde tu web.</p>'
+    : ytUI() + apiUI()}`;
 const modeUI = () => modeSeg() + (isReal() ? realUI() : simUI());
 const simUI = () => { const m = S.sim; return `<div class="row"><button class="btn" data-act="play">${ic(m.on ? 'pause' : 'play')}${m.on ? 'Pausar' : 'Reanudar'}</button><div class="seg" style="width:128px">${[1, 5].map(v => `<button data-act="speed" data-v="${v}" aria-pressed="${m.sp === v}" class="n">${v}x</button>`).join('')}</div></div>
   <p class="xs dim" style="margin:10px 0 14px">Día ${dayN()}, ${hm(S.clock)}. A 1x, cada segundo son 5 minutos de partida.</p>
@@ -1216,7 +1239,7 @@ const MANIFEST = `{
     { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }`;
-const SW = `const CACHE = 'creatorpulse-1';
+const SW = `const CACHE = 'creatorpulse-2';
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(['./', 'manifest.webmanifest', 'icon-192.png']))
     .then(() => self.skipWaiting())));
@@ -1224,7 +1247,8 @@ self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET' || e.request.url.includes('/api/')) return;
+  const u = new URL(e.request.url), propia = u.origin === location.origin && !u.pathname.includes('/api/');
+  if (e.request.method !== 'GET' || !propia && !/^fonts\\.g/.test(u.hostname)) return;
   e.respondWith(fetch(e.request).then(r => {
     const copy = r.clone();
     caches.open(CACHE).then(c => c.put(e.request, copy));
@@ -1240,7 +1264,179 @@ npx cap sync android
 cd android && ./gradlew assembleDebug`;
 const TWA = `npx @bubblewrap/cli init --manifest https://tudominio.com/manifest.webmanifest
 npx @bubblewrap/cli build`;
-const SNIP = { py: PY, js: JS, client: CLIENT, manifest: MANIFEST, sw: SW, apk: APK, twa: TWA };
+const WORKER = String.raw`/* Conector de CreatorPulse para Cloudflare Workers.
+   Guarda tus permisos en el servidor y entrega a la app las cifras de tus cuatro redes.
+   Solo lee: no publica, no borra y no cambia nada en tus cuentas.
+
+   Variables (Settings, Variables and Secrets, tipo Secret):
+     PASS                     contraseña que inventas tú y escribes en la app
+     YT_KEY, YT_CHANNEL       clave de YouTube Data API v3 y tu canal (@nombre o UC...)
+     IG_TOKEN                 token de Instagram (API con inicio de sesión de Instagram)
+     FB_TOKEN, FB_PAGE        token de Facebook y, si llevas varias páginas, el id de la tuya
+     TT_KEY, TT_SECRET        client key y client secret de TikTok
+   Enlace KV (Bindings): DATOS
+   Pon solo las redes que uses. */
+
+const J = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization', 'access-control-allow-methods': 'GET, OPTIONS', 'access-control-max-age': '86400' };
+const HTML = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' };
+const DAY = 864e5;
+
+class Fallo extends Error { constructor(code, detail) { super(code); this.code = code; this.detail = detail; } }
+const num = x => (x == null || Number.isNaN(Number(x)) ? null : Number(x));
+const short = t => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 90);
+
+async function call(url, opt) {
+  let r; try { r = await fetch(url, opt); } catch { throw new Fallo('down'); }
+  const o = await r.json().catch(() => ({}));
+  return { ok: r.ok, status: r.status, o };
+}
+/* Comparación que tarda lo mismo acierte o no */
+async function same(a, b) {
+  const h = async t => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)));
+  const [x, y] = await Promise.all([h(a), h(b)]); let d = 0; for (let i = 0; i < x.length; i++) d |= x[i] ^ y[i]; return d === 0;
+}
+async function sign(text, key) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return [...new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(text)))].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+/* ── YouTube: datos públicos con clave de API ── */
+async function youtube(env) {
+  if (!env.YT_KEY || !env.YT_CHANNEL) return null;
+  const get = async (path, q) => {
+    const { ok, status, o } = await call('https://www.googleapis.com/youtube/v3/' + path + '?' + new URLSearchParams({ ...q, key: env.YT_KEY }));
+    if (ok) return o.items || [];
+    const why = JSON.stringify(o.error || {}); throw new Fallo(/quota|RATE_LIMIT/i.test(why) ? 'quota' : status === 404 ? 'none' : status < 500 ? 'token' : 'down');
+  };
+  const c = env.YT_CHANNEL.trim(), ch = (await get('channels', { part: 'snippet,statistics,contentDetails', ...(/^UC[\w-]{22}$/.test(c) ? { id: c } : { forHandle: c }) }))[0];
+  if (!ch) throw new Fallo('account');
+  const up = await get('playlistItems', { part: 'contentDetails', maxResults: '50', playlistId: ch.contentDetails.relatedPlaylists.uploads }).catch(e => { if (e.code === 'none') return []; throw e; });
+  const v = up.length ? await get('videos', { part: 'snippet,statistics', maxResults: '50', id: up.map(i => i.contentDetails.videoId).join(',') }) : [];
+  const st = ch.statistics || {};
+  return {
+    network: 'youtube', id: ch.id, title: ch.snippet.title, created: ch.snippet.publishedAt, followers: st.hiddenSubscriberCount ? null : num(st.subscriberCount), total_views: num(st.viewCount),
+    posts: v.map(x => ({ id: x.id, title: short(x.snippet.title), at: x.snippet.publishedAt, views: num(x.statistics.viewCount), likes: num(x.statistics.likeCount), comments: num(x.statistics.commentCount) })),
+  };
+}
+
+/* ── Meta: Instagram y Facebook ── */
+async function meta(host, path, q, token) {
+  const { ok, o } = await call(host + path + '?' + new URLSearchParams({ ...q, access_token: token }));
+  if (ok) return o;
+  const e = o.error || {}; throw new Fallo(e.code === 190 || e.code === 102 ? 'token' : [4, 17, 32, 613].includes(e.code) ? 'quota' : e.code === 10 || (e.code >= 200 && e.code < 300) ? 'scope' : e.code === 100 ? 'field' : 'down');
+}
+const metric = (o, name) => { const m = ((o && o.data) || []).find(x => x.name === name); return m ? num(m.values && m.values[0] ? m.values[0].value : m.total_value && m.total_value.value) : null; };
+
+async function instagram(env) {
+  if (!env.IG_TOKEN) return null;
+  const host = 'https://graph.instagram.com/';
+  /* El token dura 60 días: se renueva solo cada semana y se guarda en DATOS */
+  const seed = await sign('ig', env.IG_TOKEN); let s = env.DATOS ? await env.DATOS.get('ig', 'json') : null;
+  if (!s || s.seed !== seed) s = { seed, token: env.IG_TOKEN, at: 0 };
+  if (env.DATOS && Date.now() - s.at > 7 * DAY && Date.now() - (s.tried || 0) > DAY) {
+    try { const r = await meta(host, 'refresh_access_token', { grant_type: 'ig_refresh_token' }, s.token); if (r.access_token) s = { seed, token: r.access_token, at: Date.now() }; } catch { s.tried = Date.now(); }   // recién creado aún no se puede renovar
+    await env.DATOS.put('ig', JSON.stringify(s));
+  }
+  const me = await meta(host, 'me', { fields: 'user_id,username,followers_count' }, s.token), base = 'id,caption,timestamp,like_count,comments_count';
+  let list, extra = {};
+  try { list = (await meta(host, 'me/media', { fields: base + ',insights.metric(views,saved,shares)', limit: '25' }, s.token)).data || []; }
+  catch (e) {
+    if (e.code === 'token' || e.code === 'quota') throw e;
+    /* Una sola publicación sin estadísticas tumba la consulta conjunta: se piden de una en una */
+    list = (await meta(host, 'me/media', { fields: base, limit: '25' }, s.token)).data || [];
+    await Promise.all(list.slice(0, 12).map(async p => { extra[p.id] = await meta(host, p.id + '/insights', { metric: 'views,saved,shares' }, s.token).catch(() => null); }));
+  }
+  return {
+    network: 'instagram', id: String(me.user_id || me.id), title: '@' + me.username, followers: num(me.followers_count), total_views: null,
+    posts: list.map(p => { const i = p.insights || extra[p.id]; return { id: p.id, title: short(p.caption) || 'Publicación', at: p.timestamp, views: metric(i, 'views'), likes: num(p.like_count), comments: num(p.comments_count), saves: metric(i, 'saved'), shares: metric(i, 'shares') }; }),
+  };
+}
+
+async function facebook(env) {
+  if (!env.FB_TOKEN) return null;
+  const host = 'https://graph.facebook.com/'; let token = env.FB_TOKEN;
+  /* Sirve un token de página o uno de usuario: con el de usuario se busca el de la página */
+  const mine = await meta(host, 'me/accounts', { fields: 'id,name,access_token', limit: '100' }, token).catch(e => { if (e.code === 'token' || e.code === 'quota' || e.code === 'down') throw e; return null; });
+  if (mine && mine.data && mine.data.length) { const p = env.FB_PAGE ? mine.data.find(x => x.id === env.FB_PAGE.trim()) : mine.data[0]; if (!p) throw new Fallo('account'); token = p.access_token; }
+  const me = await meta(host, 'me', { fields: 'id,name,followers_count' }, token).catch(e => { throw e.code === 'field' ? new Fallo('account') : e; });
+  const base = 'id,message,created_time,shares,reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0)', ask = f => meta(host, me.id + '/posts', { fields: f, limit: '25' }, token);
+  const list = (await ask(base + ',insights.metric(post_media_view)').catch(e => { if (e.code === 'token' || e.code === 'quota') throw e; return ask(base); })).data || [];
+  const sum = x => num(x && x.summary && x.summary.total_count);
+  return {
+    network: 'facebook', id: me.id, title: me.name, followers: num(me.followers_count), total_views: null,
+    posts: list.map(p => ({ id: p.id, title: short(p.message) || 'Publicación', at: p.created_time, views: metric(p.insights, 'post_media_view'), likes: sum(p.reactions), comments: sum(p.comments), shares: p.shares ? num(p.shares.count) : 0 })),
+  };
+}
+
+/* ── TikTok: inicio de sesión propio, porque su token caduca cada día ── */
+async function ttToken(env, body) {
+  const { o } = await call('https://open.tiktokapis.com/v2/oauth/token/', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_key: env.TT_KEY, client_secret: env.TT_SECRET, ...body }) });
+  if (!o.access_token) throw new Fallo(o.error ? 'login' : 'down', o.error);
+  const t = { access: o.access_token, until: Date.now() + (o.expires_in - 600) * 1e3, refresh: o.refresh_token };
+  await env.DATOS.put('tt', JSON.stringify(t)); return t;
+}
+async function tiktok(env) {
+  if (!env.TT_KEY || !env.TT_SECRET) return null;
+  if (!env.DATOS) throw new Fallo('kv');
+  let t = await env.DATOS.get('tt', 'json'); if (!t) throw new Fallo('login');
+  if (Date.now() > t.until) t = await ttToken(env, { grant_type: 'refresh_token', refresh_token: t.refresh });
+  const ask = async (path, opt = {}) => {
+    const { ok, o } = await call('https://open.tiktokapis.com/v2/' + path, { ...opt, headers: { authorization: 'Bearer ' + t.access, 'content-type': 'application/json' } }), c = o.error && o.error.code;
+    if (ok && (!c || c === 'ok')) return o.data || {};
+    throw new Fallo(/token/.test(c || '') ? 'login' : /scope/.test(c || '') ? 'scope' : /rate/.test(c || '') ? 'quota' : 'down');
+  };
+  const [u, l] = await Promise.all([ask('user/info/?fields=open_id,display_name,follower_count'), ask('video/list/?fields=id,title,create_time,view_count,like_count,comment_count,share_count', { method: 'POST', body: '{"max_count":20}' })]);
+  return {
+    network: 'tiktok', id: u.user.open_id, title: u.user.display_name, followers: num(u.user.follower_count), total_views: null,
+    posts: (l.videos || []).map(v => ({ id: String(v.id), title: short(v.title) || 'Vídeo', at: new Date(v.create_time * 1e3).toISOString(), views: num(v.view_count), likes: num(v.like_count), comments: num(v.comment_count), shares: num(v.share_count) })),
+  };
+}
+
+const NETS = { youtube, instagram, tiktok, facebook };
+let memo = { at: 0, body: '' };                                            // evita repetir consultas si recargas la app
+
+async function snapshot(env) {
+  if (Date.now() - memo.at < 25e3 && memo.env === env.PASS) return memo.body;
+  const accounts = [], errors = {};
+  await Promise.all(Object.entries(NETS).map(async ([k, f]) => { try { const a = await f(env); if (a) accounts.push(a); else errors[k] = 'off'; } catch (e) { errors[k] = e.code || 'down'; } }));
+  const body = JSON.stringify({ at: new Date().toISOString(), poll: 60, accounts, errors });
+  if (accounts.length) memo = { at: Date.now(), body, env: env.PASS };
+  return body;
+}
+const page = (t, m, s = 200) => new Response('<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>' + t + '</title><body style="margin:0;min-height:100vh;display:grid;place-content:center;padding:24px;background:#09090B;color:#F4F2EC;font:17px/1.5 system-ui;text-align:center"><h1 style="font-size:26px;margin:0 0 8px">' + t + '</h1><p style="margin:0;color:#ABAAA5">' + m + '</p>', { status: s, headers: HTML });
+
+export default {
+  async fetch(req, env) {
+    const u = new URL(req.url), back = u.origin + '/tiktok/vuelta';
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+    if (req.method !== 'GET') return new Response(null, { status: 405, headers: CORS });
+    if (!env.PASS || env.PASS.length < 8) return new Response('{"error":"nopass"}', { status: 503, headers: { ...J, ...CORS } });
+
+    if (u.pathname === '/api/v1/snapshot') {
+      const k = (req.headers.get('authorization') || '').replace(/^Bearer /, '');
+      if (!await same(k, env.PASS)) return new Response('{"error":"pass"}', { status: 401, headers: { ...J, ...CORS } });
+      return new Response(await snapshot(env), { headers: { ...J, ...CORS } });
+    }
+    if (u.pathname === '/tiktok/entrar') {
+      /* La app firma el enlace con la contraseña: caduca en 10 minutos y no la enseña */
+      const t = u.searchParams.get('t') || '', s = u.searchParams.get('s') || '';
+      if (!(Math.abs(Date.now() - Number(t)) < 6e5) || !await same(s, await sign('tt' + t, env.PASS))) return page('Enlace caducado', 'Vuelve a la app y pulsa otra vez Entrar en TikTok.', 403);
+      if (!env.TT_KEY || !env.TT_SECRET || !env.DATOS) return page('Falta configurar TikTok', 'El conector necesita TT_KEY, TT_SECRET y el enlace KV llamado DATOS.', 503);
+      const now = String(Date.now());
+      return Response.redirect('https://www.tiktok.com/v2/auth/authorize/?' + new URLSearchParams({ client_key: env.TT_KEY, response_type: 'code', scope: 'user.info.basic,user.info.stats,video.list', redirect_uri: back, state: now + '.' + await sign('st' + now, env.PASS) }), 302);
+    }
+    if (u.pathname === '/tiktok/vuelta') {
+      const [t, s] = (u.searchParams.get('state') || '').split('.'), code = u.searchParams.get('code');
+      if (!s || !(Date.now() - Number(t) < 9e5) || !await same(s, await sign('st' + t, env.PASS))) return page('No se ha podido entrar', 'El permiso ha caducado. Empieza otra vez desde la app.', 403);
+      if (!code) return page('Permiso cancelado', 'TikTok no ha dado acceso. Puedes repetirlo desde la app.', 400);
+      try { await ttToken(env, { grant_type: 'authorization_code', code, redirect_uri: back }); memo.at = 0; return page('TikTok conectado', 'Ya puedes cerrar esta pestaña y volver a CreatorPulse.'); }
+      catch { return page('No se ha podido entrar', 'TikTok ha rechazado la conexión. Revisa TT_KEY, TT_SECRET y la dirección de vuelta.', 502); }
+    }
+    return page('Conector de CreatorPulse', 'Funciona. Escribe esta dirección en la app, en Datos.');
+  },
+};`;
+const SNIP = { worker: WORKER, py: PY, js: JS, client: CLIENT, manifest: MANIFEST, sw: SW, apk: APK, twa: TWA };
 const snip = (id, t) => `<div><div class="hd" style="margin-bottom:6px"><h3>${t}</h3><button class="link" data-act="copy" data-v="${id}">${ic('copy')}Copiar</button></div><pre tabindex="0">${esc(SNIP[id])}</pre></div>`;
 const API = {
   ig: ['GET graph.instagram.com/{media-id}/insights', 'views, reach, saved, shares, ig_reels_avg_watch_time', 'instagram_business_basic, instagram_business_manage_insights', 'Webhooks de Meta, firmados con X-Hub-Signature-256', 'Las métricas pueden llegar con hasta 48 h de retraso.'],
@@ -1256,8 +1452,9 @@ const SHEETS = {
   sim: () => [isReal() ? 'Datos reales' : 'Simulador', modeUI()],
   net: k => {
     const n = S.nets[k], s = stat(k), bo = n.bo.filter(b => b.label);
-    return [NETS[k].n, `<div class="${k}"><div class="row" style="justify-content:space-between"><span><b class="n" style="font-size:42px;line-height:1">${num(n.f)}</b><br><span class="dim sm">seguidores</span></span><span class="tag">${conn(k)}</span></div></div>
+    return [NETS[k].n, `<div class="${k}"><div class="row" style="justify-content:space-between"><span><b class="n" style="font-size:42px;line-height:1">${num(n.f)}</b><br><span class="dim sm">${k === 'yt' ? 'suscriptores' : 'seguidores'}</span></span><span class="tag">${conn(k)}</span></div></div>
     <dl class="kv">${[[`Vistas ${cov(k)} h`, `${cmp(s.v)}${s.pv ? ` <span class="xs dim">${s.dv >= 0 ? '▲' : '▼'} ${num(Math.abs(s.dv))} %</span>` : ''}`], ['Interacción', est(k, 'er') + pct(s.er)], ['Retención media', est(k, 'ret') + pct(s.ret, 0)], pace(k), ['Guardados por 1.000', est(k, 'save') + num(s.save, 1)], ['Compartidos por 1.000', est(k, 'share') + num(s.share, 1)], ['Impulso', n.on ? sgn((n.imp - 1) * 100) : '—'], ['XP aportada', num(n.xp)]].map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>
+    ${isReal() && S.fd && S.fd[k] ? `<div><h3 style="margin-bottom:4px">Últimas publicaciones</h3>${Object.values(S.fd[k].v).sort((a, b) => b.at - a.at).slice(0, 6).map(v => `<div class="row" style="justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)"><span class="sm" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(v.t)}</span><span class="n" style="white-space:nowrap">${v.n[0] == null ? '—' : cmp(v.n[0])}${v.n[0] > v.b ? ` <span class="xs dim">+${num(v.n[0] - v.b)}</span>` : ''}</span></div>`).join('') || '<p class="sm dim">Aún no hay publicaciones.</p>'}</div>` : ''}
     ${bo.length ? `<div><h3 style="margin-bottom:8px">Empujes activos</h3>${bo.map(b => { const l = clamp(1 - (S.clock - b.t) / HOUR / b.h, 0, 1); return `<div class="${k}" style="padding:6px 0"><div class="row sm" style="justify-content:space-between;margin-bottom:6px"><span>${esc(b.label)}</span><span class="n dim">${num(l * b.h, 1)} h</span></div><div class="bar"><i style="width:${(l * 100).toFixed(1)}%"></i></div></div>`; }).join('')}</div>` : ''}
     <div class="row"><button class="btn" data-act="postin" data-v="${k}"${S.en.n && n.on ? '' : ' disabled'}>${ic('plus')}Publicar</button><button class="btn g" data-act="edit" data-v="${k}">${ic('edit')}Editar cifras</button></div>
     <button class="btn g w" data-act="onoff" data-v="${k}">${n.on ? 'Pausar esta red' : 'Reactivar esta red'}</button>`];
@@ -1287,6 +1484,7 @@ const SHEETS = {
   },
   edit: k => {
     const n = S.nets[k], s = stat(k), fl = (id, l, v, h, ph) => `<div><label for="e-${id}">${l}</label><input id="e-${id}" inputmode="decimal" autocomplete="off" value="${v}"${ph ? ` placeholder="${ph}"` : ''}>${h ? `<p class="xs dim" style="margin-top:5px">${h}</p>` : ''}</div>`;
+    if (live(k)) return [`Retención de ${NETS[k].n}`, `${fl('retention', 'Porcentaje medio visto', n.mk.ret ? num(n.rt * 100, 0) : '', 'Lo encuentras en las estadísticas de la propia red.', num(n.rt * 100, 0))}<p class="sm dim">Lo demás llega solo. La retención no viene en la conexión: si no la pones, se estima.</p><div id="e-err"></div><button class="btn w" data-act="saveret" data-v="${k}">Guardar</button>`];
     return [`Editar ${NETS[k].n}`, `<div class="f2">${fl('followers', 'Seguidores', seen(k) ? num(n.f) : '')}${fl('views_24h', 'Vistas en 24 h', seen(k) ? num(s.v) : '')}${isReal() ? fl('engagement_rate', 'Interacción %', n.mk.er ? num((n.like + n.com + n.save + n.share) * 100, 1) : '', '', 'Opcional') + fl('retention', 'Retención media %', n.mk.ret ? num(n.rt * 100, 0) : '', '', 'Opcional') : fl('engagement_rate', 'Interacción %', s.er ? num(s.er, 1) : '0') + fl('retention', 'Retención media %', num(n.rt * 100, 0))}</div>
     <p class="sm dim">Interacción es la suma de likes, comentarios, guardados y compartidos entre las vistas. ${isReal() ? (seen(k) ? 'Ganas XP por lo que hayas crecido desde la última lectura.' : 'La primera lectura marca tu punto de partida. Si dejas vacías interacción y retención, se estiman.') : 'Los números nuevos pasan a ser tu ritmo habitual.'}</p><div id="e-err"></div>
     <button class="btn w" data-act="saveedit" data-v="${k}">Guardar cifras</button>${UI.undo ? `<button class="btn g w" data-act="undo">${ic('undo')}Deshacer el último cambio</button>` : ''}`];
@@ -1309,6 +1507,14 @@ const SHEETS = {
     <div class="seg">${[['py', 'FastAPI'], ['js', 'Node.js']].map(([v, t]) => `<button data-act="code" data-v="${v}" aria-pressed="${UI.code === v}">${t}</button>`).join('')}</div>
     ${snip(UI.code, 'Backend mínimo')}${snip('client', 'Alternativa: enviar los datos a mano')}
     <p class="sm dim">Las claves van en variables de entorno del servidor (<code>META_APP_SECRET</code>, <code>META_VERIFY_TOKEN</code>), nunca en este archivo. Las APIs cambian: revisa los nombres en la documentación de cada red antes de publicar.</p>`],
+  conn: () => ['Montar el conector', `<p class="dim sm">Se hace una vez. Puedes empezar con una red y añadir las demás después.</p>
+    <ol class="steps">${[['Crea el conector', 'En <b>dash.cloudflare.com</b> crea un Worker, pulsa Editar código, borra lo que haya y pega el código de abajo.'], ['Dale memoria', 'Crea un almacén KV y enlázalo al Worker con el nombre <code>DATOS</code>.'], ['Pon tu contraseña', 'En Variables y secretos añade <code>PASS</code>: una contraseña nueva, de 8 letras o más. Es la que escribes aquí.'], ['Añade tus redes', 'Guarda como secretos los de cada red, que tienes debajo.'], ['Conecta', 'Copia la dirección del Worker y pégala en Datos junto a la contraseña.']].map(([a, b], i) => `<li><span>${i + 1}</span><div>${a}<p class="sm">${b}</p></div></li>`).join('')}</ol>
+    ${snip('worker', 'Código del conector')}
+    ${[['yt', '<code>YT_KEY</code> y <code>YT_CHANNEL</code>', 'La clave gratuita de YouTube y tu canal, como @nombre.'], ['ig', '<code>IG_TOKEN</code>', 'Tu cuenta debe ser de creador o de empresa. En developers.facebook.com crea una app, entra en Instagram, configuración con inicio de sesión de Instagram, y pulsa Generar token. El conector lo renueva solo.'], ['fb', '<code>FB_TOKEN</code>', 'En el Explorador de la API Graph pide pages_show_list, pages_read_engagement y read_insights. Alárgalo a 60 días en el Depurador de tokens y pégalo. Necesitas una página: los perfiles personales no dan datos.'], ['tt', '<code>TT_KEY</code> y <code>TT_SECRET</code>', 'En developers.tiktok.com crea una app con un Sandbox y tu cuenta como usuario de prueba. Activa Login Kit con user.info.stats y video.list, y pon como dirección de vuelta la de tu Worker seguida de <code>/tiktok/vuelta</code>. Después saldrá aquí el botón Entrar en TikTok.']].map(([k, a, b]) => `<div class="card ${k}"><h3 style="display:flex;gap:8px;align-items:center"><span style="color:var(--c)">${ic(k)}</span>${NETS[k].n}</h3><p class="sm" style="margin-top:6px">${a}</p><p class="sm dim" style="margin-top:4px">${b}</p></div>`).join('')}
+    <p class="sm dim">El conector solo lee. No compartas estos permisos con nadie ni los pegues en un chat.</p>`],
+  ytkey: () => ['Clave de YouTube', `<p class="dim sm">Es gratis, no pide tarjeta y solo sirve para leer datos públicos. No da acceso a tu cuenta.</p>
+    <ol class="steps">${[['Crea un proyecto', 'Entra en <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener" style="color:var(--ink)">Google Cloud</a> con cualquier cuenta de Google.'], ['Activa la API', 'Busca <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener" style="color:var(--ink)">YouTube Data API v3</a> y pulsa Habilitar.'], ['Crea la clave', 'En <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener" style="color:var(--ink)">Credenciales</a>, pulsa Crear credenciales y elige Clave de API.'], ['Protégela', `Limítala a YouTube Data API v3 y, en Sitios web, a <code>${esc(location.origin)}/*</code>.`]].map(([a, b], i) => `<li><span>${i + 1}</span><div>${a}<p class="sm">${b}</p></div></li>`).join('')}</ol>
+    <p class="sm dim">Llegan solos: suscriptores, vistas, likes, comentarios y vídeos nuevos. YouTube refresca sus contadores a ratos y redondea los suscriptores a partir de 1.000. Retención, guardados y compartidos no son públicos.</p>`],
   apk: () => ['Instalar como PWA o APK', `<p class="dim sm">Todo vive en un solo <code>index.html</code> sin librerías. Para instalarlo solo faltan dos archivos y un sitio con HTTPS.</p>
     <ol class="steps">${[['Guarda el proyecto', 'Pon <code>index.html</code>, el manifiesto, el service worker y los iconos en la misma carpeta.'], ['Súbelo con HTTPS', 'GitHub Pages, Netlify o Cloudflare Pages valen. Al abrirlo, la app registra <code>sw.js</code> sola.'], ['Instálalo', 'En Chrome para Android, menú y luego Instalar aplicación. En iPhone, Compartir y luego Añadir a pantalla de inicio.']].map(([a, b], i) => `<li><span>${i + 1}</span><div>${a}<p class="sm">${b}</p></div></li>`).join('')}</ol>
     ${snip('manifest', 'manifest.webmanifest')}${snip('sw', 'sw.js')}${snip('apk', 'APK con Capacitor')}<p class="sm dim">Copia antes los archivos en <code>www</code>. El APK sale en <code>android/app/build/outputs/apk/debug</code> y funciona sin alojar nada. Necesitas Android Studio con su SDK.</p>
@@ -1320,7 +1526,7 @@ const SHEETS = {
 };
 
 /* Importación: JSON o CSV, con errores por línea */
-const ALIAS = { instagram: 'ig', ig: 'ig', youtube: 'yt', yt: 'yt', tiktok: 'tt', tt: 'tt', facebook: 'fb', fb: 'fb' };
+const ALIAS = { __proto__: null, instagram: 'ig', ig: 'ig', youtube: 'yt', yt: 'yt', tiktok: 'tt', tt: 'tt', facebook: 'fb', fb: 'fb' };
 const LIM = { followers: [0, 2e9, 'Seguidores'], views_24h: [0, 1e10, 'Vistas en 24 h'], engagement_rate: [0, 100, 'Interacción'], retention: [1, 100, 'Retención'], total_views: [0, 1e14, 'Vistas totales'], likes_24h: [0, 1e10, 'Likes'], comments_24h: [0, 1e10, 'Comentarios'], saves_24h: [0, 1e10, 'Guardados'], shares_24h: [0, 1e10, 'Compartidos'] };
 const BASIC = ['followers', 'views_24h', 'engagement_rate', 'retention'];
 function parseNum(x, f) {
@@ -1452,7 +1658,7 @@ const ACT = {
   pfmt: v => { UI.post.fmt = v; buzz(6); },
   dopost: () => { const n = [...UI.post.nets]; publish(n, UI.post.fmt); UI.post.nets = []; close(); if (UI.tab !== 'pulse') go('pulse'); $('#v-pulse').scrollTo({ top: 0 }); ripple(); n.forEach(k => spark2(k, 5)); buzz([12, 30, 12]); toast({ t: n.length > 1 ? `Publicado en ${n.length} redes` : `Publicado en ${NETS[n[0]].n}`, s: isReal() ? 'Anotado para tus misiones' : 'El empuje llega en los próximos minutos de partida', ic: n.length > 1 ? 'link' : n[0] }); },
   claim: i => { const x = S.mis[i].xp; claim(+i); ripple(); buzz([10, 30, 20]); say(`Misión reclamada, ${x} XP`); },
-  swap: () => { const c = S.mis.map((m, i) => [m, i]).filter(([m]) => !m.ok).sort((a, b) => mval(a[0]) / a[0].goal - mval(b[0]) / b[0].goal)[0]; if (!c || !S.swap) return; const [m, i] = c, g = MIS[m.id].g, id = pick(Object.keys(MIS).filter(q => MIS[q].g === g && q !== m.id)); S.mis[i] = { id, goal: MIS[id].goal(), ok: false, got: false, xp: missionXP(g) }; S.swap = 0; missions(); buzz(8); },
+  swap: () => { const c = S.mis.map((m, i) => [m, i]).filter(([m]) => !m.ok).sort((a, b) => mval(a[0]) / a[0].goal - mval(b[0]) / b[0].goal)[0]; if (!c || !S.swap) return; const [m, i] = c, g = MIS[m.id].g, P = pool(g, m.id), id = P.length ? pick(P) : null; if (!id) return toast({ t: 'No hay otra de ese tipo', s: 'Conecta más redes para tener variedad', ic: 'swap' }); S.mis[i] = { id, goal: MIS[id].goal(), ok: false, got: false, xp: missionXP(g) }; S.swap = 0; missions(); buzz(8); },
   core: () => { S.cnt.tap++; ripple(); buzz(6); achievements(); },
   play: () => { S.sim.on = !S.sim.on; buzz(8); loop(); }, speed: v => { S.sim.sp = +v; loop(); buzz(6); },
   scn: v => { if (S.sim.scn === v) return; S.sim.scn = v; log('sync', null, `Escenario: ${SCN[v].n}`); if (v === 'viral') spike(); buzz(10); },
@@ -1463,12 +1669,23 @@ const ACT = {
   tog: k => { UI.off[k] = !UI.off[k]; if (K.every(q => UI.off[q])) UI.off = {}; }, filt: v => { UI.filt = v; }, cmp: v => { UI.cmp = v; }, code: v => { UI.code = v; },
   onoff: k => { S.nets[k].on = !S.nets[k].on; buzz(8); },
   mode: v => { setMode(v); buzz(12); if (UI.sheet) $('#sbody').scrollTop = 0; },
-  vidiq: () => { if (S.vid) { S.vid = false; unlink(); } else { S.vid = true; linkYT(true); } },
-  ytpick: v => { if (S.ytId === v) return; S.ytId = v; blankNet('yt'); S.ytAt = 0; linkYT(true); },
-  api: (v, el) => { S.api = el.closest('div').querySelector('input').value.trim(); if (S.api && !/^https?:\/\//.test(S.api)) S.api = 'https://' + S.api; linkAPI(); },
-  apioff: () => { S.api = null; unlink(); },
+  ytgo: (v, el) => {
+    const b = el.closest('.ytf'), q = chan(b.querySelector('.yt-ch').value), key = b.querySelector('.yt-key').value.trim();
+    if (!q) { UI.yst = 'Escribe tu canal como @nombre o pega su dirección.'; return; }
+    if (!/^[\w-]{20,}$/.test(key)) { UI.yst = 'Falta la clave de API. Es una sola palabra larga, sin espacios.'; return; }
+    yc = { q, key }; keepYT(); UI.yst = 'Buscando tu canal…'; linkYT();
+  },
+  ytoff: () => { yc = null; keepYT(); clearInterval(ytT); UI.yst = 'Desconectado. La clave se ha borrado de este dispositivo.'; },
+  api: (v, el) => { const b = el.closest('.apf'); S.api = b.querySelector('.api-in').value.trim(); pass = b.querySelector('.api-pw').value.trim(); if (S.api && !/^https?:\/\//.test(S.api)) S.api = 'https://' + S.api; try { pass ? localStorage.setItem(KEY + ':pass', pass) : localStorage.removeItem(KEY + ':pass'); } catch {} UI.ast = ''; save(); linkAPI(); },
+  apioff: () => { S.api = null; pass = ''; try { localStorage.removeItem(KEY + ':pass'); } catch {} clearInterval(apiT); if (es) es.close(); es = null; UI.ferr = {}; UI.ast = 'Desconectado. La contraseña se ha borrado de este dispositivo.'; save(); },
+  ttin: async () => {
+    const t = String(Date.now()), enc = new TextEncoder(), key = await crypto.subtle.importKey('raw', enc.encode(pass), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const sig = [...new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode('tt' + t)))].map(b => b.toString(16).padStart(2, '0')).join(''), url = `${S.api.replace(/\/+$/, '')}/tiktok/entrar?t=${t}&s=${sig}`;
+    const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; document.body.append(a); a.click(); a.remove(); UI.ast = 'Al terminar en TikTok, vuelve aquí: aparecerá en menos de un minuto.';
+  },
   hap: () => { S.set.hap = !S.set.hap; buzz(20); }, calm: () => { S.set.calm = !S.set.calm; },
   savename: () => { S.set.name = $('#nm').value.trim() || 'Creador'; close(); },
+  saveret: k => { const { m, err } = check({ retention: $('#e-retention').value }, NETS[k].n); if (m.retention == null || err.length) { $('#e-err').innerHTML = `<div class="err" role="alert"><p>${esc(err[0] || 'Escribe un porcentaje.')}</p></div>`; return; } const n = S.nets[k]; n.ret = n.rt = m.retention / 100; n.mk.ret = true; save(); close(); toast({ t: 'Retención guardada', s: NETS[k].n, ic: k }); },
   saveedit: k => { const raw = {}; for (const f of BASIC) raw[f] = $('#e-' + f).value; const { m, err } = check(raw, NETS[k].n); if (isReal() && !err.length) { if (m.followers == null || m.views_24h == null) err.push('Pon al menos seguidores y vistas.'); } else if (Object.keys(m).length < 4 && !err.length) err.push('Rellena los cuatro campos.'); if (err.length) { $('#e-err').innerHTML = `<div class="err" role="alert">${err.map(e => `<p>${esc(e)}</p>`).join('')}</div>`; return; } const x = commit([{ k, m }], 'manual'); close(); toast({ t: x >= 1 ? 'Has crecido' : 'Cifras guardadas', s: NETS[k].n, ic: k, x }); },
   sample: v => { $('#imp').value = S.draft = v === 'json' ? sampleData() : toCSV(sampleData()); UI.imp = null; },
   parse: () => { UI.imp = parseImport($('#imp').value); }, apply: () => { commit(UI.imp.rows, 'import'); const n = UI.imp.rows.length; S.draft = ''; close(); go('pulse'); toast({ t: 'Datos importados', s: `Actualizadas ${pl(n, 'red', 'redes')}`, ic: 'check' }); },
@@ -1481,7 +1698,7 @@ const ACT = {
   lvlok: () => { $('#lvl').classList.remove('on'); $('#inert').inert = !!UI.sheet; if (back && back.isConnected) back.focus({ preventScroll: true }); },
 };
 function commit(rows, src) {
-  if (src !== 'api' && src !== 'vidiq') { UI.undo = JSON.stringify(S); S.cnt.edit++; }
+  if (src !== 'api' && src !== 'yt') { UI.undo = JSON.stringify(S); S.cnt.edit++; }
   let x = 0;
   if (isReal()) x = readings(rows, src); else { for (const { k, m } of rows) applyMetrics(k, m, src); S.demo = false; log('sync', null, `Cifras actualizadas en ${pl(rows.length, 'red', 'redes')}`); }
   achievements(); save(); return x;
@@ -1493,43 +1710,99 @@ function setMode(m) {
 }
 
 /* Fuentes automáticas del modo real */
-let offYT = null, es = null;
-const MSG = { needs_reauth: 'vidIQ pide que inicies sesión otra vez. Hazlo en Ajustes, Conectores de Claude.', server_not_connected: 'vidIQ no está conectado a tu Claude. Añádelo en Ajustes, Conectores.', not_in_manifest: 'Esta página no tiene permiso para usar vidIQ.', consent_required: 'Falta tu permiso para usar vidIQ. Vuelve a pulsar Conectar.', approval_required: 'Falta tu aprobación. Vuelve a pulsar Conectar.', selection_required: 'Tienes varios vidIQ conectados: elige uno cuando Claude te pregunte.' };
-const denied = c => ['needs_reauth', 'server_not_connected', 'server_not_found', 'not_in_manifest', 'consent_required', 'approval_required', 'selection_required', 'blocked_by_policy', 'held_export', 'not_granted', 'capability_disabled'].includes(c);
-function gotYT(res) {
-  if (!isReal() || !S.vid) return;
-  const L = res && res.payload && Array.isArray(res.payload.channels) ? res.payload.channels : null;
-  if (!L) { UI.vst = 'vidIQ ha respondido algo que no entiendo. Prueba más tarde.'; return render(); }
-  UI.chs = L.map(c => ({ id: String(c.id ?? c.channelId ?? c.handle ?? c.title ?? ''), title: String(c.title ?? c.handle ?? 'Canal') }));
-  if (!L.length) { UI.vst = 'Tu vidIQ aún no tiene ningún canal. Conéctalo en <a href="https://app.vidiq.com" target="_blank" rel="noopener" style="color:var(--ink)">app.vidiq.com</a> y aparecerá aquí solo.'; return render(); }
-  const i = Math.max(0, UI.chs.findIndex(c => c.id === S.ytId)), c = L[i], f = c.subscriberCount == null ? NaN : +c.subscriberCount, v = c.viewCount == null ? NaN : +c.viewCount, m = {};
-  if (f >= 0) m.followers = f; if (v >= 0) m.total_views = v;
-  if (!Object.keys(m).length) { UI.vst = `vidIQ no publica las cifras de ${esc(UI.chs[i].title)}.`; return render(); }
-  const at = res.cache ? res.cache.storedAt : Date.now();
-  if (S.ytId !== UI.chs[i].id) { if (S.ytId) blankNet('yt'); S.ytId = UI.chs[i].id; S.nets.yt.tot = null; }
-  if (at > (S.ytAt || 0)) { S.ytAt = at; commit([{ k: 'yt', m }], 'vidiq'); }
-  UI.vst = `${esc(UI.chs[i].title)}, leído a las ${hm(at)}. Se actualiza cada 5 minutos.`; render();
+const POLL = 6e4;                                                          // YouTube se lee una vez por minuto: unas 4.300 unidades al día de las 10.000 gratis
+let es = null, ytT = 0, ytBusy = false, yc = null;                         // yc = canal y clave. Viven en este navegador, fuera de la partida y de lo que se exporta
+try { yc = JSON.parse(localStorage.getItem(KEY + ':yt')); } catch {}
+const keepYT = () => { try { yc ? localStorage.setItem(KEY + ':yt', JSON.stringify(yc)) : localStorage.removeItem(KEY + ':yt'); } catch {} };
+/* Acepta @nombre, nombre, la dirección del canal o su identificador */
+const chan = t => { try { t = decodeURIComponent(t); } catch {} t = t.trim(); const id = t.match(/\bUC[\w-]{22}(?![\w-])/); if (id) return { id: id[0] }; const h = t.match(/@([^\s/?#]+)/) || t.match(/^([^\s/?#@:]+)$/); return h ? { forHandle: '@' + h[1] } : null; };
+const YERR = [
+  [/API_KEY_INVALID|keyInvalid|^400$|badRequest/, 'YouTube no reconoce esa clave. Cópiala otra vez.', 1],
+  [/REFERRER|ipReferer|API_KEY_(IP|ANDROID|IOS)/, `La clave no permite esta web. Añade <code>${esc(location.origin)}/*</code> a sus sitios permitidos.`, 1],
+  [/SERVICE_DISABLED|accessNotConfigured|SERVICE_BLOCKED/, 'Falta activar YouTube Data API v3 en el proyecto de esa clave, o la clave no la incluye.', 1],
+  [/nochannel/, 'No encuentro ese canal. Revisa el nombre.', 1],
+  [/quota|LimitExceeded|RATE_LIMIT/i, 'Se ha agotado el cupo gratuito de hoy. Vuelve a leer solo cuando YouTube lo renueve.', 0]];
+async function yget(path, q) {
+  const r = await fetch(`https://www.googleapis.com/youtube/v3/${path}?${new URLSearchParams({ ...q, key: yc.key })}`, { cache: 'no-store' }), o = await r.json().catch(() => ({}));
+  if (r.ok) return o.items || [];
+  const e = o.error || {}; throw { why: [...(e.details || []).map(d => d.reason), ...(e.errors || []).map(d => d.reason), String(r.status)].filter(Boolean).join(' ') };
 }
-function errYT(e) { UI.vst = MSG[e.code] || (e.code === 'tool_error' ? 'vidIQ ha rechazado la lectura. Lo intentaré de nuevo.' : 'No llego a vidIQ ahora mismo. Lo intentaré de nuevo.'); if (denied(e.code)) { S.vid = false; if (offYT) offYT(); offYT = null; } render(); }
-async function linkYT(ask) {
-  UI.vst = 'Preguntando a vidIQ…'; render();
-  const m = await window.claude.use('mcp'); if (!isReal() || !S.vid) return;
-  if (!m) { S.vid = false; UI.vst = 'Los conectores solo funcionan abriendo la app dentro de Claude con tu cuenta.'; return render(); }
-  if (ask) { try { gotYT(await m.callTool('vidIQ', 'vidiq_user_channels', {})); } catch (e) { errYT(e); } if (!S.vid) return; }
-  if (offYT) offYT();
-  offYT = m.watchTool('vidIQ', 'vidiq_user_channels', {}, ev => ev.type === 'data' ? gotYT(ev.result) : errYT(ev.error), { cache: { staleTime: STEP - 1e4 }, refetchInterval: STEP });
+async function readYT() {
+  if (!yc || !isReal() || ytBusy) return; ytBusy = true; const me = yc;
+  try {
+    const ch = (await yget('channels', { part: 'snippet,statistics,contentDetails', ...(me.id ? { id: me.id } : me.q) }))[0]; if (!ch) throw { why: 'nochannel' };
+    const up = await yget('playlistItems', { part: 'contentDetails', maxResults: 50, playlistId: ch.contentDetails.relatedPlaylists.uploads }).catch(e => { if (/playlistNotFound|404/.test(e.why || '')) return []; throw e; });
+    const vids = up.length ? await yget('videos', { part: 'snippet,statistics', maxResults: 50, id: up.map(i => i.contentDetails.videoId).join() }) : [];
+    if (yc !== me || !isReal()) return;                                    // ha cambiado de modo o de canal mientras tanto
+    if (!me.id) { me.id = ch.id; keepYT(); }
+    gotYT(ch, vids);
+  } catch (e) {
+    if (yc !== me) return; const r = e && e.why && YERR.find(([x]) => x.test(e.why));
+    UI.yst = r ? r[1] : 'No llego a YouTube ahora mismo. Lo intento otra vez en un minuto.';
+    if (r && r[2]) { clearInterval(ytT); UI.yf = me.q ? me.q.id || me.q.forHandle : ''; yc = null; keepYT(); }
+  } finally { ytBusy = false; render(); }
 }
+function gotYT(ch, vids) {
+  const st = ch.statistics;
+  gotFeed('yt', { id: ch.id, title: ch.snippet.title, created: ch.snippet.publishedAt, followers: st.hiddenSubscriberCount ? null : st.subscriberCount, total_views: st.viewCount, posts: vids.map(v => { const c = v.statistics || {}; return { id: v.id, title: v.snippet.title, at: v.snippet.publishedAt, views: c.viewCount, likes: c.likeCount, comments: c.commentCount }; }) }, 'yt');
+  UI.yst = `${esc(ch.snippet.title)}, leído a las ${hm(Date.now())}. Se actualiza cada minuto con la app abierta.${st.hiddenSubscriberCount ? ' Tu canal oculta los suscriptores.' : ''}`;
+}
+/* Una cuenta con sus publicaciones. Compara cada una con la lectura anterior: así cada vista, like o comentario se cuenta una sola vez */
+const MX = ['views', 'likes', 'comments', 'saves', 'shares'], MQ = ['', 'like', 'com', 'save', 'share'];
+function gotFeed(k, a, src) {
+  const now = Date.now(), N = x => x == null || x === '' || isNaN(+x) ? null : +x, id = String(a.id), posts = (a.posts || []).slice(0, 50), title = String(a.title || NETS[k].n).slice(0, 60);
+  S.fd = S.fd || {}; const first = !S.fd[k] || S.fd[k].id !== id;
+  if (first) { if (S.nets[k].seen) blankNet(k); S.fd[k] = { id, since: now, ch0: N(a.total_views) || 0, top: 0, sum: [0, 0, 0, 0, 0], v: {} }; }
+  const F = S.fd[k], old = F.v, fresh = [], T = [0, 0, 0, 0, 0], has = MX.map(q => posts.some(p => N(p[q]) != null)); let recent = 0; F.t = title; F.v = {};
+  for (const p of posts) {
+    const c = MX.map(q => N(p[q])), at = Date.parse(p.at) || 0, was = old[p.id], isNew = !first && !was && at >= F.since, o = was || { n: isNew ? [0, 0, 0, 0, 0] : c, b: isNew ? 0 : c[0] || 0 };
+    c.forEach((x, i) => { if (x == null) return; T[i] += x; if (o.n[i] != null) F.sum[i] += Math.max(0, x - o.n[i]); });
+    const t = String(p.title || 'Publicación').slice(0, 90); F.v[p.id] = { t, at, b: o.b, n: c.map((x, i) => x == null ? o.n[i] : Math.max(x, o.n[i] || 0)) };
+    if (isNew) fresh.push(t); if (now - at < 28 * DAY) recent += c[0] || 0;
+  }
+  if (N(a.total_views) != null) F.top = Math.max(F.top, N(a.total_views) - F.ch0);   // el contador de la cuenta va con retraso: vale el que más haya subido
+  const n = S.nets[k], was = n.f, m = { total_views: F.ch0 + Math.max(F.top, F.sum[0]) };
+  if (N(a.followers) != null) m.followers = N(a.followers);
+  MX.forEach((q, i) => { if (!i || !has[i]) return; m['total_' + q] = F.sum[i]; n.mk[MQ[i]] = true; if (T[0]) n[MQ[i]] = T[i] / T[0]; });
+  n.mk.er = has.every(Boolean);
+  if (first) { const life = a.created ? N(a.total_views) / Math.max(1, (now - Date.parse(a.created)) / HOUR) : 0; n.est = recent ? recent / 28 / 24 : life || 0; }
+  const x = commit([{ k, m }], src), more = n.f - was, who = k === 'yt' ? ['suscriptor', 'suscriptores'] : ['seguidor', 'seguidores'];
+  for (const t of fresh) { S.cnt.posts++; S.cnt.pn[k] = 1; S.today.posts[k] = (S.today.posts[k] || 0) + 1; if (isPrime()) S.today.prime++; log('post', k, `Nuevo: ${t.slice(0, 60)}`); }
+  if (fresh.length) { missions(); achievements(); save(); }
+  if (first) toast({ t: `${NETS[k].n} en directo`, s: `Desde ahora, lo que crezca ${title} te da XP`, ic: k });
+  else if (fresh.length) toast({ t: 'Publicación nueva', s: fresh[0], ic: k });
+  else if (more > 0) toast({ t: `+${pl(more, ...who)}`, s: title, ic: k, x });
+  return x;
+}
+function linkYT() { clearInterval(ytT); readYT(); ytT = setInterval(() => { if (!document.hidden) readYT(); }, POLL); }
+let pass = '', apiT = 0; try { pass = localStorage.getItem(KEY + ':pass') || ''; } catch {}      // contraseña del conector: solo en este navegador
+const FERR = { off: 'Falta configurarla en el conector', login: 'Falta entrar con tu cuenta', token: 'El permiso no vale o ha caducado', scope: 'Al permiso le faltan datos por autorizar', account: 'No encuentro esa cuenta', quota: 'Cupo agotado, vuelvo a probar solo', kv: 'Falta el enlace KV DATOS', down: 'No responde, vuelvo a probar solo' };
 async function linkAPI() {
-  if (es) es.close(); es = null; const base = S.api.replace(/\/+$/, '');
-  const take = o => { const r = parseImport(o); if (r.rows.length) { const x = commit(r.rows, 'api'); if (x >= 1) toast({ t: 'Lectura nueva', s: 'Tus redes han crecido', ic: 'pulse', x }); } UI.ast = r.err.length ? esc(r.err[0]) : `Conectado. Última lectura a las ${hm(Date.now())}.`; render(); };
-  UI.ast = 'Conectando…'; render();
-  try { const r = await fetch(base + '/api/v1/snapshot'); if (!r.ok) throw 0; const o = await r.json(); if (o.accounts && o.accounts.length) take(o); else { UI.ast = 'Conectado. Esperando la primera lectura.'; render(); } }
-  catch { UI.ast = 'No llego a ese backend. Revisa la dirección, HTTPS y CORS. Seguiré intentándolo.'; render(); }
-  if (!isReal() || S.api == null) return;
-  es = new EventSource(base + '/api/v1/stream'); es.onmessage = e => { try { take(JSON.parse(e.data)); } catch {} }; es.onerror = () => { UI.ast = 'Se ha cortado la conexión. Reintentando…'; render(); };
+  if (es) es.close(); es = null; clearInterval(apiT); const base = S.api.replace(/\/+$/, ''), mine = {};
+  linkAPI.now = mine; const alive = () => linkAPI.now === mine && isReal() && S.api != null;
+  const take = o => {
+    let ok = 0, err = [], got = 0; const flat = [];
+    for (const a of (o && o.accounts) || []) { const k = ALIAS[String(a && a.network || '').toLowerCase()]; if (k && Array.isArray(a.posts) && a.id != null) { gotFeed(k, a, 'api'); ok++; } else flat.push(a); }
+    if (flat.length) { const r = parseImport({ accounts: flat }); err = r.err; if (r.rows.length) { got = commit(r.rows, 'api'); ok += r.rows.length; if (got >= 1) toast({ t: 'Lectura nueva', s: 'Tus redes han crecido', ic: 'pulse', x: got }); } }
+    UI.ferr = {}; for (const q in (o && o.errors) || {}) if (ALIAS[q] && Object.hasOwn(FERR, o.errors[q])) UI.ferr[ALIAS[q]] = o.errors[q];
+    UI.ast = err.length ? esc(err[0]) : ok ? `Conectado: ${pl(ok, 'red', 'redes')} en directo. Última lectura a las ${hm(Date.now())}.` : 'Conectado, pero todavía sin ninguna red.'; render();
+  };
+  const read = async () => {
+    const r = await fetch(base + '/api/v1/snapshot', { cache: 'no-store', headers: pass ? { authorization: 'Bearer ' + pass } : {} }), o = await r.json().catch(() => ({})); if (!alive()) return null;
+    if (r.status === 401) { UI.ast = 'La contraseña no coincide con la del conector (PASS).'; render(); return null; }
+    if (o.error === 'nopass') { UI.ast = 'Al conector le falta la variable PASS, de 8 letras o más.'; render(); return null; }
+    if (!r.ok) throw 0; take(o); return o;
+  };
+  const down = () => { if (alive()) { UI.ast = 'No llego a esa dirección. Revísala, y que empiece por https. Sigo intentándolo.'; render(); } };
+  UI.ast = UI.ast || 'Conectando…'; render();
+  let o = null, poll = true; try { o = await read(); poll = !o || !!o.poll; } catch { down(); }
+  if (!alive()) return;
+  if (poll) { apiT = setInterval(() => { if (!document.hidden) read().catch(down); }, POLL); return; }
+  es = new EventSource(base + '/api/v1/stream'); es.onmessage = e => { try { take(JSON.parse(e.data)); } catch {} };
+  es.onerror = () => { UI.ast = 'Se ha cortado la conexión. Reintentando…'; render(); if (es && es.readyState === 2) { es.close(); es = null; clearInterval(apiT); apiT = setInterval(() => { if (!document.hidden) read().catch(down); }, POLL); } };
 }
-function link() { if (!isReal()) return; if (S.vid && inClaude) linkYT(); if (S.api != null && !inClaude) linkAPI(); }
-function unlink() { if (offYT) offYT(); offYT = null; if (es) es.close(); es = null; UI.vst = UI.ast = ''; UI.chs = null; }
+function link() { if (!isReal() || inClaude) return; if (yc) linkYT(); if (S.api != null) linkAPI(); }
+function unlink() { clearInterval(ytT); clearInterval(apiT); if (es) es.close(); es = null; UI.yst = UI.ast = ''; UI.ferr = {}; }
 
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
@@ -1577,7 +1850,7 @@ document.addEventListener('keydown', e => {
     if (y0 == null) return; y0 = null; if (d < 56) { d = 0; return set(0, true); }
     busy = true; d = 0; p.classList.add('spin'); $('#pulltxt').textContent = 'Sincronizando'; set(60, true);
     setTimeout(() => {
-      if (isReal()) { const auto = S.vid || S.api != null; if (auto) { if (S.vid && inClaude) linkYT(true); else link(); } else toast({ t: 'Nada que leer todavía', s: 'Toca una red para poner sus cifras de hoy', ic: 'edit' }); p.classList.remove('spin'); set(0, true); busy = false; return render(); }
+      if (isReal()) { const auto = !inClaude && (yc || S.api != null); if (auto) link(); else toast({ t: 'Nada que leer todavía', s: 'Toca una red para poner sus cifras de hoy', ic: 'edit' }); p.classList.remove('spin'); set(0, true); busy = false; return render(); }
       let w = 0; for (let i = 0; i < 6; i++) for (const o of tick()) w += o.v; log('sync', null, `Sincronizado: +${num(w)} vistas en 30 min`); K.forEach(k => spark2(k, 3)); p.classList.remove('spin'); set(0, true); busy = false; buzz(12); render(); save(); }, calm() ? 50 : 750);
   };
   v.addEventListener('touchstart', e => start(e.touches[0].clientY, e.target), { passive: true });
@@ -1609,11 +1882,12 @@ function loop() {
 window.CreatorPulse = { load(o) { const r = parseImport(o); if (r.err.length) throw new Error(r.err.join(' ')); setMode('real'); commit(r.rows, 'api'); render(); return r.rows.length; }, get state() { return JSON.parse(JSON.stringify(S)); } };
 
 document.querySelector('#grab button').innerHTML = ic('x');
-let md = 'sim', away = null; try { md = localStorage.getItem(KEY + ':mode') || md; } catch {}
-S = load(md); if (S) away = catchUp(); else demo(); if (isReal()) UI.rng = '7d';
+/* En una web propia la primera vez abre en datos reales. Dentro de Claude no hay salida a YouTube y abre en simulación */
+let md = !inClaude && /^https?:$/.test(location.protocol) ? 'real' : 'sim', away = null; try { md = localStorage.getItem(KEY + ':mode') || md; } catch {}
+S = load(md); if (S) away = catchUp(); else if (md === 'real') newReal(); else demo(); if (isReal()) UI.rng = '7d';
 go(location.hash.slice(1) || 'pulse', false); loop(); save(); link();
 if (away && away.h > .2) open('away', away);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { clearInterval(timer); save(); } else { const r = catchUp(); render(); loop(); if (r && r.h > .5 && !UI.sheet) open('away', r); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { clearInterval(timer); save(); } else { const r = catchUp(); render(); loop(); if (isReal() && !inClaude) { if (yc) readYT(); if (S.api != null && !es) linkAPI(); } if (r && r.h > .5 && !UI.sheet) open('away', r); } });
 addEventListener('pagehide', save);
 
 /* Extras según dónde se ejecute */
