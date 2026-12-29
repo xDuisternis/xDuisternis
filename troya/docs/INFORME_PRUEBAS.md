@@ -10,7 +10,7 @@ Versión 1.3.0 · 29 de diciembre de 2026
 | Lógica, base de datos y servicios (`npm test`) | 150 de 150 |
 | Servidor de IA (`cd backend && npm test`) | 4 de 4 |
 | Recorridos completos en navegador (`npm run e2e`) | 17 de 17 |
-| Pulsar los botones de 33 pantallas y de sus paneles | 1.317 pulsaciones sin errores |
+| Pulsar los botones de 33 pantallas y de sus paneles | 1.329 pulsaciones sin errores |
 | Pantallas a 320 × 568 | 31 sin desbordes ni textos cortados |
 | Compilación, firma y alineación a 16 KB del APK | Correctas |
 | Android | Probado en emulador con Android 12 y 15; falta un teléfono físico |
@@ -59,7 +59,7 @@ Emuladores con Android 12 y Android 15 de 64 bits, sin aceleración, instalando 
 | Instalar una versión encima de otra | Conserva los datos |
 | Barra inferior: las cinco pestañas, con toques reales | Correcto |
 | Empezar, continuar y descartar una sesión con toques reales | Correcto |
-| 600 toques y gestos al azar | Sin cierres en Android 12 y en Android 15, también en la 1.2.0 |
+| 600 toques y gestos al azar | Sin cierres en Android 12 y en Android 15, también en la 1.2.0 y la 1.3.0 |
 
 **Pasos y gasto (1.1.0)**
 
@@ -93,6 +93,21 @@ La imagen de Android 12 no trae galería, gestor de archivos ni teclado, así qu
 | Restaurar una copia automática | Devuelve el estado de esa hora, con la sesión a medias |
 | Exportar en CSV | Abre el menú de compartir; el emulador no tiene apps que lo reciban |
 
+**Rediseño visual (1.3.0)**
+
+| Comprobado con toques reales | Resultado |
+|---|---|
+| Actualizar desde la 1.2.0 con un entrenamiento a medias, en Android 12 y 15 | Conserva la sesión, las series hechas y el historial |
+| Degradados, halos, sombras, fuentes nuevas y mapa muscular | Se ven igual que en el diseño, sin letras recortadas |
+| Las cinco pestañas | Correcto |
+| Deslizar para cambiar de ejercicio, también empezando sobre la cifra del peso | Correcto |
+| Teclear un peso, completar la serie, aviso de récord y deshacer | Correcto; al deshacer se cancela el descanso |
+| Panel de discos por lado, y cerrarlo arrastrando hacia abajo | Correcto |
+| Terminar una sesión y ver el resumen | Correcto |
+| Pantallas de fotos | Siguen bloqueando las capturas, y el bloqueo se quita al salir |
+
+*Al abrir.* Inicio tiene más dibujo que en la 1.2.0 y cuesta más pintarlo. En el emulador de Android 15, sin aceleración, el contenido aparece a los 48–55 s frente a los 31–32 s de la 1.2.0, y el gasto de procesador sube de unos 56 s a 90–100 s. Recién arrancado el emulador, Android llegó a avisar de que la app no respondía. En navegador con el procesador frenado seis veces, el botón de entrenar tarda 1,4 s frente a 1,35 s. No se ha medido en un teléfono físico.
+
 **Fallo que llegó a la versión 1.0.0**
 
 Tocar cualquier pestaña de la barra inferior cerraba la app. La barra usaba una función de navegación que esta versión de Expo Router ya no entrega, y una conversión de tipos lo ocultaba al compilador. No se detectó porque las pruebas abrían las pantallas por su dirección en lugar de tocar la barra. Ahora la barra usa el tipo de la propia librería, así que un cambio así no compilaría, y hay una prueba que falla con la versión anterior.
@@ -110,6 +125,14 @@ Tocar cualquier pestaña de la barra inferior cerraba la app. La barra usaba una
 - La semana con menos peso no devolvía las cargas anteriores.
 - Una meta de peso podía darse por cumplida con un solo pesaje bajo.
 - El descanso de las series descendentes estaba invertido.
+
+**Fallos de la 1.3.0 corregidos antes de entregarla**
+
+- Deslizar para cambiar de ejercicio no respondía si el dedo empezaba sobre la cifra del peso o de las repeticiones.
+- Al tocar una cifra, el color de la selección la tapaba.
+- El punto de sesión en curso latía sin parar, también con la pestaña oculta, y gastaba batería.
+- El maniquí y el calendario de calor creaban un elemento por músculo y por día. Ahora se agrupan por color.
+- Varios textos de la sesión en vivo se cortaban a 360 y 320 px.
 
 **Fallos encontrados aquí y corregidos**
 
