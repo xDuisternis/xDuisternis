@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CreatorPulse RPG</title>
+<meta name="claude:search" content="Panel móvil para creadores que sigue Instagram, YouTube, TikTok y Facebook como si fuera un juego de rol: anillo de pulso en vivo, nivel, misiones, jefe semanal, racha y logros en forma de gema. Tiene una simulación en directo y un modo de datos reales con cifras puestas a mano, importadas, leídas de YouTube con vidIQ o enviadas por un backend propio. Incluye la guía de APIs, PWA y APK. Oscuro, estilo HUD. Social media dashboard, creator analytics, gamified stats.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09090B">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Saira+Semi+Condensed:wght@500;600&display=swap">
+<style>
+/* ───────── Tokens ───────── */
+:root{
+  --bg:#09090B; --s1:#111114; --s2:#18181C; --s3:#222228;
+  --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.16);
+  --ink:#F4F2EC; --ink2:#ABAAA5; --ink3:#85847F;
+  /* Tonos validados sobre #111114: el color solo pertenece a las redes */
+  --ig:#DB5FB4; --yt:#E5402E; --tt:#16A8AE; --fb:#3F7DF0; --amber:#E8A24A;
+  --num:"Saira Semi Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;
+  --txt:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+.ig{--c:var(--ig)} .yt{--c:var(--yt)} .tt{--c:var(--tt)} .fb{--c:var(--fb)}
+
+/* ───────── Base ───────── */
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.45 var(--txt);overflow:hidden;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+button,input,textarea,select{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit;touch-action:manipulation;transition:transform .18s var(--ease),background .18s,border-color .18s,opacity .18s}
+button:active:not(:disabled){transform:scale(.965)}
+button:disabled{opacity:.42;cursor:default}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+svg{display:block}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.n{font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:600}
+.dim{color:var(--ink2)} .sm{font-size:14px} .xs{font-size:13px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.gl{color:var(--c)}
+
+/* ───────── Escenario y marco ───────── */
+#stage{height:100%;position:relative}
+#phone{height:100%;position:relative}
+#app{height:100%;position:relative;overflow:hidden;background:var(--bg);isolation:isolate}
+#rings,#left,#dock{display:none}
+@media(min-width:560px){
+  #stage{display:grid;place-items:center;padding:20px}
+  #rings{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  #phone{width:412px;height:min(892px,100%);padding:9px;border-radius:54px;background:#050506;box-shadow:0 0 0 1px var(--line2),0 0 0 5px #131316,0 0 0 6px var(--line),0 40px 90px -20px #000}
+  #app{border-radius:45px;--st:6px}
+}
+@media(min-width:1080px){
+  #stage{grid-template-columns:minmax(0,300px) 412px minmax(0,300px);justify-content:center;gap:clamp(24px,4vw,84px)}
+  #left,#dock{display:block;position:relative}
+}
+#left h1{font:600 40px/1.02 var(--num);letter-spacing:-.01em;margin-bottom:14px}
+#left p{color:var(--ink2);margin-bottom:26px;max-width:32ch}
+#left li{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line);color:var(--ink2);font-size:14px}
+#left kbd{font:600 14px var(--num);color:var(--ink);background:var(--s2);border:1px solid var(--line2);border-radius:7px;min-width:42px;padding:4px 8px;text-align:center;flex:none}
+#dock .box{background:var(--s1);border:1px solid var(--line);border-radius:22px;padding:18px}
+#dock h2{font-size:16px;font-weight:600;margin-bottom:14px}
+#dock .row{flex-wrap:wrap}
+#dock .row>.btn{flex:1 1 auto;min-width:max-content}
+#dock .row>.seg{flex:1 0 auto}
+#stitle:focus{outline:none}
+#dock .btn{padding-inline:12px;font-size:15px}
+#dock .box{max-height:calc(100vh - 40px);overflow:auto;scrollbar-width:none}
+
+/* ───────── Cabecera e isla ───────── */
+#top{position:absolute;inset:0 0 auto;z-index:20;padding:calc(var(--st) + 10px) 14px 10px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:linear-gradient(var(--bg) 84%,rgba(9,9,11,0))}
+#top button{height:44px;display:flex;align-items:center}
+.lv{gap:8px;justify-self:start}
+.lv .n{font-size:16px;line-height:1;white-space:nowrap}
+.lv i{display:block;width:46px;height:4px;border-radius:2px;background:var(--s3);margin-top:6px;overflow:hidden}
+.lv i::after{content:"";display:block;height:100%;width:var(--p);background:var(--ink);border-radius:2px;transition:width .5s var(--ease)}
+.isl{background:#000;border:1px solid var(--line2)!important;border-radius:22px;padding:0 15px;gap:9px;font-size:15px;height:38px!important}
+.isl u{width:8px;height:8px;border-radius:50%;background:var(--ink3)}
+.isl.on u{background:var(--ink);animation:beat 1.6s infinite}
+@keyframes beat{0%{box-shadow:0 0 0 0 rgba(244,242,236,.55)}70%,100%{box-shadow:0 0 0 9px rgba(244,242,236,0)}}
+.stk{gap:5px;justify-self:end;font-size:17px;padding-inline:8px 2px}
+
+/* ───────── Vistas ───────── */
+.view{position:absolute;inset:0;overflow:hidden auto;overscroll-behavior:contain;padding:calc(var(--st) + 66px) 16px calc(var(--sb) + 116px);scrollbar-width:none}
+.view::-webkit-scrollbar,.snap::-webkit-scrollbar,.chips::-webkit-scrollbar{display:none}
+.view[hidden]{display:none}
+.view:not([hidden]){animation:in .32s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.sec{margin-top:30px}
+.sec>header,.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;min-height:32px}
+h2{font-size:18px;font-weight:600;letter-spacing:-.01em}
+h3{font-size:16px;font-weight:600}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:16px}
+.link{color:var(--ink2);font-size:14px;min-height:44px;margin-block:-8px;padding-inline:4px;display:inline-flex;align-items:center;gap:4px}
+.link .i{width:16px;height:16px}
+
+/* Botones y chips */
+.btn{min-height:48px;padding:0 18px;border-radius:15px;background:var(--ink);color:#0B0B0D;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn.g{background:var(--s2);color:var(--ink);border:1px solid var(--line2)}
+.btn.w{width:100%}
+.btn.s{min-height:44px;padding:0 14px;font-size:15px;border-radius:13px}
+.row{display:flex;gap:10px;align-items:center}
+.row>.btn{flex:1}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}
+.chip{flex:none;min-height:44px;padding:0 15px;border-radius:14px;border:1px solid var(--line);background:var(--s1);color:var(--ink2);font-size:15px;font-weight:500;display:inline-flex;align-items:center;gap:7px}
+.chip[aria-pressed=true]{background:var(--ink);color:#0B0B0D;border-color:var(--ink)}
+.seg{display:flex;background:var(--s2);border-radius:14px;padding:3px;border:1px solid var(--line)}
+.seg button{flex:1;min-height:40px;border-radius:11px;text-align:center;font-size:15px;font-weight:500;color:var(--ink2);padding:0 10px}
+.seg [aria-pressed=true]{background:var(--s3);color:var(--ink);box-shadow:0 0 0 1px var(--line2)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2);border:1px solid var(--line);border-radius:9px;padding:3px 8px;white-space:nowrap}
+.bar{height:6px;border-radius:3px;background:var(--s3);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:0 3px 3px 0;background:var(--c,var(--ink));transition:width .5s var(--ease)}
+
+/* ───────── Pulse ───────── */
+#pull{position:absolute;left:0;right:0;top:calc(var(--st) + 60px);height:0;display:grid;justify-items:center;color:var(--ink2);font-size:14px;opacity:0;pointer-events:none}
+#pull svg{width:28px;height:28px;margin-bottom:4px}
+#pull.spin svg{animation:rot .7s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.corewrap{position:relative;max-width:372px;margin-inline:auto}
+.core{position:relative}
+.core>svg{width:100%;height:auto;overflow:visible}
+.core .arc{transition:stroke-dashoffset .8s var(--ease),stroke-opacity .5s}
+.core .lob{transition:opacity .7s}
+.mid{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;border-radius:50%;width:52%;height:58%;margin:auto}
+.mid b{font:600 46px/1 var(--num);letter-spacing:-.015em;margin:3px 0 5px}
+.mult{display:inline-flex;gap:6px;align-items:center;margin-top:9px;padding:4px 11px;border-radius:11px;border:1px solid var(--line2);font-size:14px;color:var(--ink2);transition:background .4s,color .4s}
+.mult.on{background:var(--ink);color:#0B0B0D;border-color:var(--ink)}
+.cn{position:absolute;display:grid;gap:1px;min-width:62px;min-height:52px;align-content:center}
+.cn .n{font-size:18px;line-height:1.1;color:var(--ink)}
+.cn .xs{color:var(--ink3);line-height:1.2}
+.cn.hot .xs{color:var(--ink)}
+.cn .i{width:24px;height:24px;color:var(--c);margin-bottom:3px}
+.cn.ig{left:0;top:0}.cn.yt{right:0;top:0;justify-items:end}.cn.tt{left:0;bottom:0}.cn.fb{right:0;bottom:0;justify-items:end}
+#p-fx{position:absolute;inset:0;pointer-events:none}
+#p-fx i{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:var(--c)}
+#p-fx em{position:absolute;left:50%;top:50%;width:160px;height:160px;margin:-80px;border-radius:50%;border:1.5px solid var(--ink);opacity:0}
+.next{width:100%;margin-top:18px;display:flex;align-items:center;gap:13px;padding:12px 12px 12px 15px;border-radius:19px;background:var(--s1);border:1px solid var(--line2)}
+.next>span{flex:1;font-size:15px;line-height:1.35}
+.next small{display:block;font-size:13px;color:var(--ink2)}
+.next em{font-style:normal;font-weight:600;font-size:15px;background:var(--ink);color:#0B0B0D;border-radius:12px;padding:10px 13px;white-space:nowrap}
+.snap{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;margin-inline:-16px;padding-inline:16px;scrollbar-width:none;overscroll-behavior-x:contain}
+.net{flex:0 0 min(82%,310px);scroll-snap-align:start;position:relative;overflow:hidden;border-radius:22px;padding:15px 16px 14px;border:1px solid var(--line);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 15%,var(--s1)),var(--s1) 62%)}
+.net.ig{background:linear-gradient(135deg,color-mix(in srgb,var(--ig) 16%,var(--s1)),color-mix(in srgb,var(--amber) 7%,var(--s1)) 50%,var(--s1) 80%)}
+.net.off{opacity:.55}
+.net .hd{margin:0 0 6px}
+.net .hd b{display:flex;gap:9px;align-items:center;font-weight:600}
+.net .hd .i{color:var(--c);width:22px;height:22px}
+.net .big{font:600 38px/1 var(--num);letter-spacing:-.01em}
+.net dl{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;margin-top:12px}
+.net dt,.kv dt{font-size:13px;color:var(--ink2)}
+.net dd{font:600 18px/1.3 var(--num);font-variant-numeric:tabular-nums}
+.net .spk{height:44px;width:calc(100% + 32px);margin:10px -16px 0}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:12px}
+.dots i{width:6px;height:6px;border-radius:3px;background:var(--s3);transition:width .25s,background .25s}
+.dots i.on{width:20px;background:var(--c)}
+.read{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 6px}
+.read button{border-radius:12px;padding:7px 8px;border:1px solid var(--line);min-height:52px}
+.read .i{width:17px;height:17px;color:var(--c)}
+.read .n{font-size:17px;display:block;margin-top:2px;white-space:nowrap}
+.read [aria-pressed=false]{opacity:.4;border-style:dashed}
+.plot{touch-action:pan-y;cursor:crosshair;border-radius:10px;user-select:none;-webkit-user-select:none}
+.plot svg{width:100%;height:200px;overflow:visible}
+.plot text{font:500 13px var(--num);fill:var(--ink3);paint-order:stroke;stroke:var(--s1);stroke-width:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:500;color:var(--ink2);font-size:13px;text-align:right;padding:6px 4px}
+td{padding:7px 4px;border-top:1px solid var(--line);text-align:right;font-family:var(--num);font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left;color:var(--ink2)}
+th .i{display:inline-block;width:17px;height:17px;color:var(--c)}
+td .i{color:var(--c)}
+.tbl{max-height:260px;overflow:auto;margin-top:6px}
+.feed li{display:grid;grid-template-columns:26px 1fr auto;gap:11px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px;animation:drop .4s var(--ease)}
+.feed li:last-child{border:0}
+.feed .i{color:var(--c,var(--ink))}
+.feed small{display:block;font-size:13px;color:var(--ink3)}
+.feed .n{font-size:15px;white-space:nowrap}
+@keyframes drop{from{opacity:0;transform:translateY(-10px)}}
+
+/* ───────── RPG ───────── */
+.hero{display:grid;grid-template-columns:148px 1fr;gap:16px;align-items:center;margin-inline:-6px 0}
+.hero>svg{width:100%;height:auto}
+.hero b{font:600 40px/1 var(--num);display:block}
+.hero .cl{font-size:18px;font-weight:600;margin-top:4px;line-height:1.2}
+.xpb{height:14px;border-radius:5px;margin-top:14px;background:repeating-linear-gradient(90deg,var(--s3) 0 calc(5% - 2px),transparent calc(5% - 2px) 5%)}
+.xpb i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--ink) 0 calc(100%/var(--k) - 2px),transparent calc(100%/var(--k) - 2px) calc(100%/var(--k)));border-radius:3px}
+.mi{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.mi:last-child{border:0}
+.mi .ic{width:44px;height:44px;border-radius:14px;background:var(--s2);display:grid;place-items:center;border:1px solid var(--line)}
+.mi.done .ic{background:var(--ink);color:#0B0B0D}
+.mi p{font-size:15px;line-height:1.3;margin-bottom:7px}
+.mi .bar{margin-bottom:5px}
+.boss{display:grid;grid-template-columns:112px 1fr;gap:14px;align-items:center}
+.boss svg{width:112px;height:112px}
+.hp{height:12px;border-radius:4px;background:var(--s3);overflow:hidden;margin:9px 0 6px}
+.hp i{display:block;height:100%;background:var(--ink);transition:width .5s var(--ease)}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.wk li{display:grid;justify-items:center;gap:6px;font-size:13px;color:var(--ink3)}
+.wk span{width:100%;height:44px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;background:var(--s2);color:var(--ink3)}
+.wk .hit span{background:var(--ink);color:#0B0B0D}
+.wk .now span{border:1.5px dashed var(--line2)}
+.wk .now.hit span{border:0}
+.gems{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.gems button{padding:12px 6px 11px;border-radius:18px;background:var(--s1);border:1px solid var(--line);display:grid;justify-items:center;align-content:start;gap:7px;text-align:center;font-size:14px;line-height:1.22}
+.gems .got{border-color:var(--line2);background:linear-gradient(var(--s2),var(--s1))}
+.gems button:not(.got){color:var(--ink2)}
+.gems small{font-size:13px;color:var(--ink3)}
+.at{display:grid;grid-template-columns:92px 1fr 34px;gap:12px;align-items:center;font-size:15px;padding:7px 0}
+.pips{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.pips i{height:12px;border-radius:3px;background:var(--s3);transition:background .3s}
+.pips .on{background:var(--ink)}
+.at .n{text-align:right}
+
+/* ───────── Sinergia ───────── */
+.web{position:relative;max-width:330px;margin:0 auto}
+.web svg{width:100%;height:auto;overflow:visible}
+.web .lk{transition:stroke-opacity .5s}
+.web .lk.on{stroke-dasharray:5 7;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-24}}
+.tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
+.tiers li{border-radius:13px;padding:9px 4px;text-align:center;border:1px solid var(--line);color:var(--ink2);font-size:13px;line-height:1.25}
+.tiers b{display:block;font:600 20px/1.2 var(--num);color:var(--ink)}
+.tiers .on{background:var(--ink);color:#3a3a3e;border-color:var(--ink)}.tiers .on b{color:#0B0B0D}
+.cmp{display:grid;grid-template-columns:24px 1fr 74px;gap:12px;align-items:center;padding:10px 0}
+.cmp .i{color:var(--c);width:24px;height:24px}
+.cmp .t{height:16px}.cmp .t i{display:block;height:100%;background:var(--c);border-radius:0 4px 4px 0;min-width:3px;transition:width .5s var(--ease)}
+.cmp .n{text-align:right;font-size:17px;white-space:nowrap}
+.mx{display:grid;grid-template-columns:30px repeat(3,1fr);gap:4px;align-items:center;justify-items:center}
+.mx .i{color:var(--c)}
+.mx b{width:100%;height:52px;border-radius:11px;display:grid;place-items:center;font:600 17px var(--num)}
+.hrs{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;align-items:end;height:92px}
+.hrs i{background:var(--s3);border-radius:3px 3px 0 0;height:var(--h)}
+.hrs .top{background:var(--ink)}
+.ax{display:flex;justify-content:space-between;font:500 13px var(--num);color:var(--ink3);margin-top:6px}
+
+/* ───────── Datos ───────── */
+.ac{width:100%;display:grid;grid-template-columns:26px 1fr auto 18px;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);min-height:62px}
+.ac:last-child{border:0}
+.ac .i:first-child{color:var(--c,var(--ink));width:24px;height:24px}
+.ac small{display:block;color:var(--ink2);font-size:13px}
+.ac>.i:last-child{width:18px;color:var(--ink3)}
+.sw{width:52px;height:32px;border-radius:16px;background:var(--s3);position:relative;flex:none;border:1px solid var(--line2)}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:var(--ink2);transition:transform .2s var(--ease)}
+.sw[aria-checked=true]{background:var(--ink)}.sw[aria-checked=true]::after{transform:translateX(20px);background:#0B0B0D}
+.set{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);min-height:56px}
+label{display:block;font-size:14px;color:var(--ink2);margin-bottom:6px}
+input,textarea{width:100%;background:var(--bg);border:1px solid var(--line2);border-radius:13px;padding:12px 14px;font-size:16px;min-height:48px}
+textarea{min-height:150px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+input::file-selector-button{font:600 15px var(--txt);color:var(--ink);background:var(--s3);border:1px solid var(--line2);border-radius:10px;padding:7px 12px;margin-right:12px}
+input[type=range]{padding:0;height:44px;min-height:44px;border:0;background:none;accent-color:var(--ink)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.err{color:var(--ink);border:1px solid var(--yt);border-radius:13px;padding:11px 13px;font-size:14px;margin-top:12px}
+.err p+p{margin-top:4px}
+pre{margin:0;overflow:auto;background:#060608;border:1px solid var(--line);border-radius:14px;padding:14px;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;color:#D6D4CE;max-height:330px;-webkit-overflow-scrolling:touch}
+code{font:14px ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;color:var(--ink)}
+.steps li{display:grid;grid-template-columns:30px 1fr;gap:12px;padding-bottom:18px;position:relative;font-size:15px}
+.steps li>span{width:30px;height:30px;border-radius:10px;background:var(--s2);border:1px solid var(--line2);display:grid;place-items:center;font:600 15px var(--num)}
+.steps li:not(:last-child)::before{content:"";position:absolute;left:15px;top:32px;bottom:2px;width:1px;background:var(--line2)}
+.steps p{color:var(--ink2)}
+.api{border-top:1px solid var(--line);padding:14px 0}
+.api dt{font-size:13px;color:var(--ink2);margin-top:9px}
+.api h3{display:flex;gap:9px;align-items:center}.api h3 .i{color:var(--c)}
+
+/* ───────── Barra inferior ───────── */
+#tabs{position:absolute;inset:auto 0 0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:8px 8px calc(var(--sb) + 10px);background:rgba(14,14,17,.76);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);border-top:1px solid var(--line)}
+#tabs a{display:grid;justify-items:center;gap:3px;color:var(--ink3);text-decoration:none;font-size:13px;font-weight:500;padding:7px 0;min-height:52px;position:relative;border-radius:14px;transition:color .2s}
+#tabs a[aria-current]{color:var(--ink)}
+#tabs a[aria-current]::before{content:"";position:absolute;top:-9px;width:26px;height:2px;border-radius:2px;background:var(--ink)}
+#tabs .i{width:23px;height:23px}
+#tabs a u{position:absolute;top:4px;left:calc(50% + 9px);width:9px;height:9px;border-radius:50%;background:var(--ink);border:2px solid #0e0e11}
+.pub{justify-self:center;width:58px;height:58px;border-radius:20px;background:var(--ink);color:#0B0B0D;display:grid;place-content:center;justify-items:center;gap:4px}
+.pub .i{width:25px;height:25px;stroke-width:2.2}
+.pub span{display:flex;gap:3px}
+.pub span i{width:8px;height:4px;border-radius:2px;background:rgba(11,11,13,.22)}
+.pub span .on{background:#0B0B0D}
+
+/* ───────── Bottom sheet ───────── */
+#veil{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .25s}
+#veil.on{opacity:1;pointer-events:auto}
+#sheet{position:absolute;inset:auto 0 0;z-index:31;max-height:88%;display:flex;flex-direction:column;background:#131317;border:1px solid var(--line2);border-bottom:0;border-radius:28px 28px 0 0;transform:translateY(105%);visibility:hidden;transition:transform .36s var(--ease),visibility 0s .36s}
+#sheet.on{transform:none;visibility:visible;transition:transform .36s var(--ease)}
+#sheet.drag{transition:none}
+#grab{touch-action:none;cursor:grab;padding:10px 18px 10px;display:grid;grid-template-columns:1fr 44px;align-items:center;flex:none}
+#grab::before{content:"";grid-column:1/-1;justify-self:center;width:40px;height:5px;border-radius:3px;background:var(--line2);margin-bottom:8px}
+#grab h2{font-size:21px;line-height:1.2}
+#grab button{width:44px;height:44px;display:grid;place-items:center;color:var(--ink2);justify-self:end;margin-right:-10px}
+#sbody{overflow:hidden auto;overscroll-behavior:contain;padding:4px 18px calc(var(--sb) + 26px);scrollbar-width:thin;scrollbar-color:var(--s3) transparent}
+#sbody>*+*{margin-top:16px}
+.opt{width:100%;text-align:left;border:1px solid var(--line2);border-radius:18px;padding:14px 16px;background:var(--s2);display:block}
+.opt small{display:block;color:var(--ink2);font-size:14px;margin-top:2px}
+.opt[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pk{border:1px solid var(--line2);border-radius:16px;padding:12px 4px 10px;display:grid;justify-items:center;gap:6px;font-size:13px;background:var(--s2);color:var(--ink2)}
+.pk .i{width:26px;height:26px;color:var(--c)}
+.pk[aria-pressed=true]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c);color:var(--ink);background:color-mix(in srgb,var(--c) 14%,var(--s2))}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.kv div{background:var(--s1);padding:12px 14px}
+.kv dd{font:600 22px/1.25 var(--num);font-variant-numeric:tabular-nums}
+.fx{font:600 15px/1.7 var(--num);background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:13px 15px}
+.wr{display:grid;grid-template-columns:104px 1fr 56px;gap:10px;align-items:center;font-size:14px;padding:4px 0}
+.wr .n{text-align:right}
+
+/* ───────── Aviso superior y subida de nivel ───────── */
+#toast{position:absolute;z-index:40;top:calc(var(--st) + 8px);left:10px;right:10px;border-radius:26px;background:#000;border:1px solid var(--line2);display:grid;grid-template-columns:auto 1fr auto;gap:13px;align-items:center;padding:12px 16px 12px 13px;box-shadow:0 24px 50px -10px #000;visibility:hidden;touch-action:none;text-align:left}
+#toast.on{visibility:visible}
+#toast p{font-weight:600;line-height:1.25}
+#toast small{font-size:14px;color:var(--ink2);display:block}
+#toast .n{font-size:18px;white-space:nowrap}
+#lvl{position:absolute;inset:0;z-index:45;background:rgba(5,5,6,.93);display:none;place-content:center;justify-items:center;text-align:center;padding:24px;overflow:hidden}
+#lvl.on{display:grid;animation:fade .3s}
+@keyframes fade{from{opacity:0}}
+#lvl .rg{position:absolute;left:50%;top:calc(50% - 90px);width:220px;height:220px;margin:-110px;border-radius:50%;border:2px solid var(--c);opacity:0;pointer-events:none;animation:boom 1.5s var(--ease) both}
+@keyframes boom{0%{transform:scale(.3);opacity:1}100%{transform:scale(3.4);opacity:0}}
+#lvl .gm{animation:pop .8s var(--ease) both}
+@keyframes pop{from{transform:scale(.2) rotate(-70deg);opacity:0}}
+#lvl b{font:600 58px/1 var(--num);margin-top:14px}
+#lvl p{color:var(--ink2);margin:8px 0 26px;max-width:26ch}
+#lvl p strong{color:var(--ink);font-weight:600;display:block;font-size:20px}
+
+.calm *,.calm *::before,.calm *::after{animation:none!important;transition-duration:.01ms!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
+@media(max-width:345px){.corewrap{padding-block:20px 14px}}
+@media(max-width:375px){.hero{grid-template-columns:118px 1fr}.mid b{font-size:40px}.lv i{width:36px}.isl{padding:0 11px}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="rings" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" fill="none" stroke-width="1.5" aria-hidden="true">
+    <g stroke="#fff" stroke-opacity=".05"><circle cx="800" cy="500" r="330"/><circle cx="800" cy="500" r="470"/><circle cx="800" cy="500" r="630"/><circle cx="800" cy="500" r="800"/></g>
+    <g stroke-width="3" stroke-linecap="round" stroke-opacity=".6"><path stroke="#DB5FB4" d="M88 138A800 800 0 0 1 176 -4"/><path stroke="#E5402E" d="M1424 -4A800 800 0 0 1 1512 138"/><path stroke="#16A8AE" d="M88 862A800 800 0 0 0 176 1004"/><path stroke="#3F7DF0" d="M1424 1004A800 800 0 0 0 1512 862"/></g>
+  </svg>
+
+  <aside id="left">
+    <h1>CreatorPulse RPG</h1>
+    <p>Tus cuatro redes en un anillo. Cuando varias crecen a la vez, tu XP se multiplica.</p>
+    <ul>
+      <li><kbd>1–4</kbd>Cambiar de pestaña</li>
+      <li><kbd>P</kbd>Publicar y gastar energía</li>
+      <li><kbd>E</kbd>Disparar un evento</li>
+      <li><kbd>Espacio</kbd>Pausar o reanudar</li>
+      <li><kbd>↓</kbd>Arrastra Pulse hacia abajo para sincronizar</li>
+    </ul>
+  </aside>
+
+  <main id="phone">
+    <div id="app">
+      <div id="inert">
+        <header id="top"></header>
+        <section class="view" id="v-pulse" aria-label="Pulse">
+          <div id="pull"><svg viewBox="0 0 28 28" fill="none" stroke-width="3" stroke-linecap="round"><path stroke="var(--ig)" d="M3 14A11 11 0 0 1 12 3.2"/><path stroke="var(--yt)" d="M16 3.2A11 11 0 0 1 25 12"/><path stroke="var(--fb)" d="M25 16A11 11 0 0 1 16 24.8"/><path stroke="var(--tt)" d="M12 24.8A11 11 0 0 1 3 16"/></svg><span id="pulltxt"></span></div>
+          <div id="pbody">
+            <div class="corewrap"><div id="p-core"></div><div id="p-fx" aria-hidden="true"></div></div>
+            <div id="p-next"></div>
+            <div id="p-nets"></div>
+            <div id="p-chart"></div>
+            <div id="p-feed"></div>
+          </div>
+        </section>
+        <section class="view" id="v-rpg" aria-label="RPG" hidden></section>
+        <section class="view" id="v-sinergia" aria-label="Sinergia" hidden></section>
+        <section class="view" id="v-datos" aria-label="Datos" hidden></section>
+        <nav id="tabs" aria-label="Principal"></nav>
+      </div>
+      <div id="veil"></div>
+      <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="stitle"><div id="grab"><h2 id="stitle" tabindex="-1"></h2><button data-act="close" aria-label="Cerrar"></button></div><div id="sbody"></div></div>
+      <button id="toast" data-act="toast"></button>
+      <div id="live" class="vh" aria-live="polite"></div>
+      <div id="lvl" role="dialog" aria-modal="true" aria-label="Subida de nivel"></div>
+    </div>
+  </main>
+
+  <aside id="dock"><div class="box"><h2>Mesa de control</h2><div id="dockbody"></div></div></aside>
+</div>
+
+<script>
+{
+'use strict';
+/* ═════════ 1 · CONFIGURACIÓN ═════════ */
+const KEY = 'creatorpulse-rpg:v1', STEP = 5 * 6e4, HOUR = 36e5, DAY = 864e5;
+const K = ['ig', 'yt', 'tt', 'fb'];
+/* v = vistas por hora típicas; el resto son tasas por vista */
+const NETS = {
+  ig: { n: 'Instagram', f: 24310, v: 1450, ret: .42, like: .052, com: .0032, save: .011, share: .008, fol: .0011, ph: 0 },
+  yt: { n: 'YouTube',   f: 12190, v: 620,  ret: .51, like: .041, com: .0045, save: .006, share: .005, fol: .0016, ph: 1 },
+  tt: { n: 'TikTok',    f: 56800, v: 4200, ret: .36, like: .078, com: .0028, save: .012, share: .0105, fol: .0008, ph: .5 },
+  fb: { n: 'Facebook',  f: 9060,  v: 380,  ret: .31, like: .024, com: .0036, save: .002, share: .0062, fol: .0007, ph: -1.5 },
+};
+const HEX = { ig: '#DB5FB4', yt: '#E5402E', tt: '#16A8AE', fb: '#3F7DF0' };
+const F = { v: 0, fol: 1, eng: 2, save: 3, share: 4, com: 5 };          // campos de cada tramo del historial
+/* Pesos de la fórmula: lo que retiene y circula vale más que un like */
+const W = { share: 10, save: 8, fol: 6, com: 4, like: .5, ret: .2 };
+const WN = { share: 'Compartidos', save: 'Guardados', fol: 'Seguidores nuevos', com: 'Comentarios', like: 'Likes', ret: 'Vistas retenidas' };
+const SYN = [1, 1, 1.2, 1.5, 2], HOT = 1.1;                             // crece = 10 % por encima de su ritmo típico
+const SCN = {
+  normal: { n: 'Normal', d: 'Un día corriente, con sus altibajos.', x: 1, xp: 1, ret: 1 },
+  viral:  { n: 'Viral Spike', d: 'Picos fuertes que saltan de una red a otra.', x: 1.15, xp: 1, ret: 1.05 },
+  duro:   { n: 'Algoritmo Duro', d: 'Alcance recortado. A cambio, +30 % de XP.', x: .7, xp: 1.3, ret: .86 },
+};
+const FMT = {
+  gancho: { n: 'Gancho', d: 'Atrapa en los primeros 3 segundos', up: 'Retención', x: 2, h: 8, sig: { ret: 1.25 }, ic: 'eye' },
+  guia:   { n: 'Guía', d: 'Para guardar y volver', up: 'Guardados', x: 1.75, h: 10, sig: { save: 2.6 }, ic: 'bookmark' },
+  tend:   { n: 'Tendencia', d: 'Pide ser enviada a alguien', up: 'Compartidos', x: 2.3, h: 6, sig: { share: 2 }, ic: 'share' },
+  preg:   { n: 'Pregunta', d: 'Abre conversación', up: 'Comentarios', x: 1.75, h: 8, sig: { com: 3 }, ic: 'chat' },
+};
+const RANKS = [[1, 'Novato', 3], [5, 'Narrador', 4], [10, 'Estratega', 5], [18, 'Showrunner', 6], [28, 'Icono', 8], [40, 'Leyenda', 12]];
+const SPEC = {
+  ret: ['Hipnotista', 'Tu punto fuerte es que se quedan hasta el final.'],
+  save: ['Archivista', 'Tu punto fuerte es que te guardan para volver.'],
+  share: ['Catalizador', 'Tu punto fuerte es que te comparten.'],
+  com: ['Anfitrión', 'Tu punto fuerte es que te responden.'],
+};
+const BOSS = [
+  { n: 'El Algoritmo', weak: 'ret', wt: 'retención', d: 'Entierra lo que nadie termina de ver.' },
+  { n: 'La Fatiga', weak: 'com', wt: 'comentarios', d: 'Vive del scroll sin respuesta.' },
+  { n: 'El Shadowban', weak: 'share', wt: 'compartidos', d: 'Te borra para quien aún no te sigue.' },
+];
+const ENC = [
+  { k: 'tt', t: 'Un creador grande te hace un dúo', d: 'Su audiencia está llegando ahora mismo a tu perfil.', o: [
+    { l: 'Responder con otro vídeo', h: 'Más vistas y compartidos durante 5 h', fx: [['tt', 3, 5, { share: 1.6 }]] },
+    { l: 'Abrir un directo', h: 'Más seguidores y comentarios durante 3 h', fx: [['tt', 1.8, 3, { fol: 3, com: 3 }]] }] },
+  { k: 'ig', t: 'Tu carrusel se guarda en masa', d: 'La gente lo está usando como chuleta.', o: [
+    { l: 'Fijarlo y ampliarlo en historias', h: 'Guardados ×2,5 durante 8 h', fx: [['ig', 1.7, 8, { save: 2.5 }]] },
+    { l: 'Convertirlo en vídeo para YouTube', h: 'Empuja Instagram y YouTube a la vez', fx: [['ig', 1.5, 5, {}], ['yt', 1.9, 7, { save: 1.5 }]] }] },
+  { k: 'yt', t: 'YouTube te pone en la página de inicio', d: 'El CTR ha subido y el sistema quiere probar más.', o: [
+    { l: 'Contestar los primeros comentarios', h: 'Comentarios ×3 durante 6 h', fx: [['yt', 2.2, 6, { com: 3 }]] },
+    { l: 'Enlazar el siguiente vídeo', h: 'Retención +30 % durante 8 h', fx: [['yt', 2, 8, { ret: 1.3 }]] }] },
+  { k: 'fb', t: 'Un grupo grande comparte tu vídeo', d: 'Es público nuevo y no te conoce.', o: [
+    { l: 'Presentarte en el grupo', h: 'Seguidores ×3 durante 6 h', fx: [['fb', 2.4, 6, { fol: 3 }]] },
+    { l: 'Subir una versión corta a TikTok', h: 'Empuja Facebook y TikTok a la vez', fx: [['fb', 1.8, 5, {}], ['tt', 1.7, 6, { share: 1.4 }]] }] },
+  { k: 'ig', t: 'Un comentario agrio acumula respuestas', d: 'El hilo se está llevando la atención de la publicación.', o: [
+    { l: 'Responder con calma', h: 'Comentarios ×3, alcance igual', fx: [['ig', 1.2, 5, { com: 3 }]] },
+    { l: 'Silenciarlo y seguir', h: 'Pierdes algo de alcance 2 h', fx: [['ig', .8, 2, {}]] }] },
+  { k: 'yt', t: 'El alcance cae sin motivo aparente', d: 'Las impresiones bajan aunque el vídeo retiene bien.', o: [
+    { l: 'Cambiar título y miniatura', h: 'Recupera despacio durante 10 h', fx: [['yt', 1.6, 10, {}]] },
+    { l: 'Mover el tema a las otras redes', h: 'Empuja Instagram, TikTok y Facebook', fx: [['ig', 1.5, 5, {}], ['tt', 1.5, 5, {}], ['fb', 1.5, 5, {}]] }] },
+  { k: 'tt', t: 'Un vídeo de hace meses vuelve a moverse', d: 'Alguien lo ha usado de respuesta y se ha reactivado.', o: [
+    { l: 'Grabar una segunda parte', h: 'Más vistas y retención durante 7 h', fx: [['tt', 2.4, 7, { ret: 1.2 }]] },
+    { l: 'Llevar al público a Instagram', h: 'Empuja las dos redes a la vez', fx: [['tt', 1.6, 5, {}], ['ig', 1.9, 6, { fol: 2 }]] }] },
+  { k: null, t: 'Te proponen una colaboración en las cuatro redes', d: 'Mismo tema, cuatro formatos, el mismo día.', o: [
+    { l: 'Publicar todo a la vez', h: 'Las cuatro redes crecen unas 5 h', fx: K.map(k => [k, 2, 5, {}]) },
+    { l: 'Repartirlo en dos tandas', h: 'Dos redes fuertes durante 9 h', fx: [['ig', 2.3, 9, { save: 1.4 }], ['tt', 2.1, 9, { share: 1.4 }]] }] },
+];
+const RAR = {
+  com: { n: 'Común', s: 4, xp: 100, tone: ['#2c2c32', '#75757f'] },
+  rar: { n: 'Raro', s: 6, xp: 250, tone: ['#3b3e49', '#c3c8d6'] },
+  epi: { n: 'Épico', s: 8, xp: 500, tone: ['#5a5343', '#fffaf0'] },
+  leg: { n: 'Legendario', s: 12, xp: 1200, tone: null },
+  sec: { n: 'Secreto', s: 5, xp: 400, tone: ['#26262c', '#e8e6df'] },
+};
+/* Logro: id, rareza, icono, nombre, descripción, meta, valor(S) */
+const hot4 = s => Math.max(...K.map(k => s.nets[k].f));
+const ACH = [
+  ['post1', 'com', 'plus', 'Primer pulso', 'Publica por primera vez.', 1, s => s.cnt.posts],
+  ['xp1', 'com', 'pulse', 'Señal de vida', 'Suma 5.000 XP.', 5000, s => s.xp],
+  ['st3', 'com', 'flame', 'Buen hábito', 'Llega a 3 días de racha.', 3, s => s.streak.best],
+  ['mi5', 'com', 'check', 'Manos a la obra', 'Reclama 5 misiones.', 5, s => s.cnt.mis],
+  ['real', 'com', 'edit', 'Cifras propias', 'Edita o importa los datos de una red.', 1, s => s.cnt.edit],
+  ['enc3', 'com', 'bolt', 'Buenos reflejos', 'Resuelve 3 eventos.', 3, s => s.cnt.enc],
+  ['st7', 'rar', 'flame', 'Semana entera', 'Llega a 7 días de racha.', 7, s => s.streak.best],
+  ['duo', 'rar', 'link', 'Dúo', 'Pasa 48 h con dos redes o más creciendo.', 48, s => s.cnt.s2 / 60],
+  ['save', 'rar', 'bookmark', 'De cabecera', 'Consigue 20.000 guardados.', 20000, s => s.cnt.save],
+  ['share', 'rar', 'share', 'De boca en boca', 'Consigue 25.000 compartidos.', 25000, s => s.cnt.share],
+  ['poly', 'rar', 'grid', 'Políglota', 'Publica en las cuatro redes.', 4, s => K.filter(k => s.cnt.pn[k]).length],
+  ['boss1', 'rar', 'sword', 'Primera sangre', 'Vence a un jefe semanal.', 1, s => s.cnt.boss],
+  ['lv15', 'rar', 'gem', 'Quince', 'Alcanza el nivel 15.', 15, s => s.lvl],
+  ['trio', 'epi', 'link', 'Trío', 'Pasa 40 h con tres redes o más creciendo.', 40, s => s.cnt.s3 / 60],
+  ['ret', 'epi', 'eye', 'Sin parpadear', 'Lleva una red al 62 % de retención.', 62, s => s.cnt.ret * 100],
+  ['com', 'epi', 'chat', 'Mesa llena', 'Recibe 8.000 comentarios.', 8000, s => s.cnt.com],
+  ['show', 'epi', 'gem', 'Showrunner', 'Alcanza el nivel 18.', 18, s => s.lvl],
+  ['boss3', 'epi', 'sword', 'Cazajefes', 'Vence a tres jefes.', 3, s => s.cnt.boss],
+  ['hard', 'epi', 'shield', 'Contra corriente', 'Aguanta 24 h en Algoritmo Duro.', 24, s => s.cnt.hard / 60],
+  ['all4', 'leg', 'link', 'Alineación total', 'Pasa 6 h con las cuatro redes creciendo.', 6, s => s.cnt.s4 / 60],
+  ['icon', 'leg', 'gem', 'Icono', 'Alcanza el nivel 28.', 28, s => s.lvl],
+  ['st30', 'leg', 'flame', 'Mes de hierro', 'Llega a 30 días de racha.', 30, s => s.streak.best],
+  ['f100', 'leg', 'user', 'Seis cifras', 'Reúne 100.000 seguidores en una sola red.', 100000, hot4],
+  ['owl', 'sec', 'clock', 'Búho', 'Publicaste entre las 3 y las 5 de la madrugada.', 1, s => s.cnt.owl, 'Hay horas en las que solo publican los valientes.'],
+  ['tap', 'sec', 'pulse', 'Dedo inquieto', 'Tocaste el núcleo 25 veces.', 25, s => s.cnt.tap, 'El núcleo también tiene cosquillas.'],
+  ['ace', 'sec', 'bolt', 'Todo a una', 'Gastaste tres cargas seguidas en la misma red.', 3, s => s.cnt.row, 'Hay quien pone todos los huevos en la misma cesta.'],
+  ['phx', 'sec', 'sword', 'Ave Fénix', 'Venciste a un jefe con el Algoritmo Duro activado.', 1, s => s.cnt.phx, 'Gana cuando todo está en tu contra.'],
+].map(([id, r, ic, n, d, g, v, hint]) => ({ id, r, ic, n, d, g, v, hint }));
+/* Misiones diarias: una de acción, una de calidad y una de ritmo */
+const MIS = {
+  post2: { g: 0, ic: 'grid', t: () => 'Publica en 2 redes distintas', v: s => K.filter(k => s.today.posts[k]).length, goal: () => 2, go: 'post' },
+  guia:  { g: 0, ic: 'bookmark', t: () => 'Publica una guía', v: s => s.today.fmt.guia || 0, goal: () => 1, go: 'post' },
+  prime: { g: 0, ic: 'clock', t: () => 'Publica en hora punta, de 18 a 22\u00a0h', v: s => s.today.prime, goal: () => 1, go: 'post' },
+  save:  { g: 1, ic: 'bookmark', t: g => `Consigue ${num(g)} guardados`, v: s => s.today.save, goal: () => nice(daily('save') * .7) },
+  share: { g: 1, ic: 'share', t: g => `Consigue ${num(g)} compartidos`, v: s => s.today.share, goal: () => nice(daily('share') * .7) },
+  com:   { g: 1, ic: 'chat', t: g => `Recibe ${num(g)} comentarios`, v: s => s.today.com, goal: () => nice(daily('com') * .75) },
+  syn:   { g: 2, ic: 'link', t: g => `Mantén ${g} h de sinergia`, v: s => s.today.syn / 60, goal: () => 5 },
+  fol:   { g: 2, ic: 'user', t: g => `Gana ${num(g)} seguidores`, v: s => s.today.fol, goal: () => nice(daily('fol') * .75) },
+  v:     { g: 2, ic: 'eye', t: g => `Llega a ${cmp(g)} vistas hoy`, v: s => s.today.v, goal: () => nice(daily('v') * .8) },
+};
+
+/* ═════════ 2 · UTILIDADES ═════════ */
+const $ = s => document.querySelector(s);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const NF = [0, 1, 2].map(d => new Intl.NumberFormat('es-ES', { maximumFractionDigits: d, minimumFractionDigits: d, useGrouping: 'always' }));
+const num = (x, d = 0) => NF[d].format(x);
+const cmp = x => x >= 1e6 ? num(x / 1e6, x < 1e7 ? 1 : 0) + ' M' : x >= 1e4 ? num(x / 1e3, x < 1e5 ? 1 : 0) + ' k' : num(Math.round(x));
+const pct = (x, d = 1) => num(x, d) + ' %';
+const sgn = x => (x >= 0 ? '+' : '−') + num(Math.abs(Math.round(x))) + ' %';
+const mul = x => '×' + String(x).replace('.', ',');
+const pl = (n, a, b) => `${num(n)} ${n === 1 ? a : b}`;
+const hm = t => new Date(t).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+const mid = t => new Date(t).setHours(0, 0, 0, 0);
+const dayN = (t = S.clock) => Math.round((mid(t) - mid(S.start)) / DAY) + 1;
+const nice = x => { const p = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, x))) - 1); return Math.max(1, Math.round(x / p) * p); };
+const seeded = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+let rnd = Math.random;
+const pick = a => a[Math.floor(rnd() * a.length)];
+const gauss = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(6.28318 * rnd());
+const pois = l => { if (l > 30) return Math.max(0, Math.round(l + Math.sqrt(l) * gauss())); const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= rnd(); } while (p > L); return k - 1; };
+const mix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+
+/* Render declarativo: compara el HTML nuevo con el DOM y toca solo lo que cambia */
+function morph(el, html) {
+  if (!el || el._h === html) return;
+  el._h = html;
+  const t = document.createElement('template');
+  t.innerHTML = html;
+  sync(el, t.content);
+}
+function sync(a, b) {
+  const keyed = new Map();
+  for (const c of a.children) if (c.dataset.k) keyed.set(c.dataset.k, c);
+  let x = a.firstChild;
+  for (const n of [...b.childNodes]) {
+    const k = n.nodeType === 1 && n.dataset.k, m = k ? keyed.get(k) : null;
+    if (m) { if (m === x) x = x.nextSibling; else a.insertBefore(m, x); patch(m, n); }
+    else if (!k && x && x.nodeName === n.nodeName && !(x.dataset && x.dataset.k)) { const y = x.nextSibling; patch(x, n); x = y; }
+    else a.insertBefore(n, x);
+  }
+  while (x) { const y = x.nextSibling; x.remove(); x = y; }
+}
+function patch(a, b) {
+  if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+  for (const { name, value } of b.attributes) if (a.getAttribute(name) !== value) a.setAttribute(name, value);
+  for (const { name } of [...a.attributes]) if (!b.hasAttribute(name) && name !== 'open') a.removeAttribute(name);
+  if (a.nodeName !== 'TEXTAREA') sync(a, b);
+}
+
+/* ═════════ 3 · MOTOR ═════════ */
+let S;                                                                   // estado de la partida (se guarda entero)
+const UI = { tab: 'pulse', sheet: null, met: 'v', rng: '24h', off: {}, at: null, table: false, filt: 'all', cmp: 'v', cw: 320, car: 0, post: { nets: [], fmt: 'gancho' }, calc: { v: 10000, ret: 45, like: 520, com: 34, save: 110, share: 80, fol: 12 }, imp: null, dl: null, code: 'py', undo: null };
+let quiet = false;
+
+const blankToday = () => ({ v: 0, fol: 0, save: 0, share: 0, com: 0, syn: 0, xp: 0, prime: 0, posts: {}, fmt: {} });
+const blankCnt = () => ({ posts: 0, pn: {}, mis: 0, boss: 0, edit: 0, enc: 0, s2: 0, s3: 0, s4: 0, hard: 0, save: 0, share: 0, com: 0, ret: 0, tap: 0, owl: 0, row: 0, phx: 0 });
+const daily = f => K.reduce((s, k) => { const n = S.nets[k]; return s + (n.on ? n.base * 24 * (f === 'v' ? 1 : n[f]) : 0); }, 0);
+const need = l => 500 + 600 * l;
+const size = f => Math.min(1, 10 / Math.sqrt(Math.max(1, f)));           // iguala cuentas grandes y pequeñas
+const streakX = () => 1 + Math.min(10, S.streak.n) * .02;
+const rank = (l = S.lvl) => RANKS.filter(r => l >= r[0]).pop();
+const nextRank = () => RANKS.find(r => r[0] > S.lvl);
+const hotList = () => K.filter(k => S.nets[k].on && S.nets[k].hot);
+const synX = () => SYN[hotList().length];
+const lvlXP = () => { let x = S.xp, l = 1; while (x >= need(l)) x -= need(l++); return { l, x, of: need(l) }; };
+/* Curva del día: valle a las 4–5 h y pico a las 20–21 h */
+const curve = (h, ph) => { h = (h - ph + 24) % 24; return .18 + 1.02 * Math.exp(-(((h - 20.5) / 4.2) ** 2)) + .95 * Math.exp(-(((h - 13) / 4) ** 2)) + .5 * Math.exp(-(((h + 3.5) / 3) ** 2)); };
+const CURVE = Array.from({ length: 24 }, (_, h) => curve(h, 0)).reduce((a, b) => a + b) / 24;
+
+function newState(clock) {
+  const nets = {};
+  for (const k of K) { const c = NETS[k]; nets[k] = { f: c.f, base: c.v, ret: c.ret, like: c.like, com: c.com, save: c.save, share: c.share, fol: c.fol, z: 0, imp: 1, rt: c.ret, hot: false, on: true, src: 'sim', xp: 0, bo: [], h: [[0, 0, 0, 0, 0, 0]], d: [[0, 0, 0, 0, 0, 0]] }; }
+  return { v: 1, mode: 'sim', start: clock, clock, last: Date.now(), seq: 0, demo: true, sim: { on: true, sp: 1, scn: 'normal' }, nets, xp: 0, sys: 0, lvl: 1, spec: 'ret', streak: { n: 0, best: 0, sh: 1, safe: false, log: [] }, mis: [], swap: 1, boss: null, ach: {}, en: { n: 3, t: clock }, enc: null, cnt: blankCnt(), today: blankToday(), pair: {}, feed: [], draft: '', set: { name: 'Creador', hap: true, calm: false } };
+}
+
+function log(t, k, m, x = 0) {
+  S.feed.unshift({ i: ++S.seq, t, k, m, x: Math.round(x), at: S.clock });
+  if (S.feed.length > 60) S.feed.length = 60;
+}
+/* XP fija (misiones, logros, jefes): no lleva multiplicadores */
+function bonus(x) { S.xp += x; S.sys += x; levels(); }
+function levels() {
+  const { l } = lvlXP();
+  if (l > S.lvl) {
+    const old = rank(S.lvl)[1]; S.lvl = l; S.en = { n: 3, t: S.clock };
+    log('lvl', null, `Nivel ${l} alcanzado. Energía recargada`);
+    if (!quiet) showLevel(l, old !== rank(l)[1]);
+  }
+}
+function boost(k, x, h, sig, label) { S.nets[k].bo.push({ x, h, sig, label, t: S.clock }); }
+function shape(b) { const a = (S.clock - b.t) / HOUR; return a > b.h ? 0 : Math.min(1, .25 + a / .5) * Math.exp(-Math.max(0, a - .5) / (b.h / 3.2)); }
+
+/* Convierte lo que ha pasado en una red en XP, totales del día y daño al jefe */
+function award(k, v, g) {
+  const n = S.nets[k], syn = synX(), T = S.today, C = S.cnt;
+  const p = { ret: v * n.rt * W.ret, share: g.share * W.share, save: g.save * W.save, fol: g.fol * W.fol, com: g.com * W.com, like: g.like * W.like };
+  const xp = Object.values(p).reduce((a, b) => a + b) * size(n.f) * syn * streakX() * (isReal() ? 1 : SCN[S.sim.scn].xp);
+  n.xp += xp; S.xp += xp; T.v += v; T.xp += xp; for (const q of ['fol', 'save', 'share', 'com']) T[q] += g[q];
+  C.save += g.save; C.share += g.share; C.com += g.com; if (!isReal() || n.mk.ret) C.ret = Math.max(C.ret, n.rt);
+  if (S.boss && !S.boss.down) { const w = BOSS[S.boss.i].weak; S.boss.hp -= ['ret', 'share', 'save', 'com'].reduce((s, q) => s + p[q] * (q === w ? 2 : 1), 0) * size(n.f) * syn; }
+  return xp;
+}
+function tick(game = true) {
+  const was = new Date(S.clock); S.clock += STEP;
+  const now = new Date(S.clock), hour = now.getHours() + now.getMinutes() / 60, sc = SCN[S.sim.scn];
+  if (now.getHours() !== was.getHours()) for (const k of K) { const H = S.nets[k].h; H.push([0, 0, 0, 0, 0, 0]); if (H.length > 170) H.shift(); }
+  if (now.getDate() !== was.getDate()) { for (const k of K) { const D = S.nets[k].d; D.push([0, 0, 0, 0, 0, 0]); if (D.length > 32) D.shift(); } if (game) closeDay(); }
+
+  /* Impulso de cada red */
+  const real = isReal();
+  for (const k of K) {
+    const n = S.nets[k];
+    if (!n.on) { n.hot = false; n.imp = 1; continue; }
+    if (real) { if (S.clock - n.seen > 36 * HOUR) { n.imp = 1; n.hot = false; } continue; }   // una lectura vieja deja de contar
+    n.z = n.z * .985 + gauss() * .031;
+    n.bo = n.bo.filter(b => S.clock - b.t <= b.h * HOUR);
+    let f = Math.exp(n.z - .09) * sc.x; const sig = { ret: sc.ret, save: 1, share: 1, com: 1, fol: 1 };
+    for (const b of n.bo) { const s = shape(b); f *= 1 + (b.x - 1) * s * (S.sim.scn === 'duro' && b.x > 1 ? .8 : 1); for (const q in b.sig) sig[q] *= 1 + (b.sig[q] - 1) * s; }
+    n.f0 = f; n.sig = sig; n.imp = n.imp * .8 + f * .2;
+    const w = n.hot; n.hot = n.hot ? n.imp > HOT - .04 : n.imp >= HOT;
+    if (game && !quiet && n.hot && !w) log('hot', k, 'Empieza a crecer');
+  }
+  const hot = hotList(), syn = SYN[hot.length], out = [];
+  if (game && S.lastSyn !== syn) { if (!quiet && S.lastSyn != null) log('syn', null, syn > 1 ? `Sinergia ${mul(syn)}: ${hot.length} redes a la vez` : 'La sinergia se apaga'); S.lastSyn = syn; }
+
+  if (!real) for (const k of K) {
+    const n = S.nets[k]; if (!n.on) continue;
+    const v = Math.max(0, pois(n.base / 12 * curve(hour, NETS[k].ph) / CURVE * n.f0 * (1 + gauss() * .12)));
+    n.rt = n.rt * .9 + clamp(n.ret * n.sig.ret * (1 + gauss() * .03), .02, .95) * .1;
+    const g = { like: pois(v * n.like), com: pois(v * n.com * n.sig.com), save: pois(v * n.save * n.sig.save), share: pois(v * n.share * n.sig.share), fol: pois(v * n.fol * n.sig.fol) };
+    n.f += g.fol;
+    const add = [v, g.fol, g.like + g.com + g.save + g.share, g.save, g.share, g.com];
+    for (const A of [n.h, n.d]) { const c = A[A.length - 1]; add.forEach((x, i) => c[i] += x); }
+    if (!game) continue;
+    const xp = award(k, v, g);
+    out.push({ k, v, g, xp });
+  }
+  if (!game) return out;
+
+  /* Tiempo en sinergia, energía, sucesos */
+  const m = STEP / 6e4;
+  if (hot.length > 1) { S.today.syn += m; S.cnt.s2 += m; if (hot.length > 2) S.cnt.s3 += m; if (hot.length > 3) S.cnt.s4 += m; for (let i = 0; i < hot.length; i++) for (let j = i + 1; j < hot.length; j++) { const q = hot[i] + hot[j]; S.pair[q] = (S.pair[q] || 0) + m; } }
+  if (!real && S.sim.scn === 'duro') S.cnt.hard += m;
+  if (S.en.n < 3 && S.clock - S.en.t >= 4 * HOUR) { S.en.n++; S.en.t = S.clock; }
+  if (!real && S.sim.scn === 'viral' && rnd() < .018) spike();
+  if (S.enc && S.clock - S.enc.at > 8 * HOUR) S.enc = null;
+  if (!real && !quiet && !S.enc && rnd() < .004) { S.enc = { i: Math.floor(rnd() * ENC.length), at: S.clock }; toast({ t: 'Nuevo evento', s: ENC[S.enc.i].t, ic: 'bolt', go: 'enc' }); }
+  if (S.boss && !S.boss.down && S.boss.hp <= 0) bossDown();
+  levels(); missions(); achievements(); respec();
+  return out;
+}
+function spike() {
+  const on = K.filter(k => S.nets[k].on); if (!on.length) return;
+  const k = pick(on); boost(k, 4.5, 6, { share: 1.5 }, 'Pico viral'); log('hot', k, 'Pico viral en marcha');
+  if (!quiet) toast({ t: `Pico viral en ${NETS[k].n}`, s: 'Dura unas 6 h de partida', ic: k });
+}
+
+/* Clase dinámica: manda el atributo más alto, con margen para que no baile */
+const attrs = () => {
+  let v = 0, r = 0, sv = 0, sh = 0, co = 0;
+  for (const k of K) { const n = S.nets[k]; if (!n.on) continue; const w = w24(k, 0); v += w; r += w * n.rt; sv += w24(k, 3); sh += w24(k, 4); co += w24(k, 5); }
+  v = v || 1; const c = (x, m) => clamp(Math.round(x / m * 100), 0, 100);
+  return { ret: c(r / v, .62), save: c(sv / v * 1e3, 18), share: c(sh / v * 1e3, 16), com: c(co / v * 1e3, 5.5), con: c(S.streak.n, 14) };
+};
+function respec() {
+  if (new Date(S.clock).getMinutes() || isReal() && !S.boot) return;
+  const a = attrs(), best = ['ret', 'save', 'share', 'com'].sort((x, y) => a[y] - a[x])[0];
+  if (best !== S.spec && a[best] > a[S.spec] + 5) { S.spec = best; if (!quiet) { log('lvl', null, `Nueva especialidad: ${SPEC[best][0]}`); toast({ t: `Ahora eres ${SPEC[best][0]}`, s: SPEC[best][1], ic: 'gem', go: 'rpg' }); } }
+}
+
+/* Misiones, racha y jefe */
+function newMissions() {
+  S.mis = [0, 1, 2].map(g => { const id = pick(Object.keys(MIS).filter(i => MIS[i].g === g)); return { id, goal: MIS[id].goal(), ok: false, got: false, xp: missionXP(g) }; });
+  S.swap = 1;
+}
+const missionXP = g => nice([160, 220, 200][g] + S.lvl * 14);
+const mval = m => m.ok ? m.goal : Math.min(m.goal, MIS[m.id].v(S));
+function missions() {
+  for (const m of S.mis) if (!m.ok && MIS[m.id].v(S) >= m.goal) { m.ok = true; if (!quiet) toast({ t: 'Misión lista', s: MIS[m.id].t(m.goal), ic: 'check', x: m.xp, go: 'rpg' }); }
+}
+function claim(i, auto) {
+  const m = S.mis[i]; if (!m || !m.ok || m.got) return;
+  m.got = true; S.cnt.mis++; bonus(m.xp); log('mis', null, `Misión completada: ${MIS[m.id].t(m.goal)}`, m.xp);
+  if (!auto && !S.streak.safe) { S.streak.safe = true; S.streak.n++; S.streak.best = Math.max(S.streak.best, S.streak.n); if (S.streak.n % 7 === 0) S.streak.sh = Math.min(2, S.streak.sh + 1); }
+  achievements();
+}
+function closeDay() {
+  const st = S.streak;
+  S.mis.forEach((m, i) => claim(i, true));
+  if (st.safe) st.log.push('hit');
+  else if (st.n && st.sh) { st.sh--; st.log.push('sh'); log('mis', null, 'Un escudo ha salvado tu racha'); }
+  else { if (st.n) log('mis', null, `Racha perdida tras ${pl(st.n, 'día', 'días')}`); st.n = 0; st.log.push('no'); }
+  st.log = st.log.slice(-13); st.safe = false;
+  S.today = blankToday(); if (isReal() && !S.boot) return; newMissions();
+  const wk = Math.floor((dayN() - 1) / 7);
+  if (!S.boss || S.boss.wk !== wk) spawnBoss(wk);
+}
+function spawnBoss(wk) {
+  const i = wk % BOSS.length, w = BOSS[i].weak;
+  let d = 0; for (const k of K) { const n = S.nets[k]; if (n.on) d += n.base * 24 * size(n.f) * ['ret', 'share', 'save', 'com'].reduce((s, q) => s + n[q] * W[q] * (q === w ? 2 : 1), 0); }
+  const max = nice(Math.max(400, d * 8)); S.boss = { i, wk, hp: max, max, down: false };
+  if (!quiet) { log('boss', null, `Aparece ${BOSS[i].n}`); toast({ t: `Jefe semanal: ${BOSS[i].n}`, s: `Débil contra ${BOSS[i].wt}`, ic: 'sword', go: 'rpg' }); }
+}
+function bossDown() {
+  const b = S.boss, x = 900 + S.lvl * 60; b.hp = 0; b.down = true; S.cnt.boss++; if (!isReal() && S.sim.scn === 'duro') S.cnt.phx++;
+  bonus(x); log('boss', null, `${BOSS[b.i].n} ha caído`, x);
+  if (!quiet) { toast({ t: `${BOSS[b.i].n} ha caído`, s: 'Jefe semanal vencido', ic: 'sword', x, go: 'rpg' }); buzz([20, 40, 60]); }
+}
+function achievements() {
+  for (const a of ACH) if (!S.ach[a.id] && a.v(S) >= a.g) {
+    S.ach[a.id] = S.clock; const x = RAR[a.r].xp; bonus(x); log('ach', null, `Logro: ${a.n}`, x);
+    if (!quiet) toast({ t: a.n, s: `Logro ${RAR[a.r].n.toLowerCase()} desbloqueado`, a, x, go: 'ach' });
+  }
+}
+/* Publicar: cada red cuesta una carga. Repetir en la misma red rinde menos */
+const isPrime = () => { const h = new Date(S.clock).getHours(); return h >= 18 && h < 22; };
+function publish(nets, fmt) {
+  const f = FMT[fmt], h = new Date(S.clock).getHours();
+  for (const k of nets) {
+    if (!S.en.n || !S.nets[k].on && !isReal()) break;
+    if (S.en.n === 3) S.en.t = S.clock;
+    S.en.n--; const sat = S.nets[k].bo.filter(b => b.post).length;
+    if (!isReal()) { boost(k, 1 + (f.x - 1) * .6 ** sat * (isPrime() ? 1.2 : 1), f.h, f.sig, f.n); S.nets[k].bo.at(-1).post = true; }
+    S.cnt.posts++; S.cnt.pn[k] = 1; S.today.posts[k] = (S.today.posts[k] || 0) + 1; S.today.fmt[fmt] = (S.today.fmt[fmt] || 0) + 1;
+    if (isPrime()) S.today.prime++; if (h >= 3 && h < 5) S.cnt.owl++;
+    S.cnt.row = S.lastNet === k ? Math.max(S.cnt.row, (S.run = (S.run || 1) + 1)) : (S.run = 1, S.cnt.row); S.lastNet = k;
+    log('post', k, `${f.n} publicada`.replace('Gancho publicada', 'Gancho publicado'));
+  }
+  missions(); achievements();
+}
+
+/* Suma de un campo entre «a» y «b» tramos atrás, con el tramo actual a medias */
+function win(A, f, a, b, day) {
+  const d = new Date(S.clock), fr = Math.max(.02, day ? (d.getHours() + d.getMinutes() / 60) / 24 : d.getMinutes() / 60), L = A.length; let s = 0;
+  for (let j = Math.max(0, Math.floor(a) - 1); j < L; j++) { const lo = j ? j - 1 + fr : 0, hi = j ? j + fr : fr; if (lo >= b) break; const o = Math.min(hi, b) - Math.max(lo, a); if (o > 0) s += A[L - 1 - j][f] * o / (hi - lo); }
+  return s;
+}
+const lag = k => isReal() && S.nets[k].rc ? Math.max(0, (S.clock - S.nets[k].rc) / HOUR) : 0;   // horas desde la última lectura
+const w24 = (k, f, a = 0) => { const n = S.nets[k]; return isReal() ? n.snap ? n.snap[f + a / 4] : 0 : win(n.h, f, a, a + 24); };   // en real, la foto de la última lectura
+/* Igual que lag, pero alineado al tramo del historial que contiene la lectura */
+const est = (k, q) => isReal() && seen(k) && q && !S.nets[k].mk[q] ? '≈' : '';                      // lo que la fuente no mide va marcado
+const cov = k => { const n = S.nets[k]; return isReal() && n.rc ? clamp(Math.round((n.rc - n.r0) / HOUR), 1, 24) : 24; };   // horas que cubre la lectura
+const pace = k => { const n = S.nets[k], h = isReal() ? (n.rc - n.t1) / HOUR : 24, fo = w24(k, 1); return !seen(k) || h < .05 ? ['Ritmo', '—'] : h < 23 ? ['Nuevos', '+' + num(fo)] : ['Ritmo', `+${num(fo)}/día`]; };
+const lagB = (k, day) => {
+  const n = S.nets[k]; if (!isReal() || !n.rc) return 0;
+  const u = day ? DAY : HOUR, loc = t => Math.floor((t - new Date(t).getTimezoneOffset() * 6e4) / u), j = loc(S.clock) - loc(n.rc), c = new Date(S.clock);
+  if (j > 0 && n.par && !day) return j + c.getMinutes() / 60;             // la hora a medias de la lectura no se dibuja
+  return j > 0 ? j - 1 + Math.max(.02, day ? (c.getHours() + c.getMinutes() / 60) / 24 : c.getMinutes() / 60) : 0;
+};
+const stat = k => {
+  const n = S.nets[k], v = w24(k, 0), pv = w24(k, 0, 24), fo = w24(k, 1), pf = w24(k, 1, 24);
+  return { v, pv, dv: pv ? (v / pv - 1) * 100 : 0, er: v ? w24(k, 2) / v * 100 : 0, fo, df: pf ? (fo / pf - 1) * 100 : 0, save: v ? w24(k, 3) / v * 1e3 : 0, share: v ? w24(k, 4) / v * 1e3 : 0, com: v ? w24(k, 5) / v * 1e3 : 0, ret: n.rt * 100 };
+};
+
+/* Cifras reales: ajusta el historial para que las tarjetas muestren justo lo introducido */
+function applyMetrics(k, m, src) {
+  const n = S.nets[k], s = stat(k);
+  if (m.followers != null) n.f = Math.round(m.followers);
+  if (m.views_24h != null) { const q = m.views_24h / Math.max(1, s.v); for (const A of [n.h, n.d]) for (const c of A) for (let i = 0; i < 6; i++) c[i] *= q; n.base = Math.max(.5, m.views_24h / 24); }
+  if (m.engagement_rate != null) { const q = m.engagement_rate / Math.max(.01, s.er); for (const A of [n.h, n.d]) for (const c of A) for (const i of [2, 3, 4, 5]) c[i] *= q; for (const r of ['like', 'com', 'save', 'share']) n[r] *= q; }
+  if (m.retention != null) n.ret = n.rt = m.retention / 100;
+  n.src = src; n.on = true;
+}
+
+/* Partida de ejemplo: 30 días pasados por el mismo motor, los últimos 12 ya con juego */
+function demo(seed = 306) {
+  const d = new Date(); d.setHours(18, 40, 0, 0);
+  const end = d.getTime(), s0 = new Date(end); s0.setDate(s0.getDate() - 30);
+  rnd = seeded(seed); quiet = true; S = newState(s0.getTime());
+  const g0 = new Date(end); g0.setDate(g0.getDate() - 12); g0.setHours(0, 0, 0, 0);
+  while (S.clock < g0) tick(false);
+  S.start = S.clock; S.en.t = S.clock; spawnBoss(0); newMissions();
+  while (S.clock < end) {
+    tick(); const t = new Date(S.clock), h = t.getHours(), last = dayN() === 13;
+    if (t.getMinutes() === 0 && (h === 13 || h === 19) && S.en.n && !last && rnd() < .8) { const a = pick(K); publish(rnd() < .5 && S.en.n > 1 ? [a, pick(K.filter(k => k !== a))] : [a], pick(Object.keys(FMT))); }
+    if (h === 21 && !last) S.mis.forEach((m, i) => claim(i));
+  }
+  if (!S.mis.some(m => m.ok && !m.got)) { const m = S.mis[1]; m.goal = Math.max(1, Math.floor(MIS[m.id].v(S))); m.ok = true; }
+  S.cnt.enc = 2; S.lastNet = null; S.cnt.row = Math.min(S.cnt.row, 1);
+  delete S.ach.ace; S.last = Date.now(); quiet = false; rnd = Math.random;
+}
+function restart() {                                                      // conserva las cifras, borra la partida
+  const o = S; S = newState(o.clock); S.mode = o.mode; S.vid = o.vid; S.api = o.api; S.ytId = o.ytId; S.nets = o.nets; S.set = o.set; S.sim = o.sim; S.demo = false;
+  for (const k of K) { S.nets[k].xp = 0; S.nets[k].bo = []; }
+  if (isReal()) bootReal(); else { quiet = true; spawnBoss(0); newMissions(); quiet = false; } UI.undo = null;
+}
+/* ── Modo real: el reloj es el de verdad y solo hay XP cuando llega una lectura nueva ── */
+const isReal = () => S.mode === 'real';
+const seen = k => !isReal() || !!S.nets[k].seen;
+const blankNet = k => { const xp = S.nets[k].xp; S.nets[k] = Object.assign(newState(S.clock).nets[k], { f: 0, base: 0, on: false, src: 'none', seen: 0, rc: 0, r0: 0, t1: 0, mk: {}, xp }); };
+function newReal() {
+  const now = Math.floor(Date.now() / STEP) * STEP; S = newState(now); S.mode = 'real'; S.demo = false; S.boot = false;
+  for (const k of K) blankNet(k);
+}
+function syncClock() {
+  const now = Date.now(); if (now - S.clock > 60 * DAY) S.clock = now - 60 * DAY;
+  quiet = true; while (S.clock + STEP <= now) tick(); quiet = false;
+}
+function bootReal() { if (S.boot = daily('v') > 0) { quiet = true; S.start = S.clock; spawnBoss(0); newMissions(); quiet = false; } }
+/* Reparte lo ganado entre las horas que han pasado desde la lectura anterior */
+function spread(n, hrs, add) {
+  const fr = Math.max(.02, new Date(S.clock).getMinutes() / 60), H = Math.max(hrs, .01);
+  for (let j = 0, left = H; left > 1e-9; j++) { const w = Math.min(left, j ? 1 : fr); left -= w; while (n.h.length <= j) n.h.unshift([0, 0, 0, 0, 0, 0]); const c = n.h[n.h.length - 1 - j]; for (let i = 0; i < 6; i++) c[i] += add[i] * w / H; }
+}
+/* Una lectura trae cifras absolutas. Lo ganado es la diferencia con la anterior */
+function readings(rows, src) {
+  syncClock(); const now = Date.now(), jobs = []; let got = 0;
+  for (const { k, m } of rows) {
+    const n = S.nets[k], first = !n.seen, hrs = first ? 0 : clamp((now - n.seen) / HOUR, 0, 168); let v = 0;
+    if (m.total_views != null) {
+      if (n.tot != null) v = Math.max(0, m.total_views - n.tot); else { n.t0 = now; n.acc = 0; }
+      n.tot = m.total_views; n.acc += v;
+    }
+    const given = [];
+    if (m.views_24h != null) {
+      const b = Math.max(.01, m.views_24h / 24); if (m.total_views == null) v = b * Math.min(hrs, 24);       // de más de un día atrás no sabemos nada
+      n.imp = n.avg ? clamp(b / n.avg, .1, 8) : 1; n.avg = n.avg ? n.avg + (b - n.avg) * (1 - Math.exp(-hrs / 96)) : b; n.base = n.avg;
+      for (const [f, q] of [['likes_24h', 'like'], ['comments_24h', 'com'], ['saves_24h', 'save'], ['shares_24h', 'share']]) if (m[f] != null && m.views_24h) { n[q] = m[f] / m.views_24h; n.mk[q] = true; given.push(q); }
+    }
+    if (given.length === 4) n.mk.er = true;
+    else if (m.engagement_rate != null) {
+      const rest = ['like', 'com', 'save', 'share'].filter(q => !given.includes(q)), e = rest.reduce((a, q) => a + n[q], 0), t = Math.max(0, m.engagement_rate / 100 - given.reduce((a, q) => a + n[q], 0));
+      for (const q of rest) n[q] = e > 0 ? n[q] * t / e : t / rest.length; n.mk.er = true;
+    }
+    if (m.retention != null) { n.ret = n.rt = m.retention / 100; n.mk.ret = true; }
+    const fol = first || m.followers == null ? 0 : Math.max(0, m.followers - n.f); if (m.followers != null) n.f = Math.round(m.followers);
+    const E = n.like + n.com + n.save + n.share, g = { like: v * n.like, com: v * n.com, save: v * n.save, share: v * n.share, fol };
+    /* Historial: la lectura de 24 h reemplaza ese tramo; lo demás se reparte por el tiempo que ha pasado */
+    const day = m.views_24h != null; spread(n, hrs, day ? [0, fol, 0, 0, 0, 0] : [v, fol, v * E, g.save, g.share, g.com]);
+    n.r0 = Math.min(n.r0 || Infinity, S.clock - (day ? DAY : 0)); n.t1 = n.t1 || S.clock; n.rc = S.clock; n.par = day;
+    const all = [0, 1, 2, 3, 4, 5], two = (n.rc - n.r0) / HOUR >= 47, old = all.map(f => (f === 1 ? (n.rc - n.t1) / HOUR >= 47 : two) ? win(n.h, f, 24, 48) : 0);
+    if (day) { const V = m.views_24h / 24, fr = Math.max(.02, new Date(S.clock).getMinutes() / 60); while (n.h.length < 26) n.h.unshift([0, 0, 0, 0, 0, 0]); for (let j = 1; j <= 25; j++) { const c = n.h[n.h.length - j], q = V * (j === 1 ? fr : 1); c[0] = q; c[2] = q * E; c[3] = q * n.save; c[4] = q * n.share; c[5] = q * n.com; } }
+    const h = new Date(S.clock).getHours(), sum = (a, b) => all.map(i => n.h.slice(Math.max(0, n.h.length - b), Math.max(0, n.h.length - a)).reduce((s, c) => s + c[i], 0));
+    n.d[n.d.length - 1] = sum(0, h + 1);
+    for (let i = 1; i <= Math.ceil(Math.max(day ? 24 : 0, hrs) / 24); i++) { while (n.d.length <= i) n.d.unshift([0, 0, 0, 0, 0, 0]); const y = sum(h + 1 + 24 * (i - 1), h + 1 + 24 * i), o = n.d.length - 1 - i; n.d[o] = n.d[o].map((x, f) => Math.max(x, y[f])); }
+    /* Para comparar con ayer vale más la lectura de hace un día que el reparto por horas */
+    n.gf = (n.gf || 0) + fol; n.ss = n.ss || []; while (n.ss.length > 1 && now - n.ss[1].t > 30 * HOUR) n.ss.shift();
+    const gap = o => Math.abs(now - o.t - DAY), day1 = n.ss.filter(o => gap(o) <= 4 * HOUR).sort((a, b) => gap(a) - gap(b))[0];
+    if (day1) day1.s.forEach((x, f) => { if (old[f]) old[f] = x; });
+    const cur = all.map(f => win(n.h, f, 0, 24)), last = { t: now, gf: n.gf, acc: n.acc };
+    const since = q => { const A = [...n.ss.filter(o => o[q] != null), last], t = now - DAY, i = A.findIndex(o => o.t > t), y = A[i], x = A[i - 1]; return last[q] - (x ? x[q] + (y[q] - x[q]) * (t - x.t) / (y.t - x.t) : y[q]); };   // ganado en 24 h, exacto entre lecturas
+    cur[1] = since('gf'); if (day) cur[0] = m.views_24h; else if (n.acc != null && cur[0] > 0) { const q = since('acc') / cur[0]; for (const f of [0, 2, 3, 4, 5]) cur[f] *= q; }
+    n.snap = [...cur, ...old]; if (!n.ss.length || now - n.ss.at(-1).t >= HOUR) n.ss.push({ ...last, s: cur });
+    if (m.total_views != null && !day) { const H = (now - n.t0) / HOUR; if (H >= 1) { n.base = Math.max(.01, n.acc / H); n.imp = H >= 48 ? clamp(n.snap[0] / 24 / n.base, .1, 8) : 1; } }
+    n.on = true; n.src = src; n.seen = now; n.hot = n.imp >= HOT;
+    if (!first) jobs.push([k, v, g]);
+  }
+  if (!S.boot) bootReal();
+  for (const [k, v, g] of jobs) { const x = award(k, v, g); got += x; if (v >= 1 || g.fol) log('n', k, [v >= 1 && `+${num(v)} vistas`, g.fol && `+${pl(g.fol, 'seguidor', 'seguidores')}`].filter(Boolean).join(' y '), x); }
+  if (S.boss && !S.boss.down && S.boss.hp <= 0) bossDown();
+  levels(); missions(); achievements(); return got;
+}
+/* Persistencia */
+let canSave = true;
+const slot = m => KEY + (m === 'real' ? ':real' : '');                   // cada modo guarda su propia partida
+function save() { S.last = Date.now(); try { localStorage.setItem(slot(S.mode), JSON.stringify(S)); localStorage.setItem(KEY + ':mode', S.mode); } catch { canSave = false; } }
+function valid(o) { return o && o.v === 1 && o.nets && K.every(k => o.nets[k] && Array.isArray(o.nets[k].h)) && o.cnt && o.streak && Array.isArray(o.mis); }
+function load(m) { try { const o = JSON.parse(localStorage.getItem(slot(m))); return valid(o) ? o : null; } catch { return null; } }
+/* Mientras la app está cerrada, el reloj avanza a velocidad real (máximo 3 días) */
+function catchUp() {
+  if (isReal()) { syncClock(); return null; }
+  const n = Math.min(864, Math.floor((Date.now() - S.last) / STEP)); S.last = Date.now();
+  if (!S.sim.on || n < 1) return null;
+  const a = { xp: S.xp, l: S.lvl, f: K.map(k => S.nets[k].f), st: S.streak.n, ach: Object.keys(S.ach).length }; let v = 0;
+  quiet = true; for (let i = 0; i < n; i++) for (const o of tick()) v += o.v; quiet = false;
+  return { h: n * STEP / HOUR, v, xp: S.xp - a.xp, l: S.lvl - a.l, fo: K.reduce((s, k, i) => s + S.nets[k].f - a.f[i], 0), st: S.streak.n - a.st, ach: Object.keys(S.ach).length - a.ach };
+}
+
+/* ═════════ 4 · DIBUJO ═════════ */
+const ICON = {
+  ig: '<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.7"/><path d="M16.5 7.5h.01"/>',
+  yt: '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/>',
+  tt: '<path d="M13 3.5v11.3a3.7 3.7 0 1 1-3.7-3.7"/><path d="M13 3.5c.3 2.9 2.3 4.7 5.2 4.9"/>',
+  fb: '<path d="M11.5 21v-8H8.8V9.8h2.7V8c0-2.9 1.5-4.5 4.2-4.5h1.8v3.2h-1.4c-1.2 0-1.5.6-1.5 1.6v1.5h2.9l-.5 3.2h-2.4v8"/>',
+  pulse: '<path d="M3 12h4l2.5-7 5 14L17 12h4"/>', gem: '<path d="M7 4h10l4 5.5L12 21 3 9.5z"/><path d="M3 9.5h18M9 9.5 12 21l3-11.5"/>',
+  link: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.5 6h7M7.2 8.2l3.6 7.6M16.8 8.2l-3.6 7.6"/>',
+  sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>', pause: '<path d="M9 6v12M15 6v12" stroke-width="3"/>',
+  bolt: '<path d="M13 3 5 13.5h6L10.5 21 19 10.5h-6z"/>', bookmark: '<path d="M7 4h10v16l-5-4-5 4z"/>',
+  flame: '<path d="M12 3c.5 3.5 5.5 5.5 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2 1-3.2 2-4.2.3 1.5 1 2.2 1.8 2.5C10 8.5 10.5 5.5 12 3z"/>',
+  share: '<path d="M4 12v7h16v-7M12 15V4M8 8l4-4 4 4"/>', chat: '<path d="M4 5h16v11h-9l-4 4v-4H4z"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+  user: '<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c0-3.5 2.8-6 6.5-6s6.5 2.5 6.5 6M18.5 8v6M15.5 11h6"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>', grid: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+  sword: '<path d="M19.5 4.5 9 15M19.5 4.5h-4L7.5 12.5M19.5 4.5v4L11.5 16.5M6 12l6 6M8.5 15.5 4.5 19.5"/>', shield: '<path d="M12 3.5 19 6v6c0 4.5-3 7.3-7 8.5-4-1.2-7-4-7-8.5V6z"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', next: '<path d="m9 6 6 6-6 6"/>', swap: '<path d="M4 9h14l-3.5-3.5M20 15H6l3.5 3.5"/>',
+  lock: '<rect x="6" y="11" width="12" height="9" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  down: '<path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/>', up: '<path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 20h14"/>', code: '<path d="m8 7-5 5 5 5M16 7l5 5-5 5"/>', phone: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>', undo: '<path d="M4 9h10a5.5 5.5 0 0 1 0 11H8M4 9l4-4M4 9l4 4"/>',
+};
+const ic = (n, c = '') => `<svg class="i ${K.includes(n) ? n + ' ' : ''}${c}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+
+/* Gema tallada: facetas iluminadas desde arriba a la izquierda. Más caras, más rareza */
+function gem(sides, { size: z = 64, tone, icon, on = true, p = 0, tint, id = '' } = {}) {
+  const C = 50, R = 46, r = 25, rot = -Math.PI / 2 + (sides % 2 ? 0 : Math.PI / sides);
+  const pt = (q, i) => { const a = rot + i * 2 * Math.PI / sides; return [C + q * Math.cos(a), C + q * Math.sin(a)]; };
+  const S2 = a => a.map(v => v.map(x => x.toFixed(1)).join(',')).join(' ');
+  const out = Array.from({ length: sides }, (_, i) => pt(R, i)), inn = Array.from({ length: sides }, (_, i) => pt(r, i + (sides < 4 ? 0 : .5)));
+  let g = '';
+  if (on) {
+    const face = (P, a, dim) => { const L = .5 + .5 * Math.cos(a + 2.25); let c; if (tone) c = mix(tone[0], tone[1], L ** 1.25 * dim); else { const q = ((a + Math.PI) / (2 * Math.PI) * 4 + 4) % 4, i = Math.floor(q), HX = [HEX.ig, HEX.yt, HEX.fb, HEX.tt]; c = mix(mix(HX[i], HX[(i + 1) % 4], q - i), L > .5 ? '#ffffff' : '#09090B', Math.abs(L - .5) * 1.1); } if (tint) c = tint(c, a); return `<polygon points="${S2(P)}" fill="${c}" stroke="${c}" stroke-width=".5"/>`; };
+    for (let i = 0; i < sides; i++) {
+      const j = (i + 1) % sides, am = rot + (i + .5) * 2 * Math.PI / sides, h = sides < 4 ? 0 : 1;
+      if (h) { g += face([out[i], out[j], inn[i]], am, 1); g += face([out[j], inn[i], inn[j]], am + Math.PI / sides, .78); }
+      else g += face([out[i], out[j], inn[j], inn[i]], am, 1);
+    }
+    g += `<polygon points="${S2(inn)}" fill="#121216" stroke="${tone ? tone[1] : '#fff'}" stroke-opacity=".55"/>`;
+  } else g = `<polygon points="${S2(out)}" fill="#141418" stroke="#33333a" stroke-width="2.5"/>` + (p > .005 ? `<polygon points="${S2(out)}" fill="none" stroke="#F4F2EC" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="${(p * 100).toFixed(1)} 100"/>` : '');
+  const k = icon ? 32 : 0;
+  return `<svg width="${z}" height="${z}" viewBox="0 0 100 100" aria-hidden="true">${g}${icon ? `<svg x="${C - k / 2}" y="${C - k / 2}" width="${k}" height="${k}" viewBox="0 0 24 24" fill="none" stroke="${on ? '#F4F2EC' : '#85847F'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[icon]}</svg>` : ''}${id}</svg>`;
+}
+/* Tu emblema: el rango pone las caras y cada red tiñe su cuadrante según el XP que aporta */
+function sigil(z, l = S.lvl, label = true) {
+  const t = K.reduce((s, k) => s + S.nets[k].xp, 0) || 1, Q = { ig: -2.356, yt: -.785, fb: .785, tt: 2.356 };
+  const tint = (c, a) => { a = Math.atan2(Math.sin(a), Math.cos(a)); for (const k in Q) if (Math.abs(a - Q[k]) <= .786) return mix(c, HEX[k], clamp(S.nets[k].xp / t * 1.25, 0, .72)); return c; };
+  return gem(rank(l)[2], { size: z, tone: ['#4a4944', '#fffdf6'], tint, id: label === 'spec' ? `<svg x="36" y="${rank(l)[2] === 3 ? 34 : 36}" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F4F2EC" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${ICON[{ ret: 'eye', save: 'bookmark', share: 'share', com: 'chat' }[S.spec]]}</svg>` : label ? `<text x="50" y="${rank(l)[2] === 3 ? 58 : 60}" text-anchor="middle" font-size="${l > 99 ? 20 : 27}" font-weight="600" fill="#F4F2EC" style="font-family:var(--num)">${l}</text>` : '' });
+}
+function bossArt(b) {
+  const f = 1 - b.hp / b.max, crack = f > .3 ? `<path d="M60 8 54 30l9 12-6 14" stroke="#09090B" stroke-width="${2 + f * 3}" fill="none"/>` : '', crack2 = f > .65 ? '<path d="M104 70 84 74l-8 12-14 4M18 82l16-4 6 10" stroke="#09090B" stroke-width="4" fill="none"/>' : '';
+  const eye = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#F4F2EC"/><circle cx="${x}" cy="${y}" r="${r * .42}" fill="#09090B"/>`;
+  const A = [
+    `<path d="M36 8h48l28 28v48l-28 28H36L8 84V36z" fill="#2a2a30"/><path d="M36 8h48L60 60zM8 36 36 8l24 52z" fill="#5c5c66"/><path d="M8 84V36l52 24z" fill="#44444c"/><path d="M112 36v48L60 60zM84 112l28-28-52-24z" fill="#1c1c20"/><path d="M20 58s16-24 40-24 40 24 40 24-16 24-40 24-40-24-40-24z" fill="#09090B"/>${b.down ? '<path d="M34 58h52" stroke="#F4F2EC" stroke-width="5" stroke-linecap="round"/>' : `<circle cx="60" cy="58" r="17" fill="none" stroke="#F4F2EC" stroke-width="4"/>${eye(60, 58, 9)}`}<path d="M42 92v8M51 92v12M60 92v8M69 92v12M78 92v8" stroke="#85847F" stroke-width="4" stroke-linecap="round"/>`,
+    `<path d="M14 66c0-32 18-54 46-54s46 22 46 54c0 14-3 22-3 34 0 8-10 8-11 0-1-6-9-6-10 1-1 11-13 11-14 1-1-7-10-7-11 0-1 10-14 9-15-1-1-7-9-7-10-1-1 8-13 7-14-1 0-12-4-20-4-33z" fill="#35353c"/><path d="M14 66c0-32 18-54 46-54-20 10-30 34-30 58 0 14 1 24-2 32-4 4-9 2-10-3 0-12-4-20-4-33z" fill="#63636d"/>${b.down ? '<path d="M36 60l14 8M50 60l-14 8M70 60l14 8M84 60l-14 8" stroke="#F4F2EC" stroke-width="4" stroke-linecap="round"/>' : `${eye(43, 64, 11)}${eye(77, 64, 11)}<path d="M29 50h28v13H29zM63 50h28v13H63z" fill="#35353c"/><path d="M30 63h26M64 63h26" stroke="#09090B" stroke-width="3" stroke-linecap="round"/>`}<path d="M50 88q10-7 20 0" stroke="#09090B" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    `<path d="M60 6c30 0 42 26 42 54l10 52H8l10-52C18 32 30 6 60 6z" fill="#26262b"/><path d="M60 6C30 6 18 32 18 60L8 112h22l6-52C36 34 44 14 60 6z" fill="#57575f"/><path d="M60 26c18 0 25 16 25 32 0 20-12 34-25 34S35 78 35 58c0-16 7-32 25-32z" fill="#050506"/>${b.down ? '<path d="M44 58h12M64 58h12" stroke="#85847F" stroke-width="4" stroke-linecap="round"/>' : '<path d="m43 52 13 7-12 4zM77 52l-13 7 12 4z" fill="#F4F2EC"/>'}<path d="M14 22 106 104" stroke="#F4F2EC" stroke-opacity=".5" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round"/>`,
+  ];
+  return `<svg viewBox="0 0 120 120" role="img" aria-label="${BOSS[b.i].n}"${b.down ? ' opacity=".55"' : ''}>${A[b.i]}${b.down ? '' : crack + crack2}</svg>`;
+}
+
+/* Núcleo: cuatro arcos (impulso por red) y un bisel de 72 marcas (barra de XP) */
+const fill = f => clamp(Math.log(Math.max(.01, f) / .6) / Math.log(4), 0, 1);
+function core() {
+  const cx = 170, cy = 152, R = 105, { x, of } = lvlXP(), lit = Math.floor(x / of * 72), hot = hotList(), sx = synX(), G = 5;
+  const P = (a, r = R) => { a *= Math.PI / 180; return `${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`; };
+  const Q = { ig: [180 + G, 270 - G, 1], yt: [360 - G, 270 + G, 0], tt: [180 - G, 90 + G, 0], fb: [G, 90 - G, 1] };
+  let g = '', cn = '', tv = 0, pv = 0, cv = 0;
+  for (const k of K) {
+    const n = S.nets[k], [a, b, sw] = Q[k], d = `M${P(a)}A${R} ${R} 0 0 ${sw} ${P(b)}`, p = n.on ? fill(n.imp) * 100 : 0, th = a + (b - a) * fill(HOT), mid2 = (a + b) / 2, st = stat(k);
+    if (n.on) { tv += st.v; if (st.pv) { cv += st.v; pv += st.pv; } }
+    g += `<path class="lob" d="M${cx} ${cy}L${P(a, 96)}A96 96 0 0 ${sw} ${P(b, 96)}Z" fill="url(#g-${k})" opacity="${n.hot ? 1 : .22}"/><path d="${d}" stroke="#222228" stroke-width="11" stroke-linecap="round" fill="none"/><path class="arc" d="${d}" stroke="${HEX[k]}" stroke-width="11" stroke-linecap="round" fill="none" pathLength="100" stroke-dasharray="100 200" stroke-dashoffset="${(100 - p).toFixed(1)}" stroke-opacity="${p < 1 ? 0 : n.hot ? 1 : .55}"/><path d="M${P(th, 97)}L${P(th, 113)}" stroke="${n.hot ? '#09090B' : '#F4F2EC'}" stroke-width="2"/>`;
+    cn += `<button class="cn ${k}${n.hot ? ' hot' : ''}" data-act="net" data-v="${k}">${ic(k)}<span class="n">${n.on ? sgn((n.imp - 1) * 100) : '—'}</span><span class="xs">${!seen(k) ? 'Sin datos' : !n.on ? 'En pausa' : n.hot ? 'Creciendo' : n.imp > .97 ? 'Estable' : 'Flojo'}</span></button>`;
+  }
+  const defs = K.map(k => `<radialGradient id="g-${k}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="96"><stop offset=".45" stop-color="${HEX[k]}" stop-opacity="0"/><stop offset="1" stop-color="${HEX[k]}" stop-opacity=".34"/></radialGradient>`).join('');
+  const dv = pv ? (cv / pv - 1) * 100 : 0, part = K.some(k => seen(k) && S.nets[k].on && cov(k) < 24);
+  return `<div class="core"><svg viewBox="0 0 340 304" role="img" aria-label="Impulso de cada red y progreso de nivel"><defs>${defs}</defs>
+    <circle cx="${cx}" cy="${cy}" r="124" fill="none" stroke="#2c2c33" stroke-width="7" pathLength="144" stroke-dasharray=".55 1.45" transform="rotate(-90 ${cx} ${cy})"/>
+    <circle cx="${cx}" cy="${cy}" r="124" fill="none" stroke="#F4F2EC" stroke-width="7" pathLength="144" stroke-dasharray="${lit ? '.55 1.45 '.repeat(lit) : ''}0 200" transform="rotate(-90 ${cx} ${cy})"/>${g}</svg>${cn}
+    <button class="mid" data-act="core" aria-label="Núcleo: ${num(tv)} vistas en 24 horas"><span class="xs dim">${part ? 'Vistas leídas' : 'Vistas en 24 h'}</span><b>${K.some(seen) ? cmp(tv) : '—'}</b><span class="sm dim">${!K.some(seen) ? 'Sin lecturas' : !pv ? 'Mañana podrás comparar' : `${dv >= 0 ? '▲' : '▼'} ${num(Math.abs(dv))} % en un día`}</span><span class="mult${sx > 1 ? ' on' : ''}">Sinergia <b class="n" style="font-size:15px;margin:0">${mul(sx)}</b></span></button></div>`;
+}
+
+/* Gráfica temporal */
+const RNG = { '24h': [24, 1, 0, 'Últimas 24 h'], '7d': [28, 6, 0, 'Últimos 7 días'], '30d': [30, 1, 1, 'Últimos 30 días'] };
+const MET = { v: 'Vistas', fol: 'Seguidores', er: 'Interacción' };
+const lagAll = () => { const l = K.filter(seen).map(lag); return l.length ? Math.min(...l) : 0; };
+function series() {
+  const [n, w, day] = RNG[UI.rng], out = {}, u = day ? 24 : 1, L = K.filter(seen).map(k => lagB(k, day)), o = L.length ? Math.min(...L) : 0;
+  for (const k of K) {
+    const N = S.nets[k], A = day ? N.d : N.h; let acc = 0;
+    out[k] = Array.from({ length: n }, (_, i) => { const a = (n - 1 - i) * w + o; if (isReal() && (!seen(k) || a + w <= lagB(k, day) || a >= (S.clock - N.r0) / HOUR / u)) return null; const v = win(A, 0, a, a + w, day); if (UI.met === 'v') return v; if (UI.met === 'fol') return acc += win(A, 1, a, a + w, day); return v > 0 ? win(A, 2, a, a + w, day) / v * 100 : 0; });
+  }
+  return out;
+}
+const fmtV = v => v == null ? '—' : UI.met === 'er' ? pct(v) : UI.met === 'fol' ? '+' + cmp(Math.round(v)) : cmp(v);
+const stamp = i => { const [n, w, day] = RNG[UI.rng], t = S.clock - (isReal() ? lagAll() * HOUR : 0) - (n - 1 - i) * w * (day ? DAY : HOUR), d = new Date(t); return UI.rng === '24h' ? hm(t) : UI.rng === '7d' ? d.toLocaleDateString('es-ES', { weekday: 'short' }) + ' ' + hm(t) : d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }); };
+function chart() {
+  const D = series(), [n, , , lab] = RNG[UI.rng], on = K.filter(k => !UI.off[k]), Wd = UI.cw, H = 200, t = 14, b = 26, r = 10, at = UI.at ?? n - 1;
+  const mx = Math.max(1, ...on.flatMap(k => D[k])), st = [1, 2, 2.5, 5, 10].map(q => q * 10 ** Math.floor(Math.log10(mx / 3))).find(q => q * 3 >= mx) || mx / 3, top = st * 3;
+  const X = i => i / (n - 1) * (Wd - r), Y = v => t + (1 - v / top) * (H - t - b);
+  let g = '';
+  for (let i = 0; i < 4; i++) g += `<path d="M0 ${Y(st * i).toFixed(1)}H${Wd}" stroke="${i ? '#1f1f24' : '#33333a'}"/>`;
+  for (const k of on) { const line = D[k].map((v, i) => v == null ? '' : `${i && D[k][i - 1] != null ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(''); g += `<path d="${line}" fill="none" stroke="${HEX[k]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`; }
+  if (UI.at != null) g += `<path d="M${X(at).toFixed(1)} ${t}V${H - b}" stroke="#ABAAA5"/>`;
+  for (const k of on) if (D[k][at] != null) g += `<circle cx="${X(at).toFixed(1)}" cy="${Y(D[k][at]).toFixed(1)}" r="4.5" fill="${HEX[k]}" stroke="#111114" stroke-width="2"/>`;
+  for (let i = 1; i < 4; i++) g += `<text x="0" y="${(Y(st * i) - 5).toFixed(1)}">${UI.met === 'er' ? num(st * i, st < 1 ? 1 : 0) + ' %' : cmp(st * i)}</text>`;
+  g += [0, Math.round((n - 1) / 2), n - 1].map((i, j) => `<text x="${X(i).toFixed(1)}" y="${H - 5}" text-anchor="${['start', 'middle', 'end'][j]}">${j === 2 ? isReal() ? 'última' : 'ahora' : stamp(i)}</text>`).join('');
+  const body = UI.table
+    ? `<div class="tbl"><table><thead><tr><th>${UI.rng === '30d' ? 'Día' : 'Hasta'}</th>${K.map(k => `<th><span class="vh">${NETS[k].n}</span>${ic(k)}</th>`).join('')}</tr></thead><tbody>${Array.from({ length: n }, (_, q) => n - 1 - q).map(i => `<tr><td>${stamp(i)}</td>${K.map(k => `<td>${fmtV(D[k][i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+    : `<div class="plot" id="plot" tabindex="0" role="img" aria-label="${MET[UI.met]} por red, ${lab.toLowerCase()}. Usa las flechas para recorrer los valores"><svg viewBox="0 0 ${Wd} ${H}" preserveAspectRatio="none" style="height:${H}px">${g}</svg></div>`;
+  return `<section class="sec"><header><h2>Evolución</h2><button class="link" data-act="table">${UI.table ? 'Ver gráfica' : 'Ver tabla'}</button></header>
+    <div class="chips">${Object.keys(MET).map(m => `<button class="chip" data-act="met" data-v="${m}" aria-pressed="${UI.met === m}">${MET[m]}</button>`).join('')}</div>
+    <div class="card" style="margin-top:10px"><div class="seg">${Object.keys(RNG).map(q => `<button data-act="rng" data-v="${q}" aria-pressed="${UI.rng === q}">${q.replace('h', ' h').replace('d', ' d')}</button>`).join('')}</div>
+    <p class="xs dim" style="margin-top:13px">${UI.at != null ? (UI.met === 'fol' ? 'Ganados hasta ' : '') + stamp(at) : UI.met === 'fol' ? 'Seguidores ganados, ' + lab.toLowerCase() : UI.rng === '24h' ? 'Última hora' : UI.rng === '7d' ? 'Últimas 6 h' : 'Últimas 24 h'}</p>
+    <div class="read" style="margin-top:7px">${K.map(k => `<button class="${k}" data-act="tog" data-v="${k}" aria-pressed="${!UI.off[k]}" aria-label="${NETS[k].n}: ${fmtV(D[k][at])}. Mostrar u ocultar">${ic(k)}<span class="n">${fmtV(D[k][at])}</span></button>`).join('')}</div>${body}${isReal() && UI.met !== 'fol' ? '<p class="xs dim" style="margin-top:8px">Las cifras de 24 h se reparten por igual entre sus horas.</p>' : ''}</div></section>`;
+}
+function spark(k) {
+  const A = S.nets[k].h, o = lagB(k), p = Array.from({ length: 24 }, (_, i) => win(A, 0, o + 23 - i, o + 24 - i)), m = Math.max(1, ...p), q = p.map((v, i) => `${(i / 23 * 100).toFixed(1)} ${(38 - v / m * 32).toFixed(1)}`).join('L');
+  return `<svg class="spk" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M${q}L100 40L0 40Z" fill="${HEX[k]}" fill-opacity=".12"/><path d="M${q}" fill="none" stroke="${HEX[k]}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
+}
+
+/* ═════════ 5 · VISTAS ═════════ */
+const SRC = { sim: 'Simulada', manual: 'Editada a mano', import: 'Importada', api: 'Desde tu API', vidiq: 'vidIQ' };
+const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'Ahora mismo' : m < 60 ? `Hace ${m} min` : m < 1440 ? `Hace ${Math.round(m / 60)} h` : `Hace ${pl(Math.round(m / 1440), 'día', 'días')}`; };
+const conn = k => !seen(k) ? 'Sin datos' : S.nets[k].on ? isReal() ? ago(S.nets[k].seen) : SRC[S.nets[k].src] : 'En pausa';
+const flag = r => ['com', 'rar', 'epi', 'leg', 'sec'].indexOf(r);
+const achP = a => clamp(a.v(S) / a.g, 0, 1);
+const achGem = (a, z) => { const got = S.ach[a.id], sec = a.r === 'sec' && !got; return gem(RAR[a.r].s, { size: z, tone: RAR[a.r].tone, icon: sec ? 'lock' : a.ic, on: !!got, p: sec ? 0 : achP(a) }); };
+
+function vTop() {
+  const { x, of } = lvlXP(), sm = S.sim;
+  return `<button class="lv" data-act="tab" data-v="rpg" aria-label="Nivel ${S.lvl}, ${num(x / of * 100)} % hacia el siguiente">${sigil(32, S.lvl, false)}<span><span class="n">Nv ${S.lvl}</span><i style="--p:${(x / of * 100).toFixed(1)}%"></i></span></button>
+  <button class="isl n${sm.on || isReal() ? ' on' : ''}" data-act="open" data-v="sim" aria-label="${isReal() ? 'Modo real' : `Simulador ${sm.on ? 'en marcha' : 'en pausa'}`}, día ${dayN()}. Abrir controles"><u></u>${hm(isReal() ? Date.now() : S.clock)}<span class="dim">${isReal() ? 'Real' : sm.on ? `${sm.sp}x` : 'Pausa'}</span></button>
+  <button class="stk n" data-act="tab" data-v="rpg" aria-label="Racha de ${pl(S.streak.n, 'día', 'días')}">${ic('flame')}${S.streak.n}</button>`;
+}
+function vTabs() {
+  const T = [['pulse', 'Pulse', 'pulse'], ['rpg', 'RPG', 'gem'], 0, ['sinergia', 'Sinergia', 'link'], ['datos', 'Datos', 'sliders']], due = S.mis.some(m => m.ok && !m.got);
+  return T.map(t => t ? `<a href="#${t[0]}" data-act="tab" data-v="${t[0]}"${UI.tab === t[0] ? ' aria-current="page"' : ''}>${ic(t[2])}${t[1]}${t[0] === 'rpg' && due ? '<u></u><span class="vh">Misión lista</span>' : ''}</a>`
+    : `<button class="pub" data-act="open" data-v="post" aria-label="Publicar. ${pl(S.en.n, 'carga', 'cargas')} de energía">${ic('plus')}<span>${[0, 1, 2].map(i => `<i class="${i < S.en.n ? 'on' : ''}"></i>`).join('')}</span></button>`).join('');
+}
+
+/* Siguiente jugada: una sola recomendación, la más valiosa ahora */
+function nextMove() {
+  if (isReal() && !K.some(seen)) return { ic: 'edit', t: 'Trae tus primeras cifras', s: 'A partir de ahí, cada mejora suma XP', b: 'Empezar', act: 'open', v: 'sim' };
+  const i = S.mis.findIndex(m => m.ok && !m.got);
+  if (i >= 0) return { ic: 'check', t: 'Misión lista', s: MIS[S.mis[i].id].t(S.mis[i].goal), b: `+${num(S.mis[i].xp)} XP`, act: 'claim', v: i };
+  if (S.enc) return { ic: ENC[S.enc.i].k || 'link', t: 'Evento en curso', s: ENC[S.enc.i].t, b: 'Decidir', act: 'open', v: 'enc' };
+  const old = isReal() && K.filter(k => seen(k) && S.nets[k].on && Date.now() - S.nets[k].seen > 20 * HOUR)[0];
+  if (old) return { ic: old, t: `Actualiza ${NETS[old].n}`, s: `Última lectura: ${ago(S.nets[old].seen).toLowerCase()}`, b: 'Actualizar', act: 'edit', v: old };
+  const h = hotList(), c = !isReal() && K.filter(k => S.nets[k].on && !S.nets[k].hot && !S.nets[k].bo.some(b => b.post)).sort((a, b) => S.nets[b].imp - S.nets[a].imp)[0];
+  if (S.en.n && c && h.length) return { ic: c, t: `Publica en ${NETS[c].n}`, s: `Le falta un ${num(Math.max(1, (HOT / S.nets[c].imp - 1) * 100))} % para subirte a ${mul(SYN[h.length + 1])}`, b: 'Publicar', act: 'postin', v: c };
+  if (S.en.n > 1 && c) return { ic: 'bolt', t: `Tienes ${S.en.n} cargas de energía`, s: 'Publica en dos redes y enciende la sinergia', b: 'Publicar', act: 'open', v: 'post' };
+  if (S.boss && !S.boss.down && S.boss.hp / S.boss.max < .2) return { ic: 'sword', t: `${BOSS[S.boss.i].n} está a punto de caer`, s: `Le quedan ${num(Math.ceil(S.boss.hp))} puntos de vida`, b: 'Ver', act: 'tab', v: 'rpg' };
+  const m = S.mis.filter(m => !m.got).sort((a, b) => mval(b) / b.goal - mval(a) / a.goal)[0];
+  if (m) return { ic: MIS[m.id].ic, t: MIS[m.id].t(m.goal), s: `Llevas ${num(mval(m), MIS[m.id].v === MIS.syn.v ? 1 : 0)} de ${num(m.goal)}`, b: 'Ver', act: 'tab', v: 'rpg' };
+  return { ic: 'flame', t: 'Todo hecho por hoy', s: 'Mañana habrá tres misiones nuevas', b: 'Racha', act: 'tab', v: 'rpg' };
+}
+function vNext() { const m = nextMove(); return `<button class="next" data-act="${m.act}" data-v="${m.v}">${ic(m.ic, 'gl')}<span>${esc(m.t)}<small>${esc(m.s)}</small></span><em>${m.b}</em></button>`; }
+function vNets() {
+  return `<section class="sec" style="margin-top:24px"><div class="snap" id="car">${K.map(k => { const n = S.nets[k], s = stat(k); return `<button class="net ${k}${n.on ? '' : ' off'}" data-act="net" data-v="${k}"><span class="hd"><b>${ic(k)}${NETS[k].n}</b><span class="tag">${conn(k)}</span></span><span class="big">${seen(k) ? num(n.f) : '—'}</span> <span class="sm dim">${seen(k) ? 'seguidores' : 'toca para añadir'}</span>
+    <dl><div><dt>Vistas ${cov(k)} h</dt><dd>${seen(k) ? cmp(s.v) : '—'}</dd></div><div><dt>Interacción</dt><dd>${seen(k) && s.v ? est(k, 'er') + pct(s.er) : '—'}</dd></div><div><dt>${pace(k)[0]}</dt><dd>${pace(k)[1]}</dd></div></dl>${spark(k)}</button>`; }).join('')}</div>
+    <div class="dots">${K.map((k, i) => `<i class="${k}${i === UI.car ? ' on' : ''}"></i>`).join('')}</div></section>`;
+}
+const EVI = { hot: 'bolt', syn: 'link', lvl: 'gem', mis: 'check', boss: 'sword', ach: 'gem', post: 'plus', enc: 'bolt', sync: 'swap' };
+const feedLi = e => `<li data-k="${e.i}" class="${e.k || ''}">${ic(e.k || EVI[e.t] || 'pulse')}<span>${esc(e.m)}<small>${e.k ? NETS[e.k].n + ', ' : ''}${dayN(e.at) === dayN() ? hm(e.at) : 'día ' + dayN(e.at)}</small></span><span class="n">${e.x ? `+${num(e.x)} XP` : ''}</span></li>`;
+const vFeed = () => `<section class="sec"><header><h2>En vivo</h2><button class="link" data-act="open" data-v="feed">Ver todo ${ic('next')}</button></header><ul class="feed card" style="padding-block:4px">${S.feed.slice(0, 6).map(feedLi).join('') || `<li><span></span><span class="dim">${isReal() ? 'Aquí verás lo que ganas en cada lectura.' : 'Pon el simulador en marcha para ver actividad.'}</span></li>`}</ul></section>`;
+
+function vRpg() {
+  const known = !isReal() || S.boot, { x, of } = lvlXP(), r = rank(), nr = nextRank(), lit = Math.round(x / of * 20), a = attrs(), b = S.boss, B = b && BOSS[b.i], left = 7 - (dayN() - 1) % 7, st = S.streak;
+  const got = ACH.filter(q => S.ach[q.id]).length;
+  const list = ACH.filter(q => ({ all: 1, got: S.ach[q.id], go: !S.ach[q.id] && q.r !== 'sec' && achP(q) > 0, sec: q.r === 'sec' })[UI.filt]).sort((p, q) => UI.filt === 'go' ? achP(q) - achP(p) : (S.ach[q.id] ? 1 : 0) - (S.ach[p.id] ? 1 : 0) || flag(p.r) - flag(q.r));
+  const mine = K.reduce((s, k) => s + S.nets[k].xp, 0) + S.sys || 1, src = [...K.map(k => [k, NETS[k].n, S.nets[k].xp]), [null, 'Misiones y logros', S.sys]], mxs = Math.max(...src.map(s => s[2]), 1);
+  const wk = Array.from({ length: 7 }, (_, i) => { const d = i - 6, l = st.log[st.log.length + d], D = new Date(S.clock + d * DAY); return { now: !d, s: d ? l : st.safe ? 'hit' : '', w: D.toLocaleDateString('es-ES', { weekday: 'narrow' }) }; });
+  return `<div class="hero">${sigil(148)}<div><span class="sm dim">${esc(S.set.name)}</span><div class="cl" style="font-size:24px">${r[1]}</div><div class="dim">${known ? SPEC[S.spec][0] : 'Sin especialidad aún'}</div>
+    <div class="xpb" role="progressbar" aria-valuenow="${Math.round(x / of * 100)}" aria-valuemin="0" aria-valuemax="100" aria-label="XP del nivel"><i style="width:${lit * 5}%;--k:${Math.max(1, lit)}"></i></div>
+    <p class="sm dim" style="margin-top:7px"><span class="n" style="color:var(--ink)">${num(x)}</span> / ${num(of)} XP</p></div></div>
+  <p class="sm dim" style="margin-top:12px">${known ? SPEC[S.spec][1] : 'Tu especialidad saldrá de tus cifras.'} ${nr ? `Serás ${nr[1]} en el nivel ${nr[0]}.` : 'Has llegado al rango más alto.'}</p>
+
+  <section class="sec"><header><h2>Misiones de hoy</h2><button class="link" data-act="swap"${S.swap ? '' : ' disabled'}>${ic('swap')}${S.swap ? 'Cambiar una' : 'Cambio usado'}</button></header><ul class="card" style="padding-block:3px">${S.mis.length ? '' : `<li class="mi" style="display:block"><p>Las misiones se ajustan a tu ritmo.</p><p class="dim">Trae las vistas de una red y aparecerán tres.</p><button class="btn s" data-act="open" data-v="sim">Traer cifras</button></li>`}${S.mis.map((m, i) => { const M = MIS[m.id], v = mval(m); return `<li class="mi${m.got ? ' done' : ''}"><span class="ic">${ic(m.got ? 'check' : M.ic)}</span><div><p>${M.t(m.goal)}</p>${m.got ? '<span class="xs dim">Reclamada</span>' : `<div class="bar"><i style="width:${(v / m.goal * 100).toFixed(1)}%"></i></div><span class="xs dim n">${num(v, m.id === 'syn' && !m.ok ? 1 : 0)} de ${num(m.goal)}</span>`}</div>${m.got ? `<span class="n dim">+${num(m.xp)}</span>` : m.ok ? `<button class="btn s" data-act="claim" data-v="${i}">+${num(m.xp)} XP</button>` : M.go ? `<button class="btn g s" data-act="open" data-v="post">Publicar</button>` : `<span class="n dim">+${num(m.xp)}</span>`}</li>`; }).join('')}</ul></section>
+
+  ${b ? `<section class="sec"><header><h2>Jefe semanal</h2><span class="sm dim">${b.down ? `Vuelve en ${pl(left, 'día', 'días')}` : left === 1 ? 'Escapa esta noche' : `Quedan ${left} días`}</span></header><div class="card boss">${bossArt(b)}<div><h3>${B.n}</h3>${b.down ? '<p class="sm dim" style="margin-top:4px">Vencido. Descansa hasta que aparezca el siguiente.</p>' : `<div class="hp" role="progressbar" aria-label="Vida del jefe" aria-valuenow="${Math.round(b.hp / b.max * 100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${(b.hp / b.max * 100).toFixed(1)}%"></i></div><p class="xs dim n">${num(Math.ceil(b.hp))} / ${num(b.max)} de vida</p><p class="sm" style="margin-top:7px">Débil contra ${B.wt}: hacen el doble de daño.</p>`}</div></div></section>` : ''}
+
+  <section class="sec"><header><h2>Racha de ${pl(st.n, 'día', 'días')}</h2><span class="tag">${ic('shield')} ${pl(st.sh, 'escudo', 'escudos')}</span></header><ol class="wk">${wk.map(d => `<li class="${d.s === 'hit' ? 'hit' : ''}${d.now ? ' now' : ''}"><span>${d.s === 'hit' ? ic('check') : d.s === 'sh' ? ic('shield') : d.s === 'no' ? ic('x') : ''}</span>${d.now ? 'Hoy' : d.w}</li>`).join('')}</ol><p class="sm dim" style="margin-top:10px">${st.safe ? 'Hoy ya está asegurado.' : 'Reclama una misión hoy para sumar un día.'} Tu racha da ${mul(+streakX().toFixed(2))} de XP.</p></section>
+
+  <section class="sec"><header><h2>Logros</h2><span class="n dim">${got} de ${ACH.length}</span></header><div class="chips">${[['all', 'Todos'], ['got', 'Desbloqueados'], ['go', 'En progreso'], ['sec', 'Secretos']].map(([v, t]) => `<button class="chip" data-act="filt" data-v="${v}" aria-pressed="${UI.filt === v}">${t}</button>`).join('')}</div>
+    <div class="gems">${list.map(q => { const g = S.ach[q.id], sec = q.r === 'sec' && !g; return `<button data-k="${q.id}" class="${g ? 'got' : ''}" data-act="ach" data-v="${q.id}">${achGem(q, 64)}<span>${sec ? '¿?' : q.n}</span><small>${g || sec ? RAR[q.r].n : `${num(Math.floor(achP(q) * 100))} %`}</small></button>`; }).join('')}</div>${list.length ? '' : '<p class="dim">Aún no hay nada aquí.</p>'}</section>
+
+  <section class="sec"><header><h2>Atributos</h2><span class="sm dim">Últimas 24 h</span></header><div class="card">${[['ret', 'Gancho'], ['save', 'Valor'], ['share', 'Difusión'], ['com', 'Comunidad'], ['con', 'Constancia']].map(([q, t]) => `<div class="at"><span>${t}</span><span class="pips">${Array.from({ length: 10 }, (_, i) => `<i class="${a[q] > i * 10 + 4 ? 'on' : ''}"></i>`).join('')}</span><span class="n">${a[q]}</span></div>`).join('')}</div></section>
+
+  <section class="sec"><header><h2>De dónde sale tu XP</h2><button class="link" data-act="open" data-v="formula">Ver fórmula ${ic('next')}</button></header><div class="card">${src.map(([k, t, v]) => `<div class="cmp ${k || ''}">${ic(k || 'gem')}<div><span class="xs dim">${t}</span><div class="t"><i style="width:${(v / mxs * 100).toFixed(1)}%${k ? '' : ';background:var(--ink)'}"></i></div></div><span class="n">${num(v / mine * 100)} %</span></div>`).join('')}</div></section>`;
+}
+
+const CMP = { v: ['Vistas 24 h', s => s.v, cmp], er: ['Interacción', s => s.er, x => pct(x)], ret: ['Retención', s => s.ret, x => pct(x, 0)], save: ['Guardados', s => s.save, x => num(x, 1)], share: ['Compartidos', s => s.share, x => num(x, 1)], fo: ['Seguidores/día', s => s.fo, x => '+' + num(x)] };
+function hours() {
+  const h0 = new Date(S.clock).getHours(), acc = Array(24).fill(0);
+  for (const k of K) { const H = S.nets[k].h, L = H.length, t = H.reduce((s, c) => s + c[0], 0) || 1, a = Array(24).fill(0), c = Array(24).fill(0); for (let j = 1; j < L; j++) { const q = ((h0 - j) % 24 + 24) % 24; a[q] += H[L - 1 - j][0]; c[q]++; } a.forEach((v, i) => acc[i] += c[i] ? v / c[i] / t : 0); }
+  const m = Math.max(...acc) || 1, v = acc.map(x => x / m); let best = 0, bs = -1;
+  for (let i = 0; i < 24; i++) { const s = v[i] + v[(i + 1) % 24] + v[(i + 2) % 24]; if (s > bs) { bs = s; best = i; } }
+  return { v, best };
+}
+function vSyn() {
+  const h = hotList(), sx = synX(), P = { ig: [60, 56], yt: [270, 56], tt: [60, 234], fb: [270, 234] }, [ct, cv, cf] = CMP[UI.cmp];
+  let lk = ''; for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) { const a = K[i], b = K[j], on = S.nets[a].hot && S.nets[b].hot; lk += `<path class="lk${on ? ' on' : ''}" d="M${P[a]}L${P[b]}" stroke="#F4F2EC" stroke-width="${on ? 3 : 1.5}" stroke-opacity="${on ? 1 : .13}" stroke-linecap="round"/>`; }
+  const nodes = K.map(k => { const [x, y] = P[k], n = S.nets[k]; return `<circle cx="${x}" cy="${y}" r="37" fill="${n.hot ? mix('#111114', HEX[k], .34) : '#111114'}" stroke="${HEX[k]}" stroke-width="${n.hot ? 3 : 1.5}" stroke-opacity="${n.hot ? 1 : .45}"/><svg x="${x - 13}" y="${y - 22}" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="${n.hot ? '#F4F2EC' : HEX[k]}" color="${n.hot ? '#F4F2EC' : HEX[k]}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg><text x="${x}" y="${y + 21}" text-anchor="middle" fill="#F4F2EC" style="font:600 15px var(--num)">${n.on ? sgn((n.imp - 1) * 100) : '—'}</text>`; }).join('');
+  const rest = K.filter(k => S.nets[k].on && !S.nets[k].hot).sort((a, b) => S.nets[b].imp - S.nets[a].imp)[0], gap = rest ? Math.max(1, (HOT / S.nets[rest].imp - 1) * 100) : 0;
+  const tip = !rest ? ['Las cuatro redes empujan a la vez', 'Buen momento para gastar energía en formatos que se guarden o se compartan.'] : h.length ? [`${NETS[rest].n} está a un ${num(gap)} % de crecer`, `Con ella pasas de ${mul(sx)} a ${mul(SYN[h.length + 1])}.`] : [`Empieza por ${NETS[rest].n}`, 'Hacen falta dos redes creciendo a la vez para encender la sinergia.'];
+  const rows = K.map(k => [k, seen(k) ? cv(stat(k)) : 0]).sort((a, b) => b[1] - a[1]), mx = Math.max(...rows.map(r => r[1]), .001);
+  const pm = Math.max(1, ...Object.values(S.pair)), cell = (a, b) => { const v = S.pair[a + b] || S.pair[b + a] || 0, t = v / pm; return `<b style="background:${mix('#18181C', '#F4F2EC', t * .92)};color:${t > .45 ? '#0B0B0D' : '#F4F2EC'}" title="${NETS[a].n} y ${NETS[b].n}">${num(v / 60)} h</b>`; };
+  const H = hours(), z = x => String(x % 24).padStart(2, '0');
+  return `<div class="web"><svg viewBox="0 0 330 290" role="img" aria-label="Sinergia ${mul(sx)}: ${h.length} redes creciendo">${lk}<circle cx="165" cy="145" r="51" fill="#09090B" stroke="#33333a"/>${nodes}<text x="165" y="156" text-anchor="middle" fill="#F4F2EC" style="font:600 40px var(--num)">${mul(sx)}</text><text x="165" y="176" text-anchor="middle" fill="#ABAAA5" style="font:500 13px var(--txt)">${sx > 1 ? 'de XP' : 'apagada'}</text></svg></div>
+  <ol class="tiers">${[[1, '0–1'], [2, '2'], [3, '3'], [4, '4']].map(([i, t]) => `<li class="${sx === SYN[i] ? 'on' : ''}"><b>${mul(SYN[i])}</b>${t} ${i === 1 ? 'red' : 'redes'}</li>`).join('')}</ol>
+  <p class="sm dim" style="margin-top:12px">Una red crece cuando va un 10 % por encima de su ritmo habitual. Hoy llevas <span class="n" style="color:var(--ink)">${num(S.today.syn / 60, 1)} h</span> en sinergia.</p>
+  <div class="card" style="margin-top:16px"><h3>${tip[0]}</h3><p class="sm dim" style="margin:3px 0 13px">${tip[1]}</p><button class="btn w" data-act="postin" data-v="${rest || K[0]}"${S.en.n ? '' : ' disabled'}>${S.en.n ? 'Publicar' + (rest ? ` en ${NETS[rest].n}` : '') : 'Sin energía por ahora'}</button></div>
+
+  <section class="sec"><header><h2>Las cuatro, cara a cara</h2></header><div class="chips">${Object.entries(CMP).map(([q, c]) => `<button class="chip" data-act="cmp" data-v="${q}" aria-pressed="${UI.cmp === q}">${c[0]}</button>`).join('')}</div>
+    <div class="card" style="margin-top:10px;padding-block:8px">${rows.map(([k, v]) => `<div class="cmp ${k}" data-k="${k}">${ic(k)}<div><span class="xs dim">${NETS[k].n}</span><div class="t"><i style="width:${(v / mx * 100).toFixed(1)}%"></i></div></div><span class="n">${seen(k) ? est(k, { er: 'er', ret: 'ret', save: 'save', share: 'share' }[UI.cmp]) + cf(v) : '—'}</span></div>`).join('')}${['save', 'share'].includes(UI.cmp) ? '<p class="xs dim" style="padding:4px 0 6px">Por cada 1.000 vistas, para comparar cuentas de distinto tamaño.</p>' : ''}</div></section>
+
+  <section class="sec"><header><h2>Quién crece con quién</h2></header><p class="sm dim" style="margin:-6px 0 12px">Horas que cada pareja ha pasado creciendo a la vez.</p><div class="mx"><span></span>${['ig', 'yt', 'tt'].map(k => ic(k)).join('')}${ic('yt')}${cell('ig', 'yt')}<span></span><span></span>${ic('tt')}${cell('ig', 'tt')}${cell('yt', 'tt')}<span></span>${ic('fb')}${cell('ig', 'fb')}${cell('yt', 'fb')}${cell('tt', 'fb')}</div></section>
+
+  ${isReal() ? '' : `<section class="sec"><header><h2>Mejor ventana: ${z(H.best)}–${z(H.best + 3)} h</h2></header><div class="card"><div class="hrs" role="img" aria-label="Actividad media por hora; el máximo está entre las ${z(H.best)} y las ${z(H.best + 3)} h">${H.v.map((v, i) => `<i class="${[0, 1, 2].some(j => (H.best + j) % 24 === i) ? 'top' : ''}" style="--h:${Math.max(3, v * 100).toFixed(0)}%"></i>`).join('')}</div><div class="ax"><span>00 h</span><span>06 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div><p class="sm dim" style="margin-top:10px">Media de los últimos 7 días, con las cuatro redes pesando igual. Publicar de 18 a 22 h da un 20 % más de empuje.</p></div></section>`}`;
+}
+
+const modeSeg = () => `<div class="seg" style="margin-bottom:12px">${[['sim', 'Simulación'], ['real', 'Datos reales']].map(([v, t]) => `<button data-act="mode" data-v="${v}" aria-pressed="${S.mode === v}">${t}</button>`).join('')}</div>`;
+const inClaude = window.top !== window.self && !!window.claude;
+const realUI = () => `<p class="sm dim" style="margin-bottom:6px">Subes de nivel con lo que creces entre una lectura y la siguiente. Lo que tu red no da, como guardados o retención, se estima y lleva el signo ≈.</p>
+  <div>${K.map(k => `<button class="ac ${k}" data-act="edit" data-v="${k}">${ic(k)}<span>${NETS[k].n}<small>${seen(k) ? `${ago(S.nets[k].seen)}, ${{ manual: 'a mano', import: 'importada', api: 'desde tu backend', vidiq: 'con vidIQ' }[S.nets[k].src]}` : 'Toca para poner tus cifras'}</small></span><span class="n">${seen(k) ? num(S.nets[k].f) : '—'}</span>${ic('next')}</button>`).join('')}</div>
+  ${inClaude ? `<div style="margin-top:12px"><button class="btn ${S.vid ? 'g ' : ''}w" data-act="vidiq">${ic('yt')}${S.vid ? 'Desconectar YouTube' : 'Conectar YouTube con vidIQ'}</button><p class="xs dim" style="margin-top:8px" role="status">${UI.vst || 'Lee suscriptores y vistas de tu canal cada 5 minutos, sin gastar créditos.'}</p>${(UI.chs || []).length > 1 ? `<div style="display:grid;gap:8px;margin-top:8px">${UI.chs.map(c => `<button class="opt" data-act="ytpick" data-v="${esc(c.id)}" aria-pressed="${S.ytId === c.id}">${esc(c.title)}</button>`).join('')}</div>` : ''}</div>`
+    : `<div style="margin-top:14px"><label>Dirección de tu backend<input class="api-in" style="margin-top:6px" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://tu-backend.example" value="${esc(S.api || '')}"></label><button class="btn ${S.api != null ? 'g ' : ''}w" style="margin-top:8px" data-act="${S.api != null ? 'apioff' : 'api'}">${S.api != null ? 'Desconectar' : 'Conectar en directo'}</button><p class="xs dim" style="margin-top:8px" role="status">${UI.ast || 'Déjala vacía si la app y el backend comparten dominio.'}</p></div>`}`;
+const modeUI = () => modeSeg() + (isReal() ? realUI() : simUI());
+const simUI = () => { const m = S.sim; return `<div class="row"><button class="btn" data-act="play">${ic(m.on ? 'pause' : 'play')}${m.on ? 'Pausar' : 'Reanudar'}</button><div class="seg" style="width:128px">${[1, 5].map(v => `<button data-act="speed" data-v="${v}" aria-pressed="${m.sp === v}" class="n">${v}x</button>`).join('')}</div></div>
+  <p class="xs dim" style="margin:10px 0 14px">Día ${dayN()}, ${hm(S.clock)}. A 1x, cada segundo son 5 minutos de partida.</p>
+  <div style="display:grid;gap:8px">${Object.entries(SCN).map(([q, s]) => `<button class="opt" data-act="scn" data-v="${q}" aria-pressed="${m.scn === q}">${s.n}<small>${s.d}</small></button>`).join('')}</div>
+  <div class="row" style="margin-top:12px"><button class="btn g" data-act="event">${ic('bolt')}Disparar evento</button><button class="btn g" data-act="skip">${ic('clock')}Siguiente día</button></div>`; };
+function vDatos() {
+  return `<section><header class="hd"><h2>${isReal() ? 'Tus redes' : 'Simulador'}</h2><span class="tag">${isReal() ? 'En tiempo real' : S.sim.on ? 'En marcha' : 'En pausa'}</span></header>${modeUI()}</section>
+  <section class="sec">${isReal() ? '<header><h2>Mover datos</h2></header>' : `<header><h2>Tus redes</h2><span class="sm dim">Toca para editar</span></header><div class="card" style="padding-block:3px">${K.map(k => `<button class="ac ${k}" data-act="edit" data-v="${k}">${ic(k)}<span>${NETS[k].n}<small>${conn(k)}</small></span><span class="n">${num(S.nets[k].f)}</span>${ic('next')}</button>`).join('')}</div>${S.demo ? '<p class="xs dim" style="margin-top:10px">Las cifras de partida son un ejemplo. Edítalas o pasa a datos reales.</p>' : ''}`}
+    <div class="row" style="margin-top:12px"><button class="btn" data-act="open" data-v="import">${ic('up')}Importar</button><button class="btn g" data-act="open" data-v="export">${ic('down')}Exportar</button></div></section>
+  <section class="sec"><header><h2>Llevarlo a la realidad</h2></header><div class="card" style="padding-block:3px"><button class="ac" data-act="open" data-v="api">${ic('code')}<span>Conectar APIs reales<small>OAuth, webhooks y backend en FastAPI o Node</small></span><span></span>${ic('next')}</button><button class="ac" data-act="open" data-v="apk">${ic('phone')}<span>Instalar como PWA o APK<small>Manifiesto, service worker y Android</small></span><span></span>${ic('next')}</button></div></section>
+  <section class="sec"><header><h2>Ajustes</h2></header><div class="card" style="padding-block:3px">
+    <button class="set" style="width:100%" data-act="open" data-v="name"><span>Tu nombre</span><span class="dim">${esc(S.set.name)}</span></button>
+    <div class="set"><span id="l-hap">Vibración</span><button class="sw" role="switch" aria-checked="${S.set.hap}" aria-labelledby="l-hap" data-act="hap"></button></div>
+    <div class="set"><span id="l-calm">Reducir animaciones</span><button class="sw" role="switch" aria-checked="${S.set.calm}" aria-labelledby="l-calm" data-act="calm"></button></div>
+    <button class="set" style="width:100%;border:0" data-act="open" data-v="reset"><span>Resetear partida</span>${ic('undo')}</button></div>
+    <p class="xs dim" style="margin-top:10px">${canSave ? 'La partida se guarda sola en este dispositivo.' : 'Este navegador no deja guardar: usa Exportar para no perder la partida.'}</p></section>`;
+}
+
+/* ═════════ 6 · HOJAS INFERIORES ═════════ */
+const PY = `# main.py    pip install fastapi uvicorn
+import asyncio, hashlib, hmac, json, os
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import PlainTextResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+
+app = FastAPI()
+listeners: set[asyncio.Queue] = set()
+snapshot = {"accounts": []}      # lo rellena tu tarea de lectura
+
+async def publish(accounts):     # llámala cuando haya cifras nuevas
+    snapshot["accounts"] = accounts
+    for q in listeners:
+        q.put_nowait(snapshot)
+
+@app.get("/api/v1/snapshot")
+async def get_snapshot():
+    return snapshot
+
+@app.get("/api/v1/stream")       # tiempo real por SSE
+async def stream():
+    q = asyncio.Queue()
+    listeners.add(q)
+    async def events():
+        try:
+            while True:
+                yield f"data: {json.dumps(await q.get())}\\n\\n"
+        finally:
+            listeners.discard(q)
+    return StreamingResponse(events(), media_type="text/event-stream")
+
+@app.get("/webhooks/meta")       # alta del webhook
+async def verify(req: Request):
+    p = req.query_params
+    if p.get("hub.verify_token") != os.environ["META_VERIFY_TOKEN"]:
+        raise HTTPException(403)
+    return PlainTextResponse(p["hub.challenge"])
+
+@app.post("/webhooks/meta")      # Instagram y Facebook
+async def meta(req: Request):
+    body = await req.body()
+    mac = hmac.new(os.environ["META_APP_SECRET"].encode(), body, hashlib.sha256)
+    if not hmac.compare_digest("sha256=" + mac.hexdigest(),
+                               req.headers.get("x-hub-signature-256", "")):
+        raise HTTPException(401)
+    # encola json.loads(body) y responde rápido
+    return {"ok": True}
+
+app.mount("/", StaticFiles(directory="www", html=True))  # la app`;
+const JS = `// server.mjs    npm i express
+import crypto from 'node:crypto';
+import express from 'express';
+
+const app = express(), listeners = new Set();
+let snapshot = { accounts: [] };           // lo rellena tu tarea de lectura
+
+export function publish(accounts) {        // llámala cuando haya cifras nuevas
+  snapshot = { accounts };
+  for (const res of listeners) res.write('data: ' + JSON.stringify(snapshot) + '\\n\\n');
+}
+
+app.get('/api/v1/snapshot', (req, res) => res.json(snapshot));
+
+app.get('/api/v1/stream', (req, res) => {  // tiempo real por SSE
+  res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' });
+  listeners.add(res);
+  req.on('close', () => listeners.delete(res));
+});
+
+app.get('/webhooks/meta', (req, res) => {  // alta del webhook
+  if (req.query['hub.verify_token'] !== process.env.META_VERIFY_TOKEN) return res.sendStatus(403);
+  res.type('text').send(req.query['hub.challenge']);
+});
+
+app.post('/webhooks/meta', express.raw({ type: '*/*' }), (req, res) => {
+  const mac = 'sha256=' + crypto.createHmac('sha256', process.env.META_APP_SECRET)
+    .update(req.body).digest('hex');
+  const got = Buffer.from(req.get('x-hub-signature-256') ?? ''), want = Buffer.from(mac);
+  if (got.length !== want.length || !crypto.timingSafeEqual(got, want)) return res.sendStatus(401);
+  // encola JSON.parse(req.body) y responde rápido
+  res.json({ ok: true });
+});
+
+app.use(express.static('www'));            // la app
+app.listen(8000);`;
+const CLIENT = `const api = 'https://tu-backend.example';
+const r = await fetch(api + '/api/v1/snapshot');
+CreatorPulse.load(await r.json());
+new EventSource(api + '/api/v1/stream')
+  .onmessage = e => CreatorPulse.load(JSON.parse(e.data));`;
+const MANIFEST = `{
+  "name": "CreatorPulse RPG",
+  "short_name": "CreatorPulse",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#09090B",
+  "theme_color": "#09090B",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}`;
+const SW = `const CACHE = 'creatorpulse-1';
+self.addEventListener('install', e => e.waitUntil(
+  caches.open(CACHE).then(c => c.addAll(['./', 'manifest.webmanifest', 'icon-192.png']))
+    .then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(
+  caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim())));
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET' || e.request.url.includes('/api/')) return;
+  e.respondWith(fetch(e.request).then(r => {
+    const copy = r.clone();
+    caches.open(CACHE).then(c => c.put(e.request, copy));
+    return r;
+  }).catch(() => caches.match(e.request)));
+});`;
+const APK = `npm init -y
+npm i @capacitor/core @capacitor/android
+npm i -D @capacitor/cli
+npx cap init CreatorPulse com.tudominio.creatorpulse --web-dir www
+npx cap add android
+npx cap sync android
+cd android && ./gradlew assembleDebug`;
+const TWA = `npx @bubblewrap/cli init --manifest https://tudominio.com/manifest.webmanifest
+npx @bubblewrap/cli build`;
+const SNIP = { py: PY, js: JS, client: CLIENT, manifest: MANIFEST, sw: SW, apk: APK, twa: TWA };
+const snip = (id, t) => `<div><div class="hd" style="margin-bottom:6px"><h3>${t}</h3><button class="link" data-act="copy" data-v="${id}">${ic('copy')}Copiar</button></div><pre tabindex="0">${esc(SNIP[id])}</pre></div>`;
+const API = {
+  ig: ['GET graph.instagram.com/{media-id}/insights', 'views, reach, saved, shares, ig_reels_avg_watch_time', 'instagram_business_basic, instagram_business_manage_insights', 'Webhooks de Meta, firmados con X-Hub-Signature-256', 'Las métricas pueden llegar con hasta 48 h de retraso.'],
+  yt: ['GET youtubeanalytics.googleapis.com/v2/reports?ids=channel==MINE', 'views, averageViewPercentage, shares, videosAddedToPlaylists, subscribersGained', 'yt-analytics.readonly, youtube.readonly', 'WebSub: avisa de vídeos nuevos y de cambios de título o descripción', 'No hay aviso push de vistas ni suscriptores: hay que consultarlos cada cierto tiempo.'],
+  tt: ['GET open.tiktokapis.com/v2/user/info/ y POST /v2/video/list/', 'follower_count, view_count, like_count, comment_count, share_count', 'user.info.stats, video.list', 'Consulta periódica', 'La Display API no da guardados ni retención. Esos pesos quedan a cero o se rellenan a mano.'],
+  fb: ['GET graph.facebook.com/{page-id}/insights', 'page_follows y las métricas de visualización vigentes', 'read_insights, pages_read_engagement', 'Webhooks de Meta, firmados con X-Hub-Signature-256', 'Meta ha retirado varias métricas de página en 2025 y 2026: confirma la lista antes de programar.'],
+};
+
+/* Fórmula visible */
+const calcXP = c => { const p = { share: c.share * W.share, save: c.save * W.save, ret: c.v * c.ret / 100 * W.ret, fol: c.fol * W.fol, com: c.com * W.com, like: c.like * W.like }; return { p, t: Object.values(p).reduce((a, b) => a + b) }; };
+
+const SHEETS = {
+  sim: () => [isReal() ? 'Datos reales' : 'Simulador', modeUI()],
+  net: k => {
+    const n = S.nets[k], s = stat(k), bo = n.bo.filter(b => b.label);
+    return [NETS[k].n, `<div class="${k}"><div class="row" style="justify-content:space-between"><span><b class="n" style="font-size:42px;line-height:1">${num(n.f)}</b><br><span class="dim sm">seguidores</span></span><span class="tag">${conn(k)}</span></div></div>
+    <dl class="kv">${[[`Vistas ${cov(k)} h`, `${cmp(s.v)}${s.pv ? ` <span class="xs dim">${s.dv >= 0 ? '▲' : '▼'} ${num(Math.abs(s.dv))} %</span>` : ''}`], ['Interacción', est(k, 'er') + pct(s.er)], ['Retención media', est(k, 'ret') + pct(s.ret, 0)], pace(k), ['Guardados por 1.000', est(k, 'save') + num(s.save, 1)], ['Compartidos por 1.000', est(k, 'share') + num(s.share, 1)], ['Impulso', n.on ? sgn((n.imp - 1) * 100) : '—'], ['XP aportada', num(n.xp)]].map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>
+    ${bo.length ? `<div><h3 style="margin-bottom:8px">Empujes activos</h3>${bo.map(b => { const l = clamp(1 - (S.clock - b.t) / HOUR / b.h, 0, 1); return `<div class="${k}" style="padding:6px 0"><div class="row sm" style="justify-content:space-between;margin-bottom:6px"><span>${esc(b.label)}</span><span class="n dim">${num(l * b.h, 1)} h</span></div><div class="bar"><i style="width:${(l * 100).toFixed(1)}%"></i></div></div>`; }).join('')}</div>` : ''}
+    <div class="row"><button class="btn" data-act="postin" data-v="${k}"${S.en.n && n.on ? '' : ' disabled'}>${ic('plus')}Publicar</button><button class="btn g" data-act="edit" data-v="${k}">${ic('edit')}Editar cifras</button></div>
+    <button class="btn g w" data-act="onoff" data-v="${k}">${n.on ? 'Pausar esta red' : 'Reactivar esta red'}</button>`];
+  },
+  post: () => {
+    const p = UI.post, left = S.en.n - p.nets.length, wait = 4 - (S.clock - S.en.t) / HOUR;
+    return [isReal() ? 'Registrar publicación' : 'Publicar', `<p class="dim sm">${isReal() ? 'Anota lo que acabas de publicar. Cuenta para misiones y logros. ' : ''}Cada red gasta una carga. Tienes ${pl(S.en.n, 'carga', 'cargas')}${S.en.n < 3 ? ` y la siguiente llega en ${num(Math.max(.1, wait), 1)} h` : ''}.</p>
+    <div class="g4">${K.map(k => { const on = p.nets.includes(k); return `<button class="pk ${k}" data-act="pnet" data-v="${k}" aria-pressed="${on}"${!on && (left < 1 || !S.nets[k].on && !isReal()) ? ' disabled' : ''}>${ic(k)}${NETS[k].n.replace('Instagram', 'Insta')}</button>`; }).join('')}</div>
+    <div style="display:grid;gap:8px">${Object.entries(FMT).map(([q, f]) => `<button class="opt" data-act="pfmt" data-v="${q}" aria-pressed="${p.fmt === q}"><span class="row" style="justify-content:space-between"><span>${f.n}</span><span class="tag">${ic(f.ic)}${f.up}</span></span><small>${f.d}</small></button>`).join('')}</div>
+    ${!isReal() && isPrime() ? '<p class="sm dim">Estás en hora punta: un 20 % más de empuje.</p>' : ''}
+    <button class="btn w" data-act="dopost"${p.nets.length ? '' : ' disabled'}>${p.nets.length ? `${isReal() ? 'Registrar' : 'Publicar'} en ${pl(p.nets.length, 'red', 'redes')}` : S.en.n ? 'Elige al menos una red' : 'Sin energía por ahora'}</button>`];
+  },
+  enc: () => { if (!S.enc) return ['Evento', '<p class="dim">Este evento ya ha pasado.</p>']; const e = ENC[S.enc.i]; return [e.t, `<p class="dim row">${e.k ? ic(e.k) : ''}<span>${e.d}</span></p><div style="display:grid;gap:10px">${e.o.map((o, i) => `<button class="opt" data-act="choose" data-v="${i}">${o.l}<small>${o.h}</small></button>`).join('')}</div>`]; },
+  ach: id => {
+    const a = ACH.find(q => q.id === id), g = S.ach[id], sec = a.r === 'sec' && !g, v = Math.min(a.g, a.v(S));
+    return [sec ? 'Logro secreto' : a.n, `<div style="display:grid;justify-items:center;text-align:center;gap:12px;padding:6px 0">${achGem(a, 148)}<span class="tag">${RAR[a.r].n}, +${num(RAR[a.r].xp)} XP</span><p>${sec ? `Pista: ${a.hint}` : a.d}</p>${g ? `<p class="sm dim">Conseguido el día ${dayN(g)} a las ${hm(g)}</p>` : sec ? '' : `<div style="width:100%"><div class="bar"><i style="width:${(v / a.g * 100).toFixed(1)}%"></i></div><p class="n dim" style="margin-top:8px">${num(Math.floor(v))} de ${num(a.g)}</p></div>`}</div>`];
+  },
+  formula: () => {
+    const c = UI.calc, { p, t } = calcXP(c), f = hot4(S), mx = Math.max(...Object.values(p), 1), R = [['v', 'Vistas', 0, 50000, 500], ['ret', 'Retención %', 5, 95, 1], ['share', 'Compartidos', 0, 1000, 5], ['save', 'Guardados', 0, 1000, 5], ['com', 'Comentarios', 0, 500, 1], ['like', 'Likes', 0, 5000, 10]];
+    const sz = size(f), tot = t * sz * synX() * streakX() * SCN[S.sim.scn].xp;
+    return ['Cómo se calcula el XP', `<div class="fx">XP = puntos × tamaño × sinergia × racha</div>
+    <div>${Object.entries(W).map(([q, w]) => `<div class="wr" style="border-bottom:1px solid var(--line);padding:8px 0;grid-template-columns:1fr auto"><span>${WN[q]}</span><span class="n">${num(w, w % 1 ? 1 : 0)} ${w === 1 ? 'punto' : 'puntos'}</span></div>`).join('')}</div>
+    <p class="sm dim">Un compartido vale lo que 20 likes. Tamaño es 10 ÷ √seguidores, con tope en 1: una cuenta pequeña con buena respuesta avanza tan rápido como una grande. Misiones, jefes y logros dan XP fija, sin multiplicadores.</p>
+    <div class="card"><h3>Prueba con un vídeo</h3><div style="margin-top:10px">${R.map(([q, l, a, b, st]) => `<div class="wr"><label for="c-${q}" style="margin:0">${l}</label><input type="range" id="c-${q}" data-in="calc" data-v="${q}" min="${a}" max="${b}" step="${st}" value="${c[q]}"><span class="n">${num(c[q])}</span></div>`).join('')}</div></div>
+    <div class="card">${Object.entries(p).sort((a, b) => b[1] - a[1]).map(([q, v]) => `<div class="wr" data-k="${q}"><span class="dim">${WN[q].replace(' nuevos', '').replace('Vistas retenidas', 'Retención')}</span><div class="bar" style="height:12px;border-radius:4px"><i style="width:${(v / mx * 100).toFixed(1)}%"></i></div><span class="n">${num(v)}</span></div>`).join('')}
+    <div class="row" style="justify-content:space-between;border-top:1px solid var(--line);margin-top:10px;padding-top:12px"><span class="sm dim">${num(t)} puntos × ${num(sz, 2)} × ${num(synX(), 1)} × ${num(streakX(), 2)}${SCN[S.sim.scn].xp > 1 ? ' × 1,3' : ''}</span><b class="n" style="font-size:24px;white-space:nowrap">${num(tot)} XP</b></div><p class="xs dim">Con ${num(f)} seguidores, tu sinergia y tu racha de ahora.</p></div>`];
+  },
+  edit: k => {
+    const n = S.nets[k], s = stat(k), fl = (id, l, v, h, ph) => `<div><label for="e-${id}">${l}</label><input id="e-${id}" inputmode="decimal" autocomplete="off" value="${v}"${ph ? ` placeholder="${ph}"` : ''}>${h ? `<p class="xs dim" style="margin-top:5px">${h}</p>` : ''}</div>`;
+    return [`Editar ${NETS[k].n}`, `<div class="f2">${fl('followers', 'Seguidores', seen(k) ? num(n.f) : '')}${fl('views_24h', 'Vistas en 24 h', seen(k) ? num(s.v) : '')}${isReal() ? fl('engagement_rate', 'Interacción %', n.mk.er ? num((n.like + n.com + n.save + n.share) * 100, 1) : '', '', 'Opcional') + fl('retention', 'Retención media %', n.mk.ret ? num(n.rt * 100, 0) : '', '', 'Opcional') : fl('engagement_rate', 'Interacción %', s.er ? num(s.er, 1) : '0') + fl('retention', 'Retención media %', num(n.rt * 100, 0))}</div>
+    <p class="sm dim">Interacción es la suma de likes, comentarios, guardados y compartidos entre las vistas. ${isReal() ? (seen(k) ? 'Ganas XP por lo que hayas crecido desde la última lectura.' : 'La primera lectura marca tu punto de partida. Si dejas vacías interacción y retención, se estiman.') : 'Los números nuevos pasan a ser tu ritmo habitual.'}</p><div id="e-err"></div>
+    <button class="btn w" data-act="saveedit" data-v="${k}">Guardar cifras</button>${UI.undo ? `<button class="btn g w" data-act="undo">${ic('undo')}Deshacer el último cambio</button>` : ''}`];
+  },
+  import: () => {
+    const r = UI.imp;
+    return ['Importar cifras', `<div class="row"><button class="btn g s" data-act="sample" data-v="json">Ejemplo JSON</button><button class="btn g s" data-act="sample" data-v="csv">Ejemplo CSV</button></div>
+    <div><label for="imp">Pega aquí tu JSON o CSV</label><textarea id="imp" data-in="draft" spellcheck="false" autocapitalize="off"></textarea></div>
+    <div><label for="impf">O elige un archivo</label><input type="file" id="impf" data-in="file" accept=".json,.csv,.txt,application/json,text/csv" style="padding:10px"></div>
+    ${r ? (r.err.length ? `<div class="err" role="alert">${r.err.map(e => `<p>${esc(e)}</p>`).join('')}</div>` : '') + (r.rows.length ? `<div class="card" style="padding:8px 14px"><table><thead><tr><th>Red</th><th>Seguidores</th><th>Vistas 24 h</th><th>Interac.</th><th>Reten.</th></tr></thead><tbody>${r.rows.map(q => `<tr class="${q.k}"><td>${ic(q.k)}</td>${[['followers', cmp], ['views_24h', cmp], ['engagement_rate', x => pct(x)], ['retention', x => pct(x, 0)]].map(([f, w]) => `<td>${q.m[f] == null ? '=' : w(q.m[f])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '') : ''}
+    <button class="btn w" data-act="${r && r.rows.length && !r.err.length ? 'apply' : 'parse'}">${r && r.rows.length && !r.err.length ? `Aplicar a ${pl(r.rows.length, 'red', 'redes')}` : 'Revisar datos'}</button>
+    ${UI.undo ? `<button class="btn g w" data-act="undo">${ic('undo')}Deshacer el último cambio</button>` : ''}
+    <p class="sm dim">Columnas: network, followers, views_24h, engagement_rate y retention. Lo que falte se queda como está. También acepta total_views, likes_24h, comments_24h, saves_24h y shares_24h, que afinan el XP en datos reales.</p>`];
+  },
+  export: () => ['Exportar', `<p class="dim sm">Cifras: el mismo formato que admite Importar. Partida: una copia completa con nivel, logros y racha.</p><div class="g2"><button class="btn" data-act="copy" data-v="data">${ic('copy')}Copiar cifras</button><button class="btn g" data-act="copy" data-v="save">${ic('copy')}Copiar partida</button></div>${UI.dl ? `<button class="btn g w" data-act="download">${ic('down')}Descargar partida</button>` : ''}
+    <div><label for="rest">Restaurar una partida copiada</label><textarea id="rest" spellcheck="false" style="min-height:96px"></textarea></div><div id="r-err"></div><button class="btn g w" data-act="restore">Restaurar</button>`],
+  api: () => ['Conectar APIs reales', `<p class="dim sm">El navegador no puede guardar secretos de OAuth, así que hace falta un backend pequeño entre las redes y la app. La app ya sabe leerlo: en Datos reales, la versión instalada pide la dirección de tu backend y se queda conectada.</p>
+    <ol class="steps">${[['OAuth por red', 'El usuario autoriza y tu backend guarda los tokens cifrados. Rutas <code>/auth/{red}/start</code> y <code>/auth/{red}/callback</code>.'], ['Lectura y avisos', 'Webhooks donde existan y una tarea cada 15 minutos para el resto.'], ['Un solo formato', 'Todo se traduce a <code>followers</code>, <code>views_24h</code>, <code>engagement_rate</code> y <code>retention</code>.'], ['Entrega', '<code>/api/v1/snapshot</code> al abrir y <code>/api/v1/stream</code> en directo.']].map(([a, b], i) => `<li><span>${i + 1}</span><div>${a}<p class="sm">${b}</p></div></li>`).join('')}</ol>
+    <div>${K.map(k => `<div class="api ${k}"><h3>${ic(k)}${NETS[k].n}</h3><dl>${['Lectura', 'Campos', 'Permisos', 'Avisos'].map((t, i) => `<dt>${t}</dt><dd>${i === 3 ? `<span class="sm">${API[k][i]}</span>` : `<code>${API[k][i]}</code>`}</dd>`).join('')}</dl><p class="sm dim" style="margin-top:9px">${API[k][4]}</p></div>`).join('')}</div>
+    <div class="seg">${[['py', 'FastAPI'], ['js', 'Node.js']].map(([v, t]) => `<button data-act="code" data-v="${v}" aria-pressed="${UI.code === v}">${t}</button>`).join('')}</div>
+    ${snip(UI.code, 'Backend mínimo')}${snip('client', 'Alternativa: enviar los datos a mano')}
+    <p class="sm dim">Las claves van en variables de entorno del servidor (<code>META_APP_SECRET</code>, <code>META_VERIFY_TOKEN</code>), nunca en este archivo. Las APIs cambian: revisa los nombres en la documentación de cada red antes de publicar.</p>`],
+  apk: () => ['Instalar como PWA o APK', `<p class="dim sm">Todo vive en un solo <code>index.html</code> sin librerías. Para instalarlo solo faltan dos archivos y un sitio con HTTPS.</p>
+    <ol class="steps">${[['Guarda el proyecto', 'Pon <code>index.html</code>, el manifiesto, el service worker y los iconos en la misma carpeta.'], ['Súbelo con HTTPS', 'GitHub Pages, Netlify o Cloudflare Pages valen. Al abrirlo, la app registra <code>sw.js</code> sola.'], ['Instálalo', 'En Chrome para Android, menú y luego Instalar aplicación. En iPhone, Compartir y luego Añadir a pantalla de inicio.']].map(([a, b], i) => `<li><span>${i + 1}</span><div>${a}<p class="sm">${b}</p></div></li>`).join('')}</ol>
+    ${snip('manifest', 'manifest.webmanifest')}${snip('sw', 'sw.js')}${snip('apk', 'APK con Capacitor')}<p class="sm dim">Copia antes los archivos en <code>www</code>. El APK sale en <code>android/app/build/outputs/apk/debug</code> y funciona sin alojar nada. Necesitas Android Studio con su SDK.</p>
+    ${snip('twa', 'APK desde la PWA ya publicada')}<p class="sm dim">Bubblewrap crea una app que abre tu web a pantalla completa. Para ocultar la barra del navegador, publica el <code>assetlinks.json</code> que genera en <code>/.well-known/</code>.</p>`],
+  feed: () => ['Actividad', `<ul class="feed">${S.feed.map(feedLi).join('')}</ul>`],
+  name: () => ['Tu nombre', `<div><label for="nm">Aparece junto a tu clase</label><input id="nm" maxlength="24" autocomplete="off" value="${esc(S.set.name)}"></div><button class="btn w" data-act="savename">Guardar</button>`],
+  reset: () => ['Resetear partida', `<p class="dim">Vas a perder el nivel ${S.lvl}, ${num(S.xp)} XP, la racha de ${pl(S.streak.n, 'día', 'días')} y ${pl(Object.keys(S.ach).length, 'logro', 'logros')}. No se puede deshacer.</p><button class="btn w" data-act="restart">Empezar en el nivel 1</button>${isReal() ? '<p class="sm dim">Conserva las últimas cifras de tus redes. La simulación no se toca.</p>' : '<button class="btn g w" data-act="redemo">Volver a la partida de ejemplo</button><p class="sm dim">Empezar en el nivel 1 conserva las cifras de tus redes. La partida de ejemplo lo reemplaza todo.</p>'}`],
+  away: r => ['Mientras no estabas', `<p class="dim">Han pasado ${r.h < 1 ? pl(Math.round(r.h * 60), 'minuto', 'minutos') : num(r.h, 1) + ' h'} y tus redes han seguido en marcha.</p><dl class="kv">${[['Vistas', '+' + cmp(r.v)], ['Seguidores', '+' + num(r.fo)], ['XP', '+' + num(r.xp)], [r.l ? 'Niveles' : 'Logros', '+' + (r.l || r.ach)]].map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>${r.st < 0 ? '<p class="sm">La racha se ha roto. Reclama una misión y empieza otra.</p>' : ''}<button class="btn w" data-act="close">Seguir</button>`],
+};
+
+/* Importación: JSON o CSV, con errores por línea */
+const ALIAS = { instagram: 'ig', ig: 'ig', youtube: 'yt', yt: 'yt', tiktok: 'tt', tt: 'tt', facebook: 'fb', fb: 'fb' };
+const LIM = { followers: [0, 2e9, 'Seguidores'], views_24h: [0, 1e10, 'Vistas en 24 h'], engagement_rate: [0, 100, 'Interacción'], retention: [1, 100, 'Retención'], total_views: [0, 1e14, 'Vistas totales'], likes_24h: [0, 1e10, 'Likes'], comments_24h: [0, 1e10, 'Comentarios'], saves_24h: [0, 1e10, 'Guardados'], shares_24h: [0, 1e10, 'Compartidos'] };
+const BASIC = ['followers', 'views_24h', 'engagement_rate', 'retention'];
+function parseNum(x, f) {
+  if (typeof x === 'number') return x;
+  let s = String(x).trim().replace(/%$/, '').trim();
+  if (f !== 'engagement_rate' && f !== 'retention') { if (/^\d{1,3}([.,\s]\d{3})+$/.test(s)) s = s.replace(/[.,\s]/g, ''); }
+  else s = s.replace(',', '.');
+  return /^\d+(\.\d+)?$/.test(s) ? +s : NaN;
+}
+function check(raw, where) {
+  const m = {}, err = [];
+  for (const f in LIM) { if (raw[f] == null || raw[f] === '') continue; const v = parseNum(raw[f], f), [a, b, t] = LIM[f]; if (!(v >= a && v <= b)) err.push(`${where}: ${t} no es válido (${String(raw[f]).slice(0, 20)}).`); else m[f] = v; }
+  return { m, err };
+}
+function parseImport(src) {
+  const rows = [], err = []; let list;
+  if (typeof src !== 'string') list = src && (src.accounts || src);
+  else {
+    const s = src.trim(); if (!s) return { rows, err: ['Pega datos o elige un archivo.'] };
+    if (/^[[{]/.test(s)) { try { const o = JSON.parse(s); list = o.accounts || o; } catch { return { rows, err: ['El JSON está incompleto o tiene una coma de más.'] }; } }
+    else {
+      const L = s.split(/\r?\n/).filter(l => l.trim()), sep = [';', '\t', ','].find(c => L[0].includes(c)) || ',', cut = l => l.split(sep).map(c => c.trim().replace(/^"|"$/g, '')), hd = cut(L[0]).map(c => c.toLowerCase());
+      if (!hd.includes('network')) return { rows, err: ['A la primera línea le falta la columna network.'] };
+      list = L.slice(1).map(l => { const c = cut(l); return Object.fromEntries(hd.map((h, i) => [h, c[i]])); });
+    }
+  }
+  if (!Array.isArray(list) || !list.length) return { rows, err: ['No he encontrado ninguna red en los datos.'] };
+  list.forEach((r, i) => {
+    const k = ALIAS[String(r && r.network || '').toLowerCase()], where = k ? NETS[k].n : `Fila ${i + 1}`;
+    if (!k) return err.push(`${where}: la red «${String(r && r.network || '').slice(0, 20)}» no existe. Usa instagram, youtube, tiktok o facebook.`);
+    const c = check(r, where); err.push(...c.err); if (!c.err.length) { if (Object.keys(c.m).length) rows.push({ k, m: c.m }); else err.push(`${where}: no trae ninguna cifra.`); }
+  });
+  return { rows, err };
+}
+const COLS = ['network', ...BASIC];
+const exportData = () => JSON.stringify({ accounts: K.filter(seen).map(k => { const s = stat(k), n = S.nets[k], a = { network: NETS[k].n.toLowerCase(), followers: n.f }; if (cov(k) === 24) a.views_24h = Math.round(s.v); if (!est(k, 'er')) a.engagement_rate = +s.er.toFixed(1); if (!est(k, 'ret')) a.retention = Math.round(s.ret); return a; }) }, null, 2);
+const toCSV = (o = exportData()) => COLS.join(',') + '\n' + JSON.parse(o).accounts.map(a => COLS.map(c => a[c] ?? '').join(',')).join('\n');
+const sampleData = () => K.some(seen) ? exportData() : JSON.stringify({ accounts: K.map(k => ({ network: NETS[k].n.toLowerCase(), followers: 1000, views_24h: 2500, engagement_rate: 6, retention: 40 })) }, null, 2);
+
+/* ═════════ 7 · RENDER ═════════ */
+function render() {
+  $('#app').classList.toggle('calm', S.set.calm);
+  morph($('#top'), vTop()); morph($('#tabs'), vTabs());
+  if (UI.tab === 'pulse') { morph($('#p-core'), core()); morph($('#p-next'), vNext()); morph($('#p-nets'), vNets()); morph($('#p-chart'), chart()); morph($('#p-feed'), vFeed()); }
+  else morph($('#v-' + UI.tab), { rpg: vRpg, sinergia: vSyn, datos: vDatos }[UI.tab]());
+  if (UI.sheet && !['edit', 'name'].includes(UI.sheet[0])) drawSheet();
+  if (matchMedia('(min-width:1080px)').matches) morph($('#dockbody'), modeUI());
+}
+function drawSheet() { const [t, b] = SHEETS[UI.sheet[0]](UI.sheet[1]); if ($('#stitle').textContent !== t) $('#stitle').textContent = t; morph($('#sbody'), b); }
+function go(tab, push = true) {
+  if (!['pulse', 'rpg', 'sinergia', 'datos'].includes(tab)) tab = 'pulse';
+  const same = UI.tab === tab; UI.tab = tab;
+  for (const v of document.querySelectorAll('.view')) v.hidden = v.id !== 'v-' + tab;
+  if (same) $('#v-' + tab).scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' });
+  if (push) try { history.replaceState(null, '', '#' + tab); } catch {}
+  render();
+}
+const calm = () => S.set.calm || matchMedia('(prefers-reduced-motion:reduce)').matches;
+function buzz(p) { if (S.set.hap && navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) try { navigator.vibrate(p); } catch {} }
+const say = t => { $('#live').textContent = t; };
+
+/* Hojas: abrir, cerrar y arrastrar */
+let back = null;
+function open(name, arg) {
+  if (!UI.sheet) back = document.activeElement;
+  UI.sheet = [name, arg]; $('#sbody')._h = null; $('#sbody').replaceChildren(); drawSheet(); $('#sbody').scrollTop = 0;
+  if (name === 'import') $('#imp').value = S.draft;
+  $('#sheet').classList.add('on'); $('#veil').classList.add('on'); $('#inert').inert = true; $('#sheet').style.transform = '';
+  $('#stitle').focus({ preventScroll: true }); buzz(8);
+}
+function close() {
+  if (!UI.sheet) return; UI.sheet = null; UI.imp = null;
+  $('#sheet').classList.remove('on', 'drag'); $('#sheet').style.transform = ''; $('#veil').classList.remove('on'); $('#inert').inert = false;
+  if (back && back.isConnected) back.focus({ preventScroll: true });
+}
+{
+  const g = $('#grab'), sh = $('#sheet'); let y0 = null, dy = 0, t0 = 0;
+  g.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; y0 = e.clientY; dy = 0; t0 = e.timeStamp; g.setPointerCapture(e.pointerId); sh.classList.add('drag'); });
+  g.addEventListener('pointermove', e => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); sh.style.transform = `translateY(${dy}px)`; });
+  const end = e => { if (y0 == null) return; y0 = null; sh.classList.remove('drag'); sh.style.transform = ''; if (dy > 110 || dy > 30 && dy / (e.timeStamp - t0) > .5) close(); };
+  g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+}
+
+/* Aviso que se despliega desde la isla */
+const Q = []; let tCur = null, tTimer = 0;
+function toast(o) { if (Q.length > 2) Q.shift(); Q.push(o); if (!tCur) nextToast(); }
+function nextToast() {
+  const el = $('#toast'); clearTimeout(tTimer); tCur = Q.shift() || null;
+  if (!tCur) { el.classList.remove('on'); return; }
+  const o = tCur, a = o.a;
+  el.innerHTML = `${a ? achGem(a, 54) : `<span class="mi" style="display:block;padding:0;border:0"><span class="ic">${ic(o.ic)}</span></span>`}<span><p>${esc(o.t)}</p><small>${esc(o.s || '')}</small></span><span class="n">${o.x ? '+' + num(o.x) : ''}</span>`;
+  el.classList.add('on'); say(`${o.t}. ${o.s || ''}`); buzz(a ? [14, 40, 24] : 10);
+  if (!calm()) el.animate([{ clipPath: 'inset(4px 34% calc(100% - 42px) 34% round 21px)', opacity: .6 }, { clipPath: 'inset(0 0 0 0 round 26px)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,1.1,.3,1)' });
+  tTimer = setTimeout(hideToast, Q.length ? 1500 : 2800);
+}
+function hideToast() {
+  const el = $('#toast'); clearTimeout(tTimer);
+  if (calm()) return nextToast();
+  el.animate([{ clipPath: 'inset(0 0 0 0 round 26px)', opacity: 1 }, { clipPath: 'inset(4px 34% calc(100% - 42px) 34% round 21px)', opacity: 0 }], { duration: 220, easing: 'ease-in' }).onfinish = nextToast;
+}
+{ let y = null; const el = $('#toast'); el.addEventListener('pointerdown', e => y = e.clientY); el.addEventListener('pointerup', e => { if (y != null && y - e.clientY > 14) { el._sw = true; hideToast(); } y = null; }); }
+
+function showLevel(l, up) {
+  if (UI.sheet || $('#lvl').classList.contains('on')) return toast({ t: `Nivel ${l}`, s: up ? `Nuevo rango: ${rank(l)[1]}` : 'Energía recargada', ic: 'gem', go: 'rpg' });
+  $('#lvl').innerHTML = `${K.map((k, i) => `<span class="rg ${k}" style="animation-delay:${i * .13}s"></span>`).join('')}<div class="gm">${sigil(190, l, 'spec')}</div><b>Nivel ${l}</b><p><strong>${up ? `Nuevo rango: ${rank(l)[1]}` : rank(l)[1]}</strong>Energía recargada: tienes tres cargas para publicar.</p><button class="btn" data-act="lvlok">Seguir</button>`;
+  $('#lvl').classList.add('on'); $('#inert').inert = true; back = document.activeElement; $('#lvl .btn').focus({ preventScroll: true }); say(`Nivel ${l}`); buzz([30, 50, 30, 50, 80]);
+}
+
+/* Partículas de XP: salen de su arco y entran en el núcleo */
+const DIR = { ig: [-.707, -.707], yt: [.707, -.707], tt: [-.707, .707], fb: [.707, .707] };
+function spark2(k, q = 1) {
+  if (calm() || UI.tab !== 'pulse' || document.hidden) return;
+  const fx = $('#p-fx'); if (fx.childElementCount > 26) return;
+  const R = fx.clientWidth * .31;
+  for (let i = 0; i < q; i++) {
+    const p = document.createElement('i'), a = (Math.random() - .5) * 1.1, [x, y] = DIR[k], c = Math.cos(a), s = Math.sin(a), X = (x * c - y * s) * R, Y = (x * s + y * c) * R; p.className = k; fx.append(p);
+    p.animate([{ transform: `translate(${X}px,${Y}px) scale(.4)`, opacity: 0 }, { transform: `translate(${X * .94}px,${Y * .94}px) scale(1)`, opacity: 1, offset: .2 }, { transform: `translate(${X * .5}px,${Y * .5}px) scale(.3)`, opacity: 0 }], { duration: 950 + Math.random() * 300, delay: i * 90, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'backwards' }).onfinish = () => p.remove();
+  }
+}
+function ripple() { if (calm()) return; const e = document.createElement('em'); $('#p-fx').append(e); e.animate([{ transform: 'scale(.8)', opacity: .8 }, { transform: 'scale(1.75)', opacity: 0 }], { duration: 620, easing: 'ease-out' }).onfinish = () => e.remove(); }
+
+/* ═════════ 8 · ACCIONES ═════════ */
+const ACT = {
+  tab: v => { if (UI.sheet) close(); go(v); buzz(6); },
+  open: v => { if (v === 'post') UI.post.nets = UI.post.nets.filter(k => S.nets[k].on || isReal()).slice(0, S.en.n); open(v); },
+  close, net: k => open(seen(k) ? 'net' : 'edit', k), edit: k => open('edit', k), ach: id => open('ach', id),
+  postin: k => { UI.post.nets = S.en.n ? [k] : []; open('post'); },
+  pnet: k => { const n = UI.post.nets, i = n.indexOf(k); i < 0 ? n.push(k) : n.splice(i, 1); buzz(6); },
+  pfmt: v => { UI.post.fmt = v; buzz(6); },
+  dopost: () => { const n = [...UI.post.nets]; publish(n, UI.post.fmt); UI.post.nets = []; close(); if (UI.tab !== 'pulse') go('pulse'); $('#v-pulse').scrollTo({ top: 0 }); ripple(); n.forEach(k => spark2(k, 5)); buzz([12, 30, 12]); toast({ t: n.length > 1 ? `Publicado en ${n.length} redes` : `Publicado en ${NETS[n[0]].n}`, s: isReal() ? 'Anotado para tus misiones' : 'El empuje llega en los próximos minutos de partida', ic: n.length > 1 ? 'link' : n[0] }); },
+  claim: i => { const x = S.mis[i].xp; claim(+i); ripple(); buzz([10, 30, 20]); say(`Misión reclamada, ${x} XP`); },
+  swap: () => { const c = S.mis.map((m, i) => [m, i]).filter(([m]) => !m.ok).sort((a, b) => mval(a[0]) / a[0].goal - mval(b[0]) / b[0].goal)[0]; if (!c || !S.swap) return; const [m, i] = c, g = MIS[m.id].g, id = pick(Object.keys(MIS).filter(q => MIS[q].g === g && q !== m.id)); S.mis[i] = { id, goal: MIS[id].goal(), ok: false, got: false, xp: missionXP(g) }; S.swap = 0; missions(); buzz(8); },
+  core: () => { S.cnt.tap++; ripple(); buzz(6); achievements(); },
+  play: () => { S.sim.on = !S.sim.on; buzz(8); loop(); }, speed: v => { S.sim.sp = +v; loop(); buzz(6); },
+  scn: v => { if (S.sim.scn === v) return; S.sim.scn = v; log('sync', null, `Escenario: ${SCN[v].n}`); if (v === 'viral') spike(); buzz(10); },
+  event: () => { let i; do i = Math.floor(Math.random() * ENC.length); while (S.enc && S.enc.i === i); S.enc = { i, at: S.clock }; open('enc'); },
+  choose: i => { if (!S.enc) return close(); const e = ENC[S.enc.i], o = e.o[i]; for (const [k, x, h, sig] of o.fx) if (S.nets[k].on) { boost(k, x, h, sig, o.l); spark2(k, 4); } S.enc = null; S.cnt.enc++; log('enc', e.k, o.l); close(); ripple(); toast({ t: o.l, s: o.h, ic: e.k || 'link' }); achievements(); buzz([10, 30, 10]); },
+  skip: () => { const d = dayN(); quiet = true; while (dayN() === d) tick(); while (new Date(S.clock).getHours() < 9) tick(); quiet = false; toast({ t: `Día ${dayN()}`, s: 'Hay misiones nuevas', ic: 'clock', go: 'rpg' }); buzz(12); },
+  met: v => { UI.met = v; UI.at = null; }, rng: v => { UI.rng = v; UI.at = null; }, table: () => { UI.table = !UI.table; UI.at = null; },
+  tog: k => { UI.off[k] = !UI.off[k]; if (K.every(q => UI.off[q])) UI.off = {}; }, filt: v => { UI.filt = v; }, cmp: v => { UI.cmp = v; }, code: v => { UI.code = v; },
+  onoff: k => { S.nets[k].on = !S.nets[k].on; buzz(8); },
+  mode: v => { setMode(v); buzz(12); if (UI.sheet) $('#sbody').scrollTop = 0; },
+  vidiq: () => { if (S.vid) { S.vid = false; unlink(); } else { S.vid = true; linkYT(true); } },
+  ytpick: v => { if (S.ytId === v) return; S.ytId = v; blankNet('yt'); S.ytAt = 0; linkYT(true); },
+  api: (v, el) => { S.api = el.closest('div').querySelector('input').value.trim(); if (S.api && !/^https?:\/\//.test(S.api)) S.api = 'https://' + S.api; linkAPI(); },
+  apioff: () => { S.api = null; unlink(); },
+  hap: () => { S.set.hap = !S.set.hap; buzz(20); }, calm: () => { S.set.calm = !S.set.calm; },
+  savename: () => { S.set.name = $('#nm').value.trim() || 'Creador'; close(); },
+  saveedit: k => { const raw = {}; for (const f of BASIC) raw[f] = $('#e-' + f).value; const { m, err } = check(raw, NETS[k].n); if (isReal() && !err.length) { if (m.followers == null || m.views_24h == null) err.push('Pon al menos seguidores y vistas.'); } else if (Object.keys(m).length < 4 && !err.length) err.push('Rellena los cuatro campos.'); if (err.length) { $('#e-err').innerHTML = `<div class="err" role="alert">${err.map(e => `<p>${esc(e)}</p>`).join('')}</div>`; return; } const x = commit([{ k, m }], 'manual'); close(); toast({ t: x >= 1 ? 'Has crecido' : 'Cifras guardadas', s: NETS[k].n, ic: k, x }); },
+  sample: v => { $('#imp').value = S.draft = v === 'json' ? sampleData() : toCSV(sampleData()); UI.imp = null; },
+  parse: () => { UI.imp = parseImport($('#imp').value); }, apply: () => { commit(UI.imp.rows, 'import'); const n = UI.imp.rows.length; S.draft = ''; close(); go('pulse'); toast({ t: 'Datos importados', s: `Actualizadas ${pl(n, 'red', 'redes')}`, ic: 'check' }); },
+  undo: () => { S = JSON.parse(UI.undo); UI.undo = null; loop(); close(); toast({ t: 'Cambio deshecho', s: 'Han vuelto las cifras anteriores', ic: 'undo' }); },
+  copy: async (v, el) => { const t = v === 'data' ? exportData() : v === 'save' ? JSON.stringify(S) : SNIP[v]; let ok = true; try { await navigator.clipboard.writeText(t); } catch { ok = false; const a = document.createElement('textarea'); a.value = t; $('#sbody').append(a); a.select(); try { ok = document.execCommand('copy'); } catch {} a.remove(); } toast({ t: ok ? 'Copiado' : 'No se ha podido copiar', s: ok ? 'Ya está en el portapapeles' : 'Selecciona el texto y cópialo a mano', ic: ok ? 'check' : 'x' }); },
+  download: async () => { try { await UI.dl({ filename: 'creatorpulse-partida.json', data: JSON.stringify(S) }); } catch { toast({ t: 'Descarga cancelada', s: 'Puedes copiar la partida en su lugar', ic: 'x' }); } },
+  restore: () => { let o = null; try { o = JSON.parse($('#rest').value); } catch {} if (!valid(o)) { $('#r-err').innerHTML = '<div class="err" role="alert"><p>Ese texto no es una partida de CreatorPulse.</p></div>'; return; } S = o; S.last = Date.now(); close(); unlink(); link(); loop(); go('pulse'); toast({ t: 'Partida restaurada', s: `Nivel ${S.lvl}`, ic: 'gem' }); },
+  restart: () => { restart(); close(); go('rpg'); loop(); toast({ t: 'Partida nueva', s: 'Nivel 1, tres misiones te esperan', ic: 'gem' }); }, redemo: () => { unlink(); demo(); UI.undo = null; close(); go('pulse'); loop(); },
+  toast: (v, el) => { if (el._sw) { el._sw = false; return; } const o = tCur; hideToast(); if (!o || !o.go) return; if (o.go === 'ach') open('ach', o.a.id); else if (o.go === 'enc') { if (S.enc) open('enc'); } else { if (UI.sheet) close(); go(o.go); } },
+  lvlok: () => { $('#lvl').classList.remove('on'); $('#inert').inert = !!UI.sheet; if (back && back.isConnected) back.focus({ preventScroll: true }); },
+};
+function commit(rows, src) {
+  if (src !== 'api' && src !== 'vidiq') { UI.undo = JSON.stringify(S); S.cnt.edit++; }
+  let x = 0;
+  if (isReal()) x = readings(rows, src); else { for (const { k, m } of rows) applyMetrics(k, m, src); S.demo = false; log('sync', null, `Cifras actualizadas en ${pl(rows.length, 'red', 'redes')}`); }
+  achievements(); save(); return x;
+}
+function setMode(m) {
+  if (S.mode === m) return; save(); unlink(); UI.undo = null; UI.at = null; UI.rng = m === 'real' ? '7d' : '24h';
+  const o = load(m); if (o) { S = o; catchUp(); } else if (m === 'real') { const c = S.set; newReal(); S.set = c; } else demo();
+  save(); loop(); link();
+}
+
+/* Fuentes automáticas del modo real */
+let offYT = null, es = null;
+const MSG = { needs_reauth: 'vidIQ pide que inicies sesión otra vez. Hazlo en Ajustes, Conectores de Claude.', server_not_connected: 'vidIQ no está conectado a tu Claude. Añádelo en Ajustes, Conectores.', not_in_manifest: 'Esta página no tiene permiso para usar vidIQ.', consent_required: 'Falta tu permiso para usar vidIQ. Vuelve a pulsar Conectar.', approval_required: 'Falta tu aprobación. Vuelve a pulsar Conectar.', selection_required: 'Tienes varios vidIQ conectados: elige uno cuando Claude te pregunte.' };
+const denied = c => ['needs_reauth', 'server_not_connected', 'server_not_found', 'not_in_manifest', 'consent_required', 'approval_required', 'selection_required', 'blocked_by_policy', 'held_export', 'not_granted', 'capability_disabled'].includes(c);
+function gotYT(res) {
+  if (!isReal() || !S.vid) return;
+  const L = res && res.payload && Array.isArray(res.payload.channels) ? res.payload.channels : null;
+  if (!L) { UI.vst = 'vidIQ ha respondido algo que no entiendo. Prueba más tarde.'; return render(); }
+  UI.chs = L.map(c => ({ id: String(c.id ?? c.channelId ?? c.handle ?? c.title ?? ''), title: String(c.title ?? c.handle ?? 'Canal') }));
+  if (!L.length) { UI.vst = 'Tu vidIQ aún no tiene ningún canal. Conéctalo en <a href="https://app.vidiq.com" target="_blank" rel="noopener" style="color:var(--ink)">app.vidiq.com</a> y aparecerá aquí solo.'; return render(); }
+  const i = Math.max(0, UI.chs.findIndex(c => c.id === S.ytId)), c = L[i], f = c.subscriberCount == null ? NaN : +c.subscriberCount, v = c.viewCount == null ? NaN : +c.viewCount, m = {};
+  if (f >= 0) m.followers = f; if (v >= 0) m.total_views = v;
+  if (!Object.keys(m).length) { UI.vst = `vidIQ no publica las cifras de ${esc(UI.chs[i].title)}.`; return render(); }
+  const at = res.cache ? res.cache.storedAt : Date.now();
+  if (S.ytId !== UI.chs[i].id) { if (S.ytId) blankNet('yt'); S.ytId = UI.chs[i].id; S.nets.yt.tot = null; }
+  if (at > (S.ytAt || 0)) { S.ytAt = at; commit([{ k: 'yt', m }], 'vidiq'); }
+  UI.vst = `${esc(UI.chs[i].title)}, leído a las ${hm(at)}. Se actualiza cada 5 minutos.`; render();
+}
+function errYT(e) { UI.vst = MSG[e.code] || (e.code === 'tool_error' ? 'vidIQ ha rechazado la lectura. Lo intentaré de nuevo.' : 'No llego a vidIQ ahora mismo. Lo intentaré de nuevo.'); if (denied(e.code)) { S.vid = false; if (offYT) offYT(); offYT = null; } render(); }
+async function linkYT(ask) {
+  UI.vst = 'Preguntando a vidIQ…'; render();
+  const m = await window.claude.use('mcp'); if (!isReal() || !S.vid) return;
+  if (!m) { S.vid = false; UI.vst = 'Los conectores solo funcionan abriendo la app dentro de Claude con tu cuenta.'; return render(); }
+  if (ask) { try { gotYT(await m.callTool('vidIQ', 'vidiq_user_channels', {})); } catch (e) { errYT(e); } if (!S.vid) return; }
+  if (offYT) offYT();
+  offYT = m.watchTool('vidIQ', 'vidiq_user_channels', {}, ev => ev.type === 'data' ? gotYT(ev.result) : errYT(ev.error), { cache: { staleTime: STEP - 1e4 }, refetchInterval: STEP });
+}
+async function linkAPI() {
+  if (es) es.close(); es = null; const base = S.api.replace(/\/+$/, '');
+  const take = o => { const r = parseImport(o); if (r.rows.length) { const x = commit(r.rows, 'api'); if (x >= 1) toast({ t: 'Lectura nueva', s: 'Tus redes han crecido', ic: 'pulse', x }); } UI.ast = r.err.length ? esc(r.err[0]) : `Conectado. Última lectura a las ${hm(Date.now())}.`; render(); };
+  UI.ast = 'Conectando…'; render();
+  try { const r = await fetch(base + '/api/v1/snapshot'); if (!r.ok) throw 0; const o = await r.json(); if (o.accounts && o.accounts.length) take(o); else { UI.ast = 'Conectado. Esperando la primera lectura.'; render(); } }
+  catch { UI.ast = 'No llego a ese backend. Revisa la dirección, HTTPS y CORS. Seguiré intentándolo.'; render(); }
+  if (!isReal() || S.api == null) return;
+  es = new EventSource(base + '/api/v1/stream'); es.onmessage = e => { try { take(JSON.parse(e.data)); } catch {} }; es.onerror = () => { UI.ast = 'Se ha cortado la conexión. Reintentando…'; render(); };
+}
+function link() { if (!isReal()) return; if (S.vid && inClaude) linkYT(); if (S.api != null && !inClaude) linkAPI(); }
+function unlink() { if (offYT) offYT(); offYT = null; if (es) es.close(); es = null; UI.vst = UI.ast = ''; UI.chs = null; }
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
+  if (el.tagName === 'A') e.preventDefault();
+  ACT[el.dataset.act](el.dataset.v, el); render(); save();
+});
+$('#veil').addEventListener('click', close);
+document.addEventListener('input', e => {
+  const el = e.target, t = el.dataset.in;
+  if (t === 'calc') { UI.calc[el.dataset.v] = +el.value; drawSheet(); }
+  else if (t === 'draft') { S.draft = el.value; if (UI.imp) { UI.imp = null; drawSheet(); } }
+  else if (t === 'file' && el.files[0]) el.files[0].text().then(x => { $('#imp').value = S.draft = x; UI.imp = parseImport(x); drawSheet(); });
+});
+addEventListener('hashchange', () => go(location.hash.slice(1), false));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if ($('#lvl').classList.contains('on')) ACT.lvlok(); else close(); return; }
+  if (UI.sheet && e.key === 'Tab') { const f = [...$('#sheet').querySelectorAll('button:not(:disabled),input,textarea,pre')], i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } return; }
+  if (e.target.id === 'plot' && /Arrow(Left|Right)/.test(e.key)) { const n = RNG[UI.rng][0]; UI.at = clamp((UI.at ?? n - 1) + (e.key === 'ArrowLeft' ? -1 : 1), 0, n - 1); e.preventDefault(); return render(); }
+  if (/INPUT|TEXTAREA/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey || UI.sheet || $('#lvl').classList.contains('on')) return;
+  const i = '1234'.indexOf(e.key);
+  if (i >= 0) go(['pulse', 'rpg', 'sinergia', 'datos'][i]);
+  else if (e.key === 'p') ACT.open('post'); else if (e.key === 'e' && !isReal()) ACT.event();
+  else if (e.key === ' ' && !isReal() && !e.target.closest('button,a')) { e.preventDefault(); ACT.play(); } else return;
+  render();
+});
+
+/* Gráfica: arrastra el dedo para leer cualquier punto */
+{
+  const pb = $('#pbody'); let on = false;
+  const at = e => { const r = $('#plot').getBoundingClientRect(), n = RNG[UI.rng][0]; const i = clamp(Math.round((e.clientX - r.left) / (r.width - 10) * (n - 1)), 0, n - 1); if (i !== UI.at) { UI.at = i; if (on) buzz(3); morph($('#p-chart'), chart()); } };
+  pb.addEventListener('pointerdown', e => { if (e.target.closest('#plot')) { on = true; at(e); } });
+  pb.addEventListener('pointermove', e => { if (e.target.closest('#plot') && (on || e.pointerType === 'mouse')) at(e); });
+  const off = () => { on = false; if (UI.at != null) { UI.at = null; morph($('#p-chart'), chart()); } };
+  pb.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') off(); else on = false; }); pb.addEventListener('pointercancel', off);
+  pb.addEventListener('pointerout', e => { if (e.pointerType === 'mouse' && UI.at != null && e.target.closest('#plot') && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('#plot'))) off(); });
+  pb.addEventListener('scroll', e => { if (e.target.id !== 'car') return; const c = e.target, i = c.scrollLeft + c.clientWidth >= c.scrollWidth - 4 ? 3 : Math.round(c.scrollLeft / (c.firstElementChild.offsetWidth + 12)); if (i !== UI.car) { UI.car = i; morph($('#p-nets'), vNets()); buzz(3); } }, true);
+}
+/* Tirar para sincronizar: adelanta media hora de partida */
+{
+  const v = $('#v-pulse'), b = $('#pbody'), p = $('#pull'); let y0 = null, d = 0, busy = false;
+  const set = (y, ease) => { b.style.transition = ease ? 'transform .3s var(--ease)' : ''; b.style.transform = y ? `translateY(${y}px)` : ''; p.style.opacity = Math.min(1, y / 50); $('#pull svg').style.transform = `rotate(${y * 3}deg)`; };
+  const start = (y, t) => { if (!busy && v.scrollTop <= 0 && !t.closest('#car,#plot,.chips')) { y0 = y; d = 0; } };
+  const move = (y, e) => { if (y0 == null) return; const q = y - y0; if (q <= 6 && !d) { if (q < -4) y0 = null; return; } if (e.cancelable) e.preventDefault(); const o = d; d = Math.max(0, 96 * (1 - Math.exp(-(q - 6) / 150))); if (o < 56 && d >= 56) buzz(10); $('#pulltxt').textContent = d >= 56 ? 'Suelta para sincronizar' : 'Tira para sincronizar'; set(d); };
+  const end = () => {
+    if (y0 == null) return; y0 = null; if (d < 56) { d = 0; return set(0, true); }
+    busy = true; d = 0; p.classList.add('spin'); $('#pulltxt').textContent = 'Sincronizando'; set(60, true);
+    setTimeout(() => {
+      if (isReal()) { const auto = S.vid || S.api != null; if (auto) { if (S.vid && inClaude) linkYT(true); else link(); } else toast({ t: 'Nada que leer todavía', s: 'Toca una red para poner sus cifras de hoy', ic: 'edit' }); p.classList.remove('spin'); set(0, true); busy = false; return render(); }
+      let w = 0; for (let i = 0; i < 6; i++) for (const o of tick()) w += o.v; log('sync', null, `Sincronizado: +${num(w)} vistas en 30 min`); K.forEach(k => spark2(k, 3)); p.classList.remove('spin'); set(0, true); busy = false; buzz(12); render(); save(); }, calm() ? 50 : 750);
+  };
+  v.addEventListener('touchstart', e => start(e.touches[0].clientY, e.target), { passive: true });
+  v.addEventListener('touchmove', e => move(e.touches[0].clientY, e), { passive: false });
+  v.addEventListener('touchend', end); v.addEventListener('touchcancel', end);
+  let drag = false;
+  v.addEventListener('mousedown', e => start(e.clientY, e.target)); addEventListener('mousemove', e => { if (y0 != null) { move(e.clientY, e); if (d > 8) drag = true; } }); addEventListener('mouseup', () => { end(); setTimeout(() => drag = false); });
+  v.addEventListener('click', e => { if (drag) { e.stopPropagation(); e.preventDefault(); } }, true);
+}
+new ResizeObserver(() => { const w = Math.round($('#pbody').clientWidth - 34); if (w > 100 && w !== UI.cw) { UI.cw = w; if (S && UI.tab === 'pulse') morph($('#p-chart'), chart()); } }).observe($('#pbody'));
+
+/* ═════════ 9 · ARRANQUE ═════════ */
+let timer = 0, lastSave = 0;
+function loop() {
+  clearInterval(timer); if (document.hidden) return;
+  if (isReal()) { timer = setInterval(() => { syncClock(); render(); if (Date.now() - lastSave > 3e4) { lastSave = Date.now(); save(); } }, 5000); return; }
+  if (!S.sim.on) return;
+  timer = setInterval(() => {
+    const out = tick().filter(o => o.xp > 0), fast = S.sim.sp > 1;
+    if (out.length && Math.random() < (fast ? .3 : .75)) {
+      const o = pick(out), g = o.g, c = [[o.v, `+${num(o.v)} vistas`, 3], [g.fol, `+${pl(g.fol, 'seguidor', 'seguidores')}`, 2], [g.save, pl(g.save, 'guardado nuevo', 'guardados nuevos'), 2], [g.share, pl(g.share, 'compartido', 'compartidos'), 2], [g.com, pl(g.com, 'comentario', 'comentarios'), 1]].filter(q => q[0] > 0).flatMap(q => Array(q[2]).fill(q[1]));
+      if (c.length) log('n', o.k, pick(c), o.xp);
+    }
+    for (const o of out) if (Math.random() < (fast ? .25 : .6)) spark2(o.k, S.nets[o.k].hot ? 2 : 1);
+    render(); if (Date.now() - lastSave > 5000) { lastSave = Date.now(); save(); }
+  }, S.sim.sp > 1 ? 200 : 1000);
+}
+/* API pública para tu backend: CreatorPulse.load({ accounts: [...] }) */
+window.CreatorPulse = { load(o) { const r = parseImport(o); if (r.err.length) throw new Error(r.err.join(' ')); setMode('real'); commit(r.rows, 'api'); render(); return r.rows.length; }, get state() { return JSON.parse(JSON.stringify(S)); } };
+
+document.querySelector('#grab button').innerHTML = ic('x');
+let md = 'sim', away = null; try { md = localStorage.getItem(KEY + ':mode') || md; } catch {}
+S = load(md); if (S) away = catchUp(); else demo(); if (isReal()) UI.rng = '7d';
+go(location.hash.slice(1) || 'pulse', false); loop(); save(); link();
+if (away && away.h > .2) open('away', away);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { clearInterval(timer); save(); } else { const r = catchUp(); render(); loop(); if (r && r.h > .5 && !UI.sheet) open('away', r); } });
+addEventListener('pagehide', save);
+
+/* Extras según dónde se ejecute */
+const solo = window.top === window.self;
+if (solo) UI.dl = async ({ filename, data }) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e3); };
+else if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { if (d) UI.dl = o => d.save(o); }).catch(() => {});
+if (solo && /^https?:$/.test(location.protocol) && 'serviceWorker' in navigator && !window.Capacitor) {
+  const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.append(l);
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) { hot.snapshot(() => ({ S, tab: UI.tab })); if (hot.ready) hot.ready(d => { if (!canSave && d && valid(d.S)) { S = d.S; go(d.tab); loop(); } }); }
+}
+</script>
+</body>
+</html>
