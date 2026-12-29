@@ -1,0 +1,7 @@
+.gradle
+build
+local.properties
+*.jks
+firma.properties
+node_modules
+package-lock.json

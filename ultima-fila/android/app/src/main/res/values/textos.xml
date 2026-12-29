@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Última fila</string>
+    <string name="webview_vieja">El componente web de tu teléfono (Android System WebView) es antiguo y la app puede fallar. Actualízalo en Google Play.</string>
+    <string name="webview_caida">El componente web de tu teléfono (Android System WebView) se cierra solo. Tu cuaderno está a salvo. Prueba otra vez o actualízalo en Google Play.</string>
+    <string name="reintentar">Reintentar</string>
+    <string name="actualizar">Actualizar</string>
+    <string name="seguir">Seguir así</string>
+</resources>

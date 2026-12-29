@@ -249,6 +249,15 @@
     if (adv.length >= 3 && adv.length / Math.max(contar(t), 1) > 1 / 70) for (const m of adv.slice(0, 5)) poner(m.index, m[0], { id: 'mente-exceso', tipo: 'estilo', titulo: 'Muchos adverbios en -mente', porque: `Llevas ${adv.length}. Pesan y riman entre sí. Quédate con el que de verdad cambia la frase.`, leccion: 'reescribir' });
     const muy = [...t.matchAll(palabra('muy|bastante|súper|super'))];
     if (muy.length >= 3) for (const m of muy.slice(0, 4)) poner(m.index, m[0], { id: 'muy', tipo: 'estilo', titulo: 'Intensificadores repetidos', porque: '«Muy» suele esconder un adjetivo flojo. «Muy triste» puede ser desolada; «muy rápido», atropellado.', leccion: 'reescribir' });
+    // Nombres del equipo: los da la ficha de la película y se comparan con los del texto
+    const buenos = new Map();
+    for (const [, ns] of ficha.peli?.equipo || []) for (const n of ns) for (const p of n.match(/\p{Lu}\p{L}{3,}/gu) || []) buenos.set(p.toLowerCase(), [p, n]);
+    if (buenos.size) for (const m of t.matchAll(/(?<!\p{L})\p{Lu}\p{L}{3,}(?!\p{L})/gu)) {
+      const w = m[0], k = w.toLowerCase();
+      if (buenos.has(k) || NOMBRES[k] || intocable(m.index, m.index + w.length)) continue;
+      const x = [...buenos].find(([b]) => sinTildes(b) === sinTildes(k) || (k.length > 4 && b.length > 4 && b[0] === k[0] && aUnaLetra(sinTildes(b), sinTildes(k))));
+      if (x) poner(m.index, w, { id: 'equipo', tipo: 'dato', titulo: '¿Está bien el nombre?', porque: `En la ficha de la película aparece ${x[1][1]}.`, propuesta: x[1][0] });
+    }
     // Primera frase floja
     const p1 = fr[0];
     if (p1 && contar(t) > 25 && /^(?:esta|la) (?:película|cinta|peli) (?:es|está|trata|cuenta|narra|nos|va de)\s|^(?:es|se trata de) una (?:película|cinta)|^.{0,60}es una película (?:de|dirigida|del)/iu.test(p1.texto)) {
@@ -273,6 +282,14 @@
       fin.push(n);
     }
     return fin;
+  }
+
+  /** ¿Se pasa de una palabra a otra cambiando, quitando, añadiendo o bailando una letra? */
+  function aUnaLetra(a, b) {
+    if (Math.abs(a.length - b.length) > 1) return false;
+    let i = 0; while (i < a.length && a[i] === b[i]) i++;
+    if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+    return a.length > b.length ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
   }
 
   function porqueTilde(w) {

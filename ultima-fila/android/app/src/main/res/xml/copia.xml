@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Se copian las críticas; la clave de Claude nunca sale del teléfono. -->
+<data-extraction-rules>
+    <cloud-backup><include domain="file" path="cuaderno" /></cloud-backup>
+    <device-transfer><include domain="file" path="cuaderno" /></device-transfer>
+</data-extraction-rules>

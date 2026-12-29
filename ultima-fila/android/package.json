@@ -1,0 +1,11 @@
+{
+  "name": "ultima-fila-android",
+  "private": true,
+  "scripts": {
+    "cliente": "echo \"import Anthropic from '@anthropic-ai/sdk'; globalThis.Anthropic = Anthropic;\" | esbuild --bundle --minify --platform=browser --format=iife --target=chrome111 --legal-comments=none --outfile=web/anthropic.js \"--banner:js=/* @anthropic-ai/sdk 1.25.0, licencia MIT. Se rehace con: npm run cliente */\""
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
+    "esbuild": "0.28.2"
+  }
+}

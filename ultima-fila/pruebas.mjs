@@ -19,6 +19,11 @@ for (const [mal, bien] of [
 ]) assert.equal(cambio(mal), bien);
 assert.equal(cambio('Vi Tiburón de niño.', { pelicula: 'Tiburón' }), 'Vi *Tiburón* de niño.');
 
+// Nombres contrastados con la ficha
+const peli = { equipo: [['Dirección', ['Pedro Almodóvar']], ['Reparto', ['Penélope Cruz', 'Sigourney Weaver', 'Lola Dueñas']]] };
+assert.equal(cambio('Almodovar filma a Sigourny Waever.', { peli }), 'Almodóvar filma a Sigourney Weaver.');
+assert.deepEqual(reglas('Almodóvar mira a Cruz y a Lola Dueñas en La Mancha. Cuando Pedro calla, Lolita canta.', { peli }), []);
+
 // Enseña
 assert.ok(reglas('Es una obra maestra que no te deja indiferente.').filter(r => r === 'cliche').length === 2);
 assert.ok(reglas('Al final se descubre que el asesino es él.').includes('spoiler'));

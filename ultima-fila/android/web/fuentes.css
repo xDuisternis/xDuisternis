@@ -1,0 +1,6 @@
+/* Literata y Figtree, licencia SIL Open Font 1.1 */
+@font-face { font-family: Literata; font-weight: 200 900; font-display: block; src: url(fuentes/literata.woff2) format('woff2') }
+@font-face { font-family: Literata; font-weight: 200 900; font-display: block; src: url(fuentes/literata-ext.woff2) format('woff2'); unicode-range: U+100-130, U+132-151, U+154-24F, U+1E00-1E9E }
+@font-face { font-family: Literata; font-weight: 200 900; font-style: italic; font-display: block; src: url(fuentes/literata-cursiva.woff2) format('woff2') }
+@font-face { font-family: Figtree; font-weight: 300 900; font-display: block; src: url(fuentes/figtree.woff2) format('woff2') }
+@font-face { font-family: Figtree; font-weight: 300 900; font-display: block; src: url(fuentes/figtree-ext.woff2) format('woff2'); unicode-range: U+100-130, U+132-151, U+154-24F, U+1E00-1E9E }

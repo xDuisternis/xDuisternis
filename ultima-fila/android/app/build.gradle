@@ -1,0 +1,74 @@
+plugins { id 'com.android.application' }
+
+/* La firma vive fuera del repositorio: ruta en la propiedad «firma» o en firma.properties. */
+def firma = new Properties()
+def ficheroFirma = rootProject.file(findProperty('firma') ?: 'firma.properties')
+if (ficheroFirma.exists()) ficheroFirma.withInputStream { firma.load(it) }
+
+android {
+    namespace 'app.ultimafila'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'app.ultimafila'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        propia {
+            if (ficheroFirma.exists()) {
+                storeFile new File(ficheroFirma.parentFile, firma.getProperty('almacen'))
+                storePassword firma.getProperty('clave')
+                keyAlias firma.getProperty('alias')
+                keyPassword firma.getProperty('clave')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            if (ficheroFirma.exists()) signingConfig signingConfigs.propia
+        }
+    }
+    buildFeatures { buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    androidResources { noCompress 'woff2' }
+    lint { checkReleaseBuilds false }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.14.0'
+    implementation 'androidx.core:core:1.17.0'
+}
+
+/* La misma web de siempre, más lo que solo existe en el teléfono: fuentes, puente y cliente de Claude. */
+abstract class PrepararWeb extends DefaultTask {
+    @InputFiles abstract ConfigurableFileCollection getComun()
+    @InputDirectory abstract DirectoryProperty getPropio()
+    @InputFile abstract RegularFileProperty getPortada()
+    @OutputDirectory abstract DirectoryProperty getSalida()
+    @javax.inject.Inject abstract FileSystemOperations getArchivos()
+
+    @TaskAction void hacer() {
+        def destino = new File(salida.get().asFile, 'web')
+        archivos.sync { from(comun); from(propio); into(destino) }
+        def politica = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://upload.wikimedia.org https://thumb.wikimedia.org; " +
+            "connect-src 'self' https://www.wikidata.org https://es.wikipedia.org https://en.wikipedia.org https://upload.wikimedia.org https://thumb.wikimedia.org https://api.anthropic.com; object-src 'none'; frame-src 'none'; base-uri 'none'"
+        def html = portada.get().asFile.getText('UTF-8').readLines().findAll { !(it =~ /fonts\.g|claude:search|claude-share/) }.join('\n')
+        def poner = { String antes, String nuevo -> if (!html.contains(antes)) throw new GradleException("index.html ya no contiene: $antes"); html = html.replace(antes, nuevo) }
+        poner('<title>', "<meta http-equiv=\"Content-Security-Policy\" content=\"$politica\">\n<title>")
+        poner('<link rel="stylesheet" href="estilo.css">', '<link rel="stylesheet" href="fuentes.css">\n<link rel="stylesheet" href="estilo.css">')
+        poner('<script src="app.js"></script>', '<script src="anthropic.js"></script>\n<script src="movil.js"></script>\n<script src="app.js"></script>')
+        new File(destino, 'index.html').setText(html, 'UTF-8')
+    }
+}
+def prepararWeb = tasks.register('prepararWeb', PrepararWeb) {
+    def raiz = rootProject.file('..')
+    comun.from(['estilo.css', 'corrector.js', 'contenidos.js', 'cine.js', 'app.js'].collect { new File(raiz, it) })
+    propio.set(rootProject.file('web'))
+    portada.set(new File(raiz, 'index.html'))
+}
+androidComponents.onVariants(androidComponents.selector().all()) { v -> v.sources.assets.addGeneratedSourceDirectory(prepararWeb) { it.salida } }
