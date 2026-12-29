@@ -1,0 +1,10 @@
+# Alternativa a pegar el código en el panel de Cloudflare: npx wrangler deploy
+name = "creatorpulse-conector"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+# Crea el almacén con: npx wrangler kv namespace create DATOS
+# y pega aquí el id que te devuelva
+[[kv_namespaces]]
+binding = "DATOS"
+id = "PEGA_AQUI_EL_ID"
