@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import { HeroSession } from '../../features/HeroSession';
 import { WeekStrip } from '../../features/WeekStrip';
@@ -40,6 +40,9 @@ export default function Home() {
       strength: ex ? { name: d.exercises.get(ex)!.name, pts: sessionPoints(d.facts, ex, mc || null).filter((p) => p.bestE1rm != null).map((p) => ({ date: p.date, value: u.toW(p.bestE1rm!) })) } : null,
     };
   }, [d, today, u]);
+  // Lo que queda por debajo de la primera pantalla se monta justo después, para que Inicio aparezca antes al abrir la app.
+  const [below, setBelow] = useState(false), ready = !!d;
+  useEffect(() => { if (!ready) return; const id = setTimeout(() => setBelow(true), 60); return () => clearTimeout(id); }, [ready]);
   const left = d ? settings.targets.kcal + d.energy.extra - (v?.eaten.kcal ?? 0) : 0;
   const days = useMemo(() => { const m = new Map<string, number>(); for (const f of d?.facts ?? []) if (f.kind !== 'warmup') m.set(f.date, (m.get(f.date) ?? 0) + 1); return m; }, [d]);
   return (
@@ -55,7 +58,7 @@ export default function Home() {
         {v && <Rise i={2}><InsightCard tone={v.head.tone} body={v.head.text} onPress={() => router.push('/entrenador')} /></Rise>}
         {d && <DeloadCard dueOnly />}
       </View>
-      {d && v && (
+      {d && v && below && (
         <>
           <Section title="Nutrición de hoy" right={<Button small kind="ghost" icon={IconPlus} title="Añadir" onPress={() => router.push('/alimentos')} />}>
             <Tile onPress={() => router.push('/nutricion')} label={`Nutrición de hoy: ${num(v.eaten.kcal, 0)} de ${num(settings.targets.kcal + d.energy.extra, 0)} kcal`} style={{ flexDirection: 'row', alignItems: 'center', gap: S.lg }}>

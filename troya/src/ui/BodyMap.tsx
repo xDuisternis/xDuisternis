@@ -11,7 +11,14 @@ const BACK: Record<string, Muscle> = { trapezius: 'trapecio', deltoids: 'hombro_
 type Levels = Partial<Record<Muscle, number>>;
 type Side = 'front' | 'back';
 const TOP = 90, BOTTOM = 1350;
+/** El cuerpo apagado se dibuja en dos trazos, uno por tono: cada trazo suelto es una vista nativa y aquí habría una veintena por figura. */
+const merge = (side: Side, on: boolean) => { const map = side === 'front' ? FRONT : BACK; return paths[side].filter(({ s }) => !!map[s] === on).map((x) => x.d).join(' '); };
+const COLD = { front: { skin: merge('front', false), muscle: merge('front', true) }, back: { skin: merge('back', false), muscle: merge('back', true) } };
 
+/** Intensidad en 50 pasos: los músculos que coinciden comparten degradado. */
+const step = (v: number) => Math.round(v * 50);
+/** Halos agrupados por intensidad: los músculos igual de encendidos comparten trazo. */
+const glow = (hot: { d: string; v: number }[]) => { const by = new Map<number, string>(); for (const { d, v } of hot) if (v >= 0.35) { const k = Math.round(v * 10) / 10; by.set(k, by.has(k) ? `${by.get(k)} ${d}` : d); } return [...by].sort((a, b) => a[0] - b[0]); };
 /** Cuerpo de acero frío con los músculos al rojo según su intensidad (0 a 1). El halo son trazos anchos y casi transparentes: no necesita filtros. */
 const Figure = memo(function Figure({ levels, side, flat }: { levels: Levels; side: Side; flat?: boolean }) {
   const map = side === 'front' ? FRONT : BACK, id = useId().replace(/\W/g, ''), hot = paths[side].flatMap(({ s, d }) => { const v = map[s] ? levels[map[s]] ?? 0 : 0; return v > 0.02 ? [{ s, d, v }] : []; });
@@ -20,11 +27,12 @@ const Figure = memo(function Figure({ levels, side, flat }: { levels: Levels; si
       <Defs>
         <LinearGradient id={`b${id}`} gradientUnits="userSpaceOnUse" x1="0" y1={TOP} x2="0" y2={BOTTOM}><Stop offset="0" stopColor="#4B4E67" /><Stop offset="0.55" stopColor="#303245" /><Stop offset="1" stopColor="#1F2030" /></LinearGradient>
         <LinearGradient id={`s${id}`} gradientUnits="userSpaceOnUse" x1="0" y1={TOP} x2="0" y2={BOTTOM}><Stop offset="0" stopColor="#363849" /><Stop offset="1" stopColor="#191A26" /></LinearGradient>
-        {hot.map(({ s, v }) => <LinearGradient key={s} id={`${s}${id}`} x1="0" y1="0" x2="0.25" y2="1"><Stop offset="0" stopColor={heat(v + 0.14)} /><Stop offset="1" stopColor={heat(Math.max(0.12, v - 0.16))} /></LinearGradient>)}
+        {[...new Set(hot.map((h) => step(h.v)))].map((v) => <LinearGradient key={v} id={`h${v}${id}`} x1="0" y1="0" x2="0.25" y2="1"><Stop offset="0" stopColor={heat(v / 50 + 0.14)} /><Stop offset="1" stopColor={heat(Math.max(0.12, v / 50 - 0.16))} /></LinearGradient>)}
       </Defs>
-      {paths[side].map(({ s, d }) => <Path key={s} d={d} fill={`url(#${map[s] ? 'b' : 's'}${id})`} stroke="#0D0D14" strokeWidth={3} />)}
-      {!flat && hot.filter((h) => h.v >= 0.35).map(({ s, d, v }) => <G key={`g${s}`} opacity={v}><Path d={d} fill="none" stroke={heat(v)} strokeWidth={64} strokeOpacity={0.07} strokeLinejoin="round" /><Path d={d} fill="none" stroke={heat(v)} strokeWidth={34} strokeOpacity={0.11} strokeLinejoin="round" /><Path d={d} fill="none" stroke={heat(v)} strokeWidth={14} strokeOpacity={0.2} strokeLinejoin="round" /></G>)}
-      {hot.map(({ s, d }) => <Path key={`h${s}`} d={d} fill={`url(#${s}${id})`} stroke="#0D0D14" strokeWidth={3} />)}
+      <Path d={COLD[side].skin} fill={`url(#s${id})`} stroke="#0D0D14" strokeWidth={3} />
+      <Path d={COLD[side].muscle} fill={`url(#b${id})`} stroke="#0D0D14" strokeWidth={3} />
+      {!flat && glow(hot).map(([v, d]) => <G key={`g${v}`} opacity={v}><Path d={d} fill="none" stroke={heat(v)} strokeWidth={64} strokeOpacity={0.07} strokeLinejoin="round" /><Path d={d} fill="none" stroke={heat(v)} strokeWidth={34} strokeOpacity={0.11} strokeLinejoin="round" /><Path d={d} fill="none" stroke={heat(v)} strokeWidth={14} strokeOpacity={0.2} strokeLinejoin="round" /></G>)}
+      {hot.map(({ s, d, v }) => <Path key={`h${s}`} d={d} fill={`url(#h${step(v)}${id})`} stroke="#0D0D14" strokeWidth={3} />)}
     </>
   );
 });

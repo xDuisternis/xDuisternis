@@ -168,11 +168,15 @@ export function Ring({ ratio, size, width = 10, from, to, children, track = 'rgb
   );
 }
 
+/** Contorno redondeado del día (semana k, fila r) en el calendario de calor. */
+const tile = (k: number, r: number, s: number, gap: number) => { const q = s * 0.28, a = s - 2 * q, n = (x: number) => +x.toFixed(2), arc = (x: number, y: number) => `a${n(q)} ${n(q)} 0 0 1 ${n(x)} ${n(y)}`; return `M${n(k * (s + gap) + q)} ${n(18 + r * (s + gap))}h${n(a)}${arc(q, q)}v${n(a)}${arc(-q, q)}h${n(-a)}${arc(-q, -q)}v${n(-a)}${arc(q, -q)}z`; };
 /** Semanas en columnas y días en filas. Cuanto más caliente la celda, más series se hicieron ese día. */
 export function HeatCalendar({ days, today, label }: { days: Map<string, number>; today: string; label: string }) {
   const [w, setW] = useState(0), gap = 3, cell = 14, weeks = w ? Math.max(4, Math.floor((w + gap) / (cell + gap))) : 0, first = addDays(weekStart(today), -7 * (weeks - 1)), size = w ? (w + gap) / weeks - gap : 0;
   const max = Math.max(12, ...days.values()), [sel, setSel] = useState<string | null>(null);
   const cols = Array.from({ length: weeks }, (_, k) => addDays(first, k * 7)), n = [...days.keys()].filter((d) => d >= first).length;
+  // Los días del mismo color comparten trazo: suelto, cada día sería una vista nativa y son más de cien.
+  const cells = useMemo(() => { const by = new Map<string, string>(); if (size) for (let k = 0; k < weeks; k++) for (let r = 0; r < 7; r++) { const d = addDays(first, k * 7 + r); if (d > today) break; const v = days.get(d) ?? 0, f = v ? heat(0.3 + 0.7 * Math.min(1, v / max)) : ''; by.set(f, (by.get(f) ?? '') + tile(k, r, size, gap)); } return [...by]; }, [days, today, first, weeks, size, max]);
   const pick = (e: GestureResponderEvent) => { const c = Math.floor(e.nativeEvent.locationX / (size + gap)), r = Math.floor((e.nativeEvent.locationY - 18) / (size + gap)); if (c < 0 || r < 0 || c >= weeks || r > 6) return; const d = addDays(cols[c], r); setSel(d > today || d === sel ? null : d); };
   return (
     <View style={{ gap: S.sm }}>
@@ -180,7 +184,8 @@ export function HeatCalendar({ days, today, label }: { days: Map<string, number>
         {w > 0 && (
           <Svg width={w} height={18 + 7 * (size + gap)} pointerEvents="none">
             {cols.map((c, k) => { const m = c.slice(5, 7), show = k === 0 ? cols[2]?.slice(5, 7) === m : m !== cols[k - 1].slice(5, 7); return show && k < weeks - 1 ? <SvgText key={c} x={k * (size + gap)} y={11} {...tick}>{MONTHS[Number(m) - 1].slice(0, 3)}</SvgText> : null; })}
-            {cols.map((c, k) => Array.from({ length: 7 }, (_, r) => { const d = addDays(c, r), v = days.get(d) ?? 0; return d > today ? null : <Rect key={d} x={k * (size + gap)} y={18 + r * (size + gap)} width={size} height={size} rx={size * 0.28} fill={v ? heat(0.3 + 0.7 * Math.min(1, v / max)) : '#FFFFFF'} fillOpacity={v ? 1 : 0.06} stroke={d === sel ? C.text : d === today ? C.muted : 'none'} strokeWidth={1.5} />; }))}
+            {cells.map(([fill, d]) => <Path key={fill} d={d} fill={fill || '#FFFFFF'} fillOpacity={fill ? 1 : 0.06} />)}
+            {[today, sel].map((d, i) => { const k = d ? Math.floor(diffDays(d, first) / 7) : -1; return d && k >= 0 && k < weeks && (i || d !== sel) ? <Path key={i} d={tile(k, diffDays(d, cols[k]), size, gap)} fill="none" stroke={i ? C.text : C.muted} strokeWidth={1.5} /> : null; })}
           </Svg>
         )}
       </View>
